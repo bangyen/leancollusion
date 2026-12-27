@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.CredibleThreats
+public import Leancollusion.TwoFirms
 import Mathlib.Tactic
 
 /-!

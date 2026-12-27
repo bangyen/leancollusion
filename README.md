@@ -78,7 +78,7 @@ not apply to them directly: see the limitations below.
   only subgame-perfect play in the Cournot game is the Nash equilibrium in every period, whatever
   the discount factor. The same holds for any stage game with one Nash equilibrium.
 - **Theorem 19** (`Leancollusion.CredibleThreats`): credible threats do need more patience. To share
-  the monopoly output in a subgame-perfect equilibrium, two firms need δ ≥ 1/8 and three firms
+  the monopoly output in a subgame-perfect equilibrium, two firms need δ ≥ 5/32 and three firms
   need δ ≥ 0.251, above the limits of 1/9 and 1/4 that empty threats reach.
 - **Theorem 20** (`Leancollusion.LimitAttained`): at the limit in Theorem 6 itself, a
   subgame-perfect equilibrium shares the monopoly output equally iff there are at least five
@@ -132,14 +132,15 @@ Please read this before citing anything in this repository.
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
-4. **The exact subgame-perfect threshold for two to four firms is not found.** It is proved to be
-   between 1/8 and 3/19 for two firms, between 0.251 and 4/15 for three, and between 0.3601 and
-   3/8 for four. Numerical searches over punishments of up to 26, 14 and 13 periods suggest about
-   0.156943563436, 0.2558260195 and 0.36065476. In each case every longer punishment tried did
-   better, by an amount that shrinks at a roughly steady rate, and the limit matched no polynomial
-   of low degree with small coefficients. So a simple closed form looks unlikely, but this is
-   numerical evidence and not a proof. The searches only cover punishments that single out the
-   cheater, treat its rivals alike and end in a return to collusion.
+4. **The subgame-perfect threshold for two to four firms is only bounded.** It is proved to be
+   between 5/32 and 3/19 for two firms, between 0.251 and 4/15 for three, and between 0.3601 and
+   3/8 for four. Numerically it is about 0.156944, 0.25583 and 0.36065. Those values come from two
+   searches that agree. One looks for the best punishment of a given length, up to 26, 14 and 13
+   periods. The other gives a lower limit for every pure punishment, by letting anything feasible
+   follow the first 10, 8 and 8 periods. It uses two reductions that are argued on paper and not
+   formalized: punishing any firm as harshly as the one with the lowest worst value, and averaging
+   the outputs of the punishers. Longer punishments always did better, and the limits matched no
+   polynomial of low degree with small coefficients, so a simple closed form looks unlikely.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22, 24
@@ -206,7 +207,8 @@ git submodule update --init
 - `Leancollusion/Bertrand.lean` — Theorem 16.
 - `Leancollusion/EmptyThreats.lean` — Theorem 17.
 - `Leancollusion/FiniteHorizon.lean` — Theorem 18.
-- `Leancollusion/CredibleThreats.lean` — Theorem 19.
+- `Leancollusion/CredibleThreats.lean` — Theorem 19 for three firms.
+- `Leancollusion/TwoFirms.lean` — Theorem 19 for two firms.
 - `Leancollusion/LimitAttained.lean` — Theorem 20.
 - `Leancollusion/SustainableOutputs.lean` — Theorem 21.
 - `Leancollusion/SlowDetection.lean` — Theorem 22.

@@ -42,6 +42,7 @@ public import Leancollusion.TargetedCartels
 public import Leancollusion.TargetedPunishment
 public import Leancollusion.TemporaryPunishment
 public import Leancollusion.TotalOutput
+public import Leancollusion.TwoFirms
 public import Leancollusion.TwoPeriodPunishment
 public import Leancollusion.UnequalCosts
 
