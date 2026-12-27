@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 import Leancollusion.CournotNash
+import Leancollusion.FiveFirms
 import Leancollusion.TargetedDuopoly
 import Mathlib.Tactic
 
@@ -100,5 +101,9 @@ example : IsSubgamePerfect (game 2 100 1 10) (1 / 5)
 example : (cheaterQuantity 100 1 10 (by norm_num) (by norm_num)).val = 15 / 2 ∧
     (punisherQuantity 100 1 10 (by norm_num) (by norm_num)).val = 105 / 2 := by
   norm_num [cheaterQuantity, punisherQuantity]
+
+/-- With five firms the limit is `4 / 9`, just below the `9 / 20` that symmetric strategies need. -/
+example : leastDiscount 5 = 4 / 9 ∧ stickDiscount 5 = 9 / 20 := by
+  norm_num [leastDiscount, stickDiscount]
 
 end Leancollusion

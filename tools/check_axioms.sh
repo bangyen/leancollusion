@@ -59,6 +59,8 @@ value_simpleStrategy
 simpleStrategy_isSubgamePerfect
 targeted_isSubgamePerfect
 targeted_beats_symmetric
+five_isSubgamePerfect
+collusion_sustainable_iff_of_five_le
 "
 
 tmpdir="$(mktemp -d)"

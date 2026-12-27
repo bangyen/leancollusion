@@ -45,6 +45,9 @@ against**, and when the collusion they look for can be sustained:
   cheater. For one period the cheater cuts back and the other firm expands, and then both return
   to collusion. This sustains the monopoly output whenever δ ≥ 9/56, well below the 9/32 that
   symmetric strategies need.
+- **Theorem 10** (`Leancollusion.FiveFirms`): five firms reach the limit in Theorem 6 too, with a
+  two-period punishment of the cheater. So with at least five firms, the monopoly output can be
+  shared equally in a subgame-perfect equilibrium iff δ ≥ ((n−1)/(n+1))².
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -72,15 +75,16 @@ Please read this before citing anything in this repository.
 3. **The repeated-game results have limits.** Theorems 4 and 5 only consider grim trigger with
    Nash reversion, and Theorem 5 only agreements where every firm produces the same quantity.
    Theorem 5 bounds what the screen can read under such an agreement. It does **not** say that a
-   low reading means no collusion, or that a high one proves it. For two to five firms there is
-   a gap between the limit in Theorem 6 and the threshold in Theorem 7. Theorem 8 rules out
-   closing it with symmetric strategies. Theorem 9 narrows it for two firms, from 9/32 to 9/56
-   against a limit of 1/9, but does not show that 9/56 is the best possible. The punishment in Theorem 6
-   sells below cost, possibly at a negative price. Mixed strategies, finite horizons, imperfect
-   monitoring, asymmetric costs and Bertrand models are not covered either.
-4. **Prices are not truncated at zero**, so profits are unbounded below when rivals produce a lot.
-   A firm's value in the repeated game can therefore be −∞, and values are extended reals.
-5. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
+   low reading means no collusion, or that a high one proves it.
+4. **The exact threshold for two to four firms is not found.** It lies between the limit in
+   Theorem 6 and the threshold in Theorem 7. Theorem 8 shows that symmetric strategies cannot go
+   below the latter. Theorem 9 does for two firms, with 9/56 against 9/32 and a limit of 1/9, but
+   does not show that 9/56 is the best possible.
+5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
+   rivals produce a lot, and values in the repeated game are extended reals. The punishments in
+   Theorems 6 and 10 sell below cost, possibly at a negative price. Mixed strategies, finite
+   horizons, imperfect monitoring, asymmetric costs and Bertrand models are not covered.
+6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
    use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Building
@@ -126,6 +130,8 @@ git submodule update --init
 - `Leancollusion/TargetedPunishment.lean` — punishments that depend on who cheated, in any
   repeated game.
 - `Leancollusion/TargetedDuopoly.lean` — Theorem 9.
+- `Leancollusion/PunishmentPayoffs.lean` — profits when one firm is singled out.
+- `Leancollusion/FiveFirms.lean` — Theorem 10.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 

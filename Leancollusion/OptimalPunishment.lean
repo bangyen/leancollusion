@@ -21,7 +21,8 @@ the market, followed by a return to collusion, holds a deviator to exactly zero.
 strictly below the grim-trigger one.
 
 With fewer than six firms the lower bound still holds, but the punishment used here needs
-`4 * n / (n + 1) ^ 2 ≤ δ` as well. `Leancollusion.SmallCartels` finds a better one for them. The
+`4 * n / (n + 1) ^ 2 ≤ δ` as well. `Leancollusion.SmallCartels` finds a better one for them, and
+`Leancollusion.FiveFirms` one that reaches the bound with five. The
 punishment here sells below cost, and may need a negative price, since prices are not truncated at
 zero.
 
