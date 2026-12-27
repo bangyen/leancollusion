@@ -83,6 +83,14 @@ not apply to them directly: see the limitations below.
 - **Theorem 20** (`Leancollusion.LimitAttained`): at the limit in Theorem 6 itself, a
   subgame-perfect equilibrium shares the monopoly output equally iff there are at least five
   firms. Four firms need δ ≥ 0.3601, above the limit of 9/25.
+- **Theorem 21** (`Leancollusion.SustainableOutputs`): with a different marginal cost for each firm,
+  some Nash equilibrium of the repeated game sustains given constant outputs iff no firm gains by
+  one period of its best deviation followed by zero forever.
+- **Theorem 22** (`Leancollusion.SlowDetection`): if cheating is noticed m periods late, grim
+  trigger is a Nash equilibrium of the repeated game iff δ^(m+1) ≥ δ\*. So slow detection makes
+  collusion harder.
+- **Theorem 23** (`Leancollusion.Randomizing`): if firms may draw their quantity from a finite
+  lottery, then in a single period none of them does so in equilibrium.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -117,12 +125,14 @@ Please read this before citing anything in this repository.
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
 4. **The exact subgame-perfect threshold for two to four firms is not found.** Theorems 9 and 19
    put it between 1/8 and 9/56 for two firms, between 0.251 and 4/15 for three, and
-   Theorems 9 and 20 put it between 0.3601 and 3/8 for four. Numerical searches keep finding
-   slightly lower thresholds as punishments get longer.
+   Theorems 9 and 20 put it between 0.3601 and 3/8 for four. Numerical searches over
+   punishments of up to 12, 8 and 5 periods suggest about 0.1569, 0.2558 and 0.3607. Each longer
+   punishment helped slightly, and no closed form was found.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
-   Theorems 6 and 10 sell below cost, possibly at a negative price. Mixed strategies,
-   imperfect monitoring and repeated games with unequal costs are not covered.
+   Theorems 6 and 10 sell below cost, possibly at a negative price. Theorem 22
+   is the only result with imperfect monitoring, and has a delay but no noise. Theorem 23 is the
+   only one with mixed strategies, and is about a single period.
 6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
    use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -155,8 +165,9 @@ git submodule update --init
 - `Leancollusion/MonopolyGap.lean` — Theorem 2, the monopoly optimum and the screen.
 - `Leancollusion/RepeatedCollusion.lean` — Theorem 3 (the grim-trigger incentive
   constraint and its threshold).
-- `Leancollusion/RepeatedGame.lean` — repeated games: histories, strategies, discounted values
-  and subgame perfection.
+- `Leancollusion/DiscountedValue.lean` — discounted values of streams of payoffs.
+- `Leancollusion/RepeatedGame.lean` — repeated games: histories, strategies and
+  equilibrium.
 - `Leancollusion/GrimTrigger.lean` — grim trigger in any repeated game.
 - `Leancollusion/SubgamePerfect.lean` — Theorem 4.
 - `Leancollusion/Payoffs.lean` — profits when most firms do the same.
@@ -184,6 +195,9 @@ git submodule update --init
 - `Leancollusion/FiniteHorizon.lean` — Theorem 18.
 - `Leancollusion/CredibleThreats.lean` — Theorem 19.
 - `Leancollusion/LimitAttained.lean` — Theorem 20.
+- `Leancollusion/SustainableOutputs.lean` — Theorem 21.
+- `Leancollusion/SlowDetection.lean` — Theorem 22.
+- `Leancollusion/Randomizing.lean` — Theorem 23.
 - `Leancollusion/Examples.lean` — the closed forms at sample parameters.
 
 ## References

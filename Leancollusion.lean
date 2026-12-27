@@ -9,6 +9,7 @@ public import Leancollusion.Basic
 public import Leancollusion.Bertrand
 public import Leancollusion.CournotNash
 public import Leancollusion.CredibleThreats
+public import Leancollusion.DiscountedValue
 public import Leancollusion.EmptyThreats
 public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples
@@ -23,13 +24,16 @@ public import Leancollusion.OneShot
 public import Leancollusion.OptimalPunishment
 public import Leancollusion.PartialCollusion
 public import Leancollusion.Payoffs
+public import Leancollusion.Randomizing
 public import Leancollusion.RepeatedCollusion
 public import Leancollusion.RepeatedGame
 public import Leancollusion.ScreenCap
 public import Leancollusion.ScreenCapAttained
+public import Leancollusion.SlowDetection
 public import Leancollusion.SmallCartels
 public import Leancollusion.StickAndCarrot
 public import Leancollusion.SubgamePerfect
+public import Leancollusion.SustainableOutputs
 public import Leancollusion.SymmetricPunishment
 public import Leancollusion.TargetedCartels
 public import Leancollusion.TargetedPunishment

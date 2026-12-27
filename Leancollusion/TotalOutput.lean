@@ -23,7 +23,6 @@ quantities and change them over time.
 * `total_value_le`: that bound in units of `(a - k) ^ 2 / b`.
 * `sum_deviation_payoff`: total profit from the same deviation by each firm in turn.
 * `exists_real_value`: in equilibrium every value is a real number.
-* `value_succ`: a firm's value from today's profit and tomorrow's value.
 * `sum_value_eq`: total value is the value of the stream of total profits.
 * `sum_value_le`: a bound on total value from a bound on total profit.
 * `deviation_le_of_bound`: a no-cheating condition in total output.
@@ -70,32 +69,6 @@ theorem exists_real_value (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     linarith [mul_le_mul_of_nonneg_left hpay (sub_nonneg.mpr hδ1.le)]
   exact ⟨_, (EReal.coe_toReal (ne_top_of_le_ne_top (EReal.coe_ne_top _) hle)
     (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) (value_nonneg hδ0 hδ1 hσ h i))).symm⟩
-
-/-- A firm's value is today's profit and its value from tomorrow on, weighted by `1 - δ` and `δ`. -/
-theorem value_succ (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i)
-    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) (i : Fin n) {v : ℝ}
-    (hv : value (game n a b k) δ σ ((fun j => σ j h) :: h) i = v) :
-    value (game n a b k) δ σ h i =
-      ((1 - δ) * (game n a b k).payoff i (fun j => σ j h) + δ * v : ℝ) := by
-  have hnext := tendsto_value (a := a) (k := k) hb hδ0 hδ1 σ ((fun j => σ j h) :: h) i
-  rw [hv] at hnext
-  have hlim := ((EReal.tendsto_coe.mp hnext).const_mul δ).const_add
-    ((1 - δ) * (game n a b k).payoff i fun j => σ j h)
-  refine tendsto_nhds_unique (tendsto_value hb hδ0 hδ1 σ h i) ?_
-  rw [← tendsto_add_atTop_iff_nat 1]
-  refine EReal.tendsto_coe.mpr (hlim.congr fun T => ?_)
-  have hplay : ∀ t, play σ h (t + 1) = play σ ((fun j => σ j h) :: h) t := fun t =>
-    (List.cons.inj (historyAfter_succ σ h (t + 1))).1
-  have hterm : ∀ t, δ ^ (t + 1) * (game n a b k).payoff i (play σ h (t + 1)) =
-      δ * (δ ^ t * (game n a b k).payoff i (play σ ((fun j => σ j h) :: h) t)) := by
-    intro t
-    rw [hplay]
-    ring
-  rw [Finset.sum_range_succ', Finset.sum_congr rfl fun t _ => hterm t, ← Finset.mul_sum, pow_zero,
-    one_mul]
-  change _ = (1 - δ) * (_ + (game n a b k).payoff i fun j => σ j h)
-  ring
 
 /-- The firms' values add up to the value of the stream of total profits. -/
 theorem sum_value_eq (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)

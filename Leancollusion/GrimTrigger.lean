@@ -27,6 +27,7 @@ and `p`'s payoff after one, and no action can beat it.
 ## Theorems
 
 * `isCooperative_nil`: play starts out cooperative.
+* `isCooperative_drop`: forgetting recent periods keeps a cooperative history cooperative.
 * `update_grimTrigger`: the profile played when one player departs from grim trigger.
 * `play_grimTrigger_eq`: what is played by everyone who follows grim trigger.
 * `play_grimTrigger`: from the start of the game, `c` is played.
@@ -51,6 +52,14 @@ def IsCooperative (c : ∀ i, A i) (h : History A) : Prop := ∀ a ∈ h, a = c
 /-- Play starts out cooperative. -/
 theorem isCooperative_nil (c : ∀ i, A i) : IsCooperative c [] :=
   fun _ ha => absurd ha List.not_mem_nil
+
+/-- A cooperative history stays cooperative when recent periods are left out. -/
+theorem isCooperative_drop {c : ∀ i, A i} {h : History A} {j l : ℕ} (hjl : j ≤ l)
+    (hj : IsCooperative c (h.drop j)) : IsCooperative c (h.drop l) := by
+  intro x hx
+  refine hj x ?_
+  rw [show l = j + (l - j) by omega, ← List.drop_drop] at hx
+  exact List.mem_of_mem_drop hx
 
 open Classical in
 /-- Play `c` until anyone departs from it, then play `p` forever. -/

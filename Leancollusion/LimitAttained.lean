@@ -57,7 +57,7 @@ theorem next_period_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ
     (scaled a b k hb hk.le y hy)
   rw [hw, mul_zero, add_zero] at hdev
   have hdev := EReal.coe_le_coe_iff.mp hdev
-  rw [value_succ hb hδ0 hδ1 σ h i (hg ▸ hw)] at hc
+  rw [value_succ _ hδ0 σ h i (hg ▸ hw)] at hc
   have hc := EReal.coe_lt_coe_iff.mp hc
   have h1 : (game n a b k).payoff i (Function.update (fun j => σ j g) i
       (scaled a b k hb hk.le y hy)) = (a - k) ^ 2 / b * (y * (1 - z' - y)) := by
@@ -179,7 +179,7 @@ theorem four_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ 
     choose w' hw' using fun j => exists_real_value hb hδ0 hδ1 hσ g j
     have hrec : ∀ j, w j = (1 - δ) * (game 4 a b k).payoff j (fun j => σ j h) + δ * w' j :=
       fun j => EReal.coe_eq_coe_iff.mp
-        ((hw j).symm.trans (value_succ hb hδ0 hδ1 σ h j (hg ▸ hw' j)))
+        ((hw j).symm.trans (value_succ _ hδ0 σ h j (hg ▸ hw' j)))
     have htoday : ∑ j, (game 4 a b k).payoff j (fun j => σ j h) =
         (a - k) ^ 2 / b * ((l + z) * (1 - (l + z))) := by
       have hm' := hm.ne'

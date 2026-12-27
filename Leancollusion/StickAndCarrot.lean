@@ -180,12 +180,14 @@ theorem constraint_of_stickAndCarrot [DecidableEq ι] (G : StrategicGame ι A �
     rw [hτt, Function.update_eq_self]
   have hoff : ¬ IsOnTrack c s (historyAfter σ h 1) := fun hon => hx (hfirst ▸ hon)
   have hon : ∀ t, IsOnTrack c s (historyAfter σ h (t + 2)) := fun t => hfollow t
+  have hrest : averagePayoff δ (fun t => G.payoff i (play σ h (t + 1))) =
+      ((1 - δ) * G.payoff i s + δ * G.payoff i c : ℝ) :=
+    averagePayoff_eq hδ0 hδ1 (congrArg (G.payoff i) ((hfollow 0).trans (ite_eq_right hoff)))
+      (fun t => congrArg (G.payoff i) ((hfollow (t + 1)).trans (ite_eq_left (hon t))))
   have hdev : value G δ σ h i =
       ((1 - δ) * G.payoff i (Function.update (prescribed c s h) i x) +
-        δ * ((1 - δ) * G.payoff i s + δ * G.payoff i c) : ℝ) :=
-    averagePayoff_eq_of_two hδ0 hδ1 (congrArg (G.payoff i) hfirst)
-      (congrArg (G.payoff i) ((hfollow 0).trans (ite_eq_right hoff)))
-      (fun t => congrArg (G.payoff i) ((hfollow (t + 1)).trans (ite_eq_left (hon t))))
+        δ * ((1 - δ) * G.payoff i s + δ * G.payoff i c) : ℝ) := by
+    rw [value, averagePayoff_succ (u := fun t => G.payoff i (play σ h t)) hδ0 hrest, hfirst]
   have hle := hσ h i τ
   rw [hdev, value_stickAndCarrot G hδ0 hδ1] at hle
   exact EReal.coe_le_coe_iff.mp hle

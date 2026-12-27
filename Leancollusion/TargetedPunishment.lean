@@ -30,7 +30,6 @@ actions nor bounded payoffs. It only needs the values along the paths to be boun
 
 ## Theorems
 
-* `averagePayoff_eq_of_recursion`: the value of a stream from its period-by-period recursion.
 * `nextPhase_self`: following a path moves one period along it.
 * `nextPhase_update`: a departure by one player starts that player's punishment.
 * `phase_historyAfter`: following the strategies stays on the current path.
@@ -49,34 +48,9 @@ actions nor bounded payoffs. It only needs the values along the paths to be boun
 
 namespace Leancollusion
 
-open Filter Finset MathEconLib.GameTheory
+open MathEconLib.GameTheory
 
 variable {ι : Type*} {A : ι → Type*} {δ : ℝ}
-
-/-- If `w` is bounded, and `w` today is always one period of `u` followed by `w` tomorrow, then the
-stream `u` is worth `w` at the start. -/
-theorem averagePayoff_eq_of_recursion {u w : ℕ → ℝ} {M : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (hstep : ∀ t, w t = (1 - δ) * u t + δ * w (t + 1)) (hw : ∀ t, |w t| ≤ M) :
-    averagePayoff δ u = (w 0 : ℝ) := by
-  have hsum : ∀ T, (1 - δ) * ∑ t ∈ range T, δ ^ t * u t = w 0 - δ ^ T * w T := by
-    intro T
-    induction T with
-    | zero => simp only [range_zero, sum_empty, mul_zero, pow_zero, one_mul, sub_self]
-    | succ T ih =>
-      rw [sum_range_succ, mul_add, ih, pow_succ]
-      linear_combination (-(δ ^ T)) * hstep T
-  have hpow : Tendsto (fun T : ℕ => δ ^ T * M) atTop (nhds 0) := by
-    have h := (tendsto_pow_atTop_nhds_zero_of_lt_one hδ0 hδ1).mul_const M
-    rwa [zero_mul] at h
-  have hzero : Tendsto (fun T : ℕ => δ ^ T * w T) atTop (nhds 0) := by
-    refine squeeze_zero_norm (fun T => ?_) hpow
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hδ0 T)]
-    exact mul_le_mul_of_nonneg_left (hw T) (pow_nonneg hδ0 T)
-  have hlim : Tendsto (fun T => (1 - δ) * ∑ t ∈ range T, δ ^ t * u t) atTop (nhds (w 0)) := by
-    simp only [hsum]
-    have h := hzero.const_sub (w 0)
-    rwa [sub_zero] at h
-  exact ((continuous_coe_real_ereal.tendsto _).comp hlim).limsup_eq
 
 /-- The path being followed and the number of periods of it already played. The path is `none` for
 the target, and `some i` for the punishment of player `i`. -/

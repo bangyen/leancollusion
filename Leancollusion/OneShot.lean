@@ -18,7 +18,7 @@ no bound on payoffs.
 
 ## Theorems
 
-* `le_averagePayoff`: a stream is worth at least its first payoff and a bound on the rest.
+* `value_succ`: a value from today's payoff and tomorrow's value.
 * `historyAfter_oneShot`: after a one-shot departure, play follows the original strategies.
 * `oneShot_le_value`: a one-shot departure followed by the worst continuation does not pay.
 * `secure_le_value`: the same for Nash equilibria, when the player then guarantees a payoff.
@@ -33,41 +33,16 @@ open Filter Finset MathEconLib.GameTheory
 
 variable {ι : Type*} {A : ι → Type*} {δ : ℝ}
 
-/-- If a stream is worth at least `v` from the second period on, the whole stream is worth at least
-its first payoff and `v`, weighted by `1 - δ` and `δ`. -/
-theorem le_averagePayoff {u : ℕ → ℝ} {v : ℝ} (hδ0 : 0 ≤ δ)
-    (hv : (v : EReal) ≤ averagePayoff δ fun t => u (t + 1)) :
-    (((1 - δ) * u 0 + δ * v : ℝ) : EReal) ≤ averagePayoff δ u := by
-  rcases hδ0.eq_or_lt with rfl | hδ0
-  · -- With no weight on the future, only the first payoff counts.
-    have hsum : ∀ T, (1 - 0) * ∑ t ∈ range (T + 1), (0 : ℝ) ^ t * u t = (1 - 0) * u 0 + 0 * v := by
-      intro T
-      rw [sum_range_succ', sum_eq_zero fun t _ => by rw [zero_pow t.succ_ne_zero, zero_mul]]
-      ring
-    have hlim : Tendsto (fun T => (((1 - 0) * ∑ t ∈ range T, (0 : ℝ) ^ t * u t : ℝ) : EReal)) atTop
-        (nhds (((1 - 0) * u 0 + 0 * v : ℝ) : EReal)) := by
-      rw [← tendsto_add_atTop_iff_nat 1]
-      simp only [hsum]
-      exact tendsto_const_nhds
-    exact hlim.limsup_eq.ge
-  by_contra hlt
-  obtain ⟨z, hz, hzv⟩ := EReal.lt_iff_exists_real_btwn.mp (not_le.mp hlt)
-  have hzv := EReal.coe_lt_coe_iff.mp hzv
-  have hev := (tendsto_add_atTop_nat 1).eventually (eventually_lt_of_limsup_lt hz)
-  have hle : averagePayoff δ (fun t => u (t + 1)) ≤ (((z - (1 - δ) * u 0) / δ : ℝ) : EReal) := by
-    refine limsup_le_of_le (h := hev.mono fun T hT => EReal.coe_le_coe_iff.mpr ?_)
-    have hT := EReal.coe_lt_coe_iff.mp hT
-    have hsum : ∑ t ∈ range (T + 1), δ ^ t * u t =
-        δ * ∑ t ∈ range T, δ ^ t * u (t + 1) + u 0 := by
-      rw [sum_range_succ', mul_sum, pow_zero, one_mul]
-      congr 1
-      exact sum_congr rfl fun t _ => by ring
-    rw [hsum] at hT
-    rw [le_div_iff₀ hδ0]
-    linarith
-  have hvz := EReal.coe_le_coe_iff.mp (hv.trans hle)
-  rw [le_div_iff₀ hδ0] at hvz
-  linarith
+/-- A player's value is today's payoff and the value from tomorrow on, weighted by `1 - δ` and
+`δ`. -/
+theorem value_succ (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (σ : ∀ i, RepeatedStrategy A i)
+    (h : History A) (i : ι) {v : ℝ} (hv : value G δ σ ((fun j => σ j h) :: h) i = v) :
+    value G δ σ h i = ((1 - δ) * G.payoff i (fun j => σ j h) + δ * v : ℝ) := by
+  refine averagePayoff_succ (u := fun t => G.payoff i (play σ h t)) hδ0 (Eq.trans ?_ hv)
+  have hplay : ∀ t, play σ h (t + 1) = play σ ((fun j => σ j h) :: h) t := fun t =>
+    (List.cons.inj (historyAfter_succ σ h (t + 1))).1
+  simp only [hplay]
+  rfl
 
 open Classical in
 /-- If player `i` departs from `σ` only right after `h`, later play follows `σ` itself. -/
