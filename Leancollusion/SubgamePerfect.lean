@@ -16,8 +16,8 @@ In the infinitely repeated linear Cournot game, sharing the monopoly output unde
 subgame perfect exactly when firms are patient enough: `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`.
 Firms may choose any nonnegative quantity, and may deviate in any way and as often as they like.
 
-This is about one pair of strategies. A less patient cartel may still sustain some output below the
-Nash level, or use a harsher punishment.
+This is about sharing the monopoly output. `Leancollusion.PartialCollusion` shows what less patient
+firms can sustain. The punishment is always Nash reversion, and a harsher one may sustain more.
 
 ## Theorems
 

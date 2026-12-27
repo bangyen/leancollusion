@@ -34,6 +34,11 @@ payoff_le
 tendsto_value
 collusion_isSubgamePerfect_iff
 collusion_value
+uniform_isSubgamePerfect_iff
+leastQuantity_lt
+exists_profitable_collusion
+uniform_isSubgamePerfect_iff_screen
+one_le_maxScreen_iff
 "
 
 tmpdir="$(mktemp -d)"

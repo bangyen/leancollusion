@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 import Leancollusion.CournotNash
-import Leancollusion.SubgamePerfect
+import Leancollusion.PartialCollusion
 import Mathlib.Tactic
 
 /-!
@@ -67,5 +67,15 @@ example : ¬ IsSubgamePerfect (game 2 100 1 10) (1 / 2) (grimTrigger
   rw [collusion_isSubgamePerfect_iff (by norm_num) (by norm_num) le_rfl (by norm_num)
     (by norm_num)]
   norm_num [criticalDiscount]
+
+/-- At `δ = 1 / 2` two firms can still cut output from 30 each to about 22.9, where the monopoly
+share is 22.5. -/
+example : leastQuantity 2 100 1 10 (1 / 2) = 390 / 17 := by norm_num [leastQuantity]
+
+/-- The markup screen can then read up to `16 / 17`, just short of the monopoly reading. -/
+example : maxScreen 2 (1 / 2) = 16 / 17 := by norm_num [maxScreen]
+
+/-- Ten firms at the same `δ` can only reach `80 / 161`, about half way. -/
+example : maxScreen 10 (1 / 2) = 80 / 161 := by norm_num [maxScreen]
 
 end Leancollusion
