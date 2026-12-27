@@ -20,8 +20,8 @@ The idea is Abreu's. Take the worst value `v` that a firm can face in the equili
 period of overproduction followed by collusion is worth exactly `v`. It is at least as harsh as the
 period that starts the worst punishment, so cheating on it pays no better.
 
-So with two to five firms the threshold of Theorem 7 is exact among symmetric strategies. Strategies
-that treat firms differently are not covered.
+So with two to five firms the threshold of Theorem 7 is exact among symmetric strategies. For
+strategies that treat firms differently, see `Leancollusion.TargetedDuopoly`.
 
 ## Definitions
 

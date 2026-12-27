@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 import Leancollusion.CournotNash
-import Leancollusion.SmallCartels
+import Leancollusion.TargetedDuopoly
 import Mathlib.Tactic
 
 /-!
@@ -90,5 +90,15 @@ example : stickDiscount 2 = 9 / 32 := by norm_num [stickDiscount]
 /-- That punishment is for each firm to produce 37.5, against 30 at Nash and 22.5 in collusion. -/
 example : mirrorQuantity 2 100 1 10 = 75 / 2 := by
   norm_num [mirrorQuantity, symmetricQuantity, collusiveQuantity, monopolyQuantity]
+
+/-- At `δ = 1 / 5`, two firms can collude fully by punishing only the cheater. -/
+example : IsSubgamePerfect (game 2 100 1 10) (1 / 5)
+    (simpleStrategy (targetedPath 100 1 10 (by norm_num) (by norm_num))) :=
+  targeted_isSubgamePerfect _ _ (by norm_num) (by norm_num)
+
+/-- The cheater then produces 7.5 for one period, and the other firm 52.5. -/
+example : (cheaterQuantity 100 1 10 (by norm_num) (by norm_num)).val = 15 / 2 ∧
+    (punisherQuantity 100 1 10 (by norm_num) (by norm_num)).val = 105 / 2 := by
+  norm_num [cheaterQuantity, punisherQuantity]
 
 end Leancollusion

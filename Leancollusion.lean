@@ -20,6 +20,8 @@ public import Leancollusion.SmallCartels
 public import Leancollusion.StickAndCarrot
 public import Leancollusion.SubgamePerfect
 public import Leancollusion.SymmetricPunishment
+public import Leancollusion.TargetedDuopoly
+public import Leancollusion.TargetedPunishment
 
 /-!
 # Leancollusion

@@ -53,6 +53,12 @@ stickDiscount_lt_criticalDiscount
 oneShot_le_value
 exists_stick_of_isStronglySymmetric
 symmetric_sustainable_iff
+averagePayoff_eq_of_recursion
+play_simpleStrategy
+value_simpleStrategy
+simpleStrategy_isSubgamePerfect
+targeted_isSubgamePerfect
+targeted_beats_symmetric
 "
 
 tmpdir="$(mktemp -d)"
