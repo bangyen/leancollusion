@@ -11,11 +11,15 @@ detection computationally: they simulate firms (including Q-learning agents),
 compute Nash benchmarks, and calibrate detection screens against those
 benchmarks. Every number in those repos reproduces from seeded scripts.
 
-This repository formalizes the **linear Cournot model**, one of the markets in
-oligopoly: its equilibrium, the markup screen's scale, and when collusion can be
-sustained. The regulator simulations use a different market, so the theorems do
-not apply to them directly: see the limitations below.
+This repository formalizes the **linear Cournot model**, one of the markets in oligopoly, and in
+Theorem 16 price competition: its equilibrium, the markup screen's scale, and when collusion can be
+sustained. The regulator simulations use a different market, so the theorems do not apply to them
+directly: see the limitations below.
 
+**Notation.** There are n firms with the same constant marginal cost k. At total output Q the price
+is a − bQ, with b > 0 and k < a. Next period's profit counts δ times as much as this period's, with
+0 ≤ δ < 1. pᴺ and pᴹ are the Nash and monopoly prices, and p̄ is the average observed price. Unless
+stated otherwise there are at least two firms and all strategies are pure.
 
 - **Theorem 1** (`Leancollusion.CournotNash`): the n-firm linear Cournot game has exactly one
   pure Nash equilibrium, in which every firm produces qᵢ = (a−k)/(b(n+1)). MathEconLib proves
@@ -23,9 +27,9 @@ not apply to them directly: see the limitations below.
 - **Theorem 2** (`Leancollusion.MonopolyGap`): joint-monopoly output is strictly below Nash
   output for n ≥ 2, with price gap Δp = (a−k)(n−1)/(2(n+1)) > 0. Hence the markup screen
   S = (p̄ − pᴺ)/(pᴹ − pᴺ) is well-defined, with S(Nash) = 0 and S(monopoly) = 1.
-- **Theorem 3** (`Leancollusion.RepeatedCollusion`): for δ ≤ 1, the incentive constraint for
-  sharing the joint-monopoly output under grim-trigger Nash reversion holds iff
-  δ ≥ δ* = (n+1)²/(n²+6n+1). For two firms this is the textbook 9/17.
+- **Theorem 3** (`Leancollusion.RepeatedCollusion`): the incentive constraint for sharing the
+  joint-monopoly output under grim-trigger Nash reversion holds iff δ ≥ δ* = (n+1)²/(n²+6n+1).
+  For two firms this is the textbook 9/17.
 - **Theorem 4** (`Leancollusion.SubgamePerfect`): in the infinitely repeated game, sharing the
   joint-monopoly output under grim trigger is a **subgame-perfect equilibrium iff δ ≥ δ\***, for
   0 ≤ δ < 1 and n ≥ 2. Firms may choose any nonnegative quantity and deviate in any way, as often
@@ -44,69 +48,78 @@ not apply to them directly: see the limitations below.
 - **Theorem 8** (`Leancollusion.SymmetricPunishment`): longer punishments do no better, as long as
   all firms always act alike. If any such subgame-perfect equilibrium shares the monopoly output,
   a one-period punishment does too. So Theorem 7's threshold is exact among symmetric strategies.
-- **Theorem 9** (`Leancollusion.TargetedCartels`): two to five firms do better by punishing only
-  the cheater. For up to three periods the other firms expand and the cheater produces less than
-  they do at first, and then all return to collusion. This sustains the monopoly output from
-  δ = 11/70, 32/125, 361/1000 and 4/9 up, for two, three, four and five firms. Symmetric
-  strategies need more in each case.
+- **Theorem 9** (`Leancollusion.TargetedCartels`): two to five firms do better by singling out the
+  cheater. The punishment lasts up to three periods. At first the other firms expand and the
+  cheater produces less than they do, and at the end all return to collusion. This sustains the
+  monopoly output from δ = 11/70, 32/125, 361/1000 and 4/9 up, for two, three, four and five
+  firms. Symmetric strategies need more in each case.
 - **Theorem 10** (`Leancollusion.TargetedCartels`): five firms thereby reach the limit in
   Theorem 6. So with at least five firms, the monopoly output can be shared equally in a
   subgame-perfect equilibrium iff δ ≥ ((n−1)/(n+1))².
 - **Theorem 11** (`Leancollusion.ScreenCap`): a cap on the markup screen for any pure strategies.
-  If every firm produces the same quantity in every period of an equilibrium, the screen
-  reads at most 4n√δ/((n−1)(n+1−(n−1)√δ)). The cap reaches 1 exactly at the limit in
-  Theorem 6, and is attained when δ ≥ ((n+1)/(2(n−1)))².
+  If every firm produces the same quantity in every period of an equilibrium, the screen reads at
+  most 4n√δ/((n−1)(n+1−(n−1)√δ)). The cap reaches 1 exactly at the limit in Theorem 6. Empty
+  threats always attain it below that limit. Credible ones do when δ ≥ ((n+1)/(2(n−1)))², which
+  needs at least four firms.
 - **Theorem 12** (`Leancollusion.EveryPeriod`): below the limit in Theorem 6, that cap holds in
   every period of every subgame-perfect equilibrium in pure strategies. Firms may produce
   different quantities and change them over time in any way. So impatient firms can never reach
   the monopoly price, even for one period.
 - **Theorem 13** (`Leancollusion.MoreFirms`): more firms make collusion harder. The thresholds in
-  Theorems 4 and 6 rise with n, and the cap in Theorems 11 and 12 falls to zero. No equilibrium
-  brings total output down to the monopoly level below the limit, however the firms split it.
-- **Theorem 14** (`Leancollusion.MeasurementError`): if the screen uses estimates a′ and k′ of
-  demand and costs, competitive firms read 2((a−a′) + n(k−k′))/((n−1)(a′−k′)) and not 0. An error
-  in costs counts n times as much as one in demand, and underestimated costs look like collusion.
+  Theorems 4 and 6 rise with n, and for any fixed δ the cap in Theorems 11 and 12 falls to zero.
+  When δ is below the limit in Theorem 6, no subgame-perfect equilibrium ever brings total output
+  down to the monopoly level, however the firms split it.
+- **Theorem 14** (`Leancollusion.MeasurementError`): if the screen uses estimates a′ and k′ < a′ of
+  demand and costs, competitive firms read 2((a−a′) + n(k−k′))/((n−1)(a′−k′)), which is generally
+  not 0. An error in costs shifts this n times as much as one in demand. If demand is measured
+  correctly, underestimated costs look like collusion.
 - **Theorem 15** (`Leancollusion.UnequalCosts`): with a different marginal cost for each firm, the
   Cournot game still has at most one pure Nash equilibrium. When every firm produces, its price
-  depends only on the average cost, so the screen needs only that.
-- **Theorem 16** (`Leancollusion.Bertrand`): when firms compete in prices, collusion is all or
-  nothing. Any common price above cost, up to the monopoly price, can be sustained iff
-  δ ≥ 1 − 1/n, and grim trigger does as well as any strategies can.
+  depends only on the average cost, so a screen that uses the average cost reads 0 there. The
+  monopoly end of the scale is not covered: a joint monopoly would use only the cheapest firm.
+- **Theorem 16** (`Leancollusion.Bertrand`): when firms sell identical goods, compete in prices and
+  the cheapest get all customers, a price that all firms name in every period is sustainable or
+  not regardless of its level. Any such price above cost, up to the monopoly price, is part of a
+  subgame-perfect equilibrium iff δ ≥ 1 − 1/n, and grim trigger does as well as any pure
+  strategies can.
 - **Theorem 17** (`Leancollusion.EmptyThreats`): if threats need not be credible, the limit in
   Theorem 6 is exact for any n ≥ 2. Some Nash equilibrium of the repeated game shares the
   monopoly output equally in every period iff δ ≥ ((n−1)/(n+1))².
 - **Theorem 18** (`Leancollusion.FiniteHorizon`): with a known last period, collusion unravels. The
   only subgame-perfect play in the Cournot game is the Nash equilibrium in every period, whatever
-  the discount factor. The same holds for any stage game with one Nash equilibrium.
-- **Theorem 19** (`Leancollusion.CredibleThreats`, `Leancollusion.TwoPeriodsAhead`): credible
-  threats do need more patience. To share the monopoly output in a subgame-perfect equilibrium,
-  two, three and four firms need δ ≥ 5/32, 127/500 and 0.3601, above the limits of 1/9, 1/4 and
-  9/25 that empty threats reach. With Theorem 9, each threshold is known to within one percent.
+  the discount factor. The same holds for any stage game with one pure Nash equilibrium.
+- **Theorem 19** (`Leancollusion.CredibleThreats`, `Leancollusion.TwoPeriodsAhead`): for two to
+  four firms, credible threats need more patience than empty ones. To share the monopoly output in
+  a subgame-perfect equilibrium, two, three and four firms need δ ≥ 5/32, 127/500 and 0.3601,
+  above the limits of 1/9, 1/4 and 9/25 that empty threats reach. With Theorem 9, each threshold
+  is known to within one percent.
 - **Theorem 20** (`Leancollusion.LimitAttained`): at the limit in Theorem 6 itself, a
   subgame-perfect equilibrium shares the monopoly output equally iff there are at least five
   firms.
 - **Theorem 21** (`Leancollusion.SustainableOutputs`): with a different marginal cost for each firm,
   some Nash equilibrium of the repeated game sustains given constant outputs iff no firm gains by
-  one period of its best deviation followed by zero forever.
-- **Theorem 22** (`Leancollusion.SlowDetection`): if cheating is noticed m periods late, grim
-  trigger is a Nash equilibrium of the repeated game iff δ^(m+1) ≥ δ\*. So slow detection makes
-  collusion harder.
+  one period of its best deviation followed by zero profit forever.
+- **Theorem 22** (`Leancollusion.SlowDetection`): if firms react to cheating m periods late, grim
+  trigger shares the monopoly output in a Nash equilibrium of the repeated game iff
+  δ^(m+1) ≥ δ\*. So slow detection makes collusion harder. At m = 0 they react at once.
 - **Theorem 23** (`Leancollusion.Randomizing`): if firms may draw their quantity from a finite
   lottery, then in a single period none of them does so in equilibrium.
-- **Theorem 24** (`Leancollusion.NoisyDetection`): if firms only see an alarm, with false alarms of
-  probability α and detection of probability β, then under grim trigger no firm gains by cheating
-  iff δ ≥ (n+1)²/((1−α)(n+1)² + 4n(β−α)). With enough noise no δ < 1 is patient enough.
-- **Theorem 25** (`Leancollusion.RandomPunishments`): randomizing does not lower the limit in
-  Theorem 17, whether it is while colluding or after a departure. This holds for draws with
-  finitely many outcomes, and however the firms split the monopoly profit.
-- **Theorem 26** (`Leancollusion.PriceWars`): with noisy detection and price wars of T periods, no
-  firm gains by cheating iff (n+1)²(1 − δ(1 − α(1−δᵀ))) ≤ 4nδ(β−α)(1−δᵀ). A longer price war
-  lowers the value of colluding, since false alarms cost more.
+- **Theorem 24** (`Leancollusion.NoisyDetection`): suppose that firms sharing the monopoly output
+  see only an alarm, with false alarms of probability α < 1 and detection of probability β ≥ α.
+  Under grim trigger no single firm gains by cheating iff δ ≥ (n+1)²/((1−α)(n+1)² + 4n(β−α)).
+  When 4n(β−α) ≤ α(n+1)², no δ < 1 is patient enough.
+- **Theorem 25** (`Leancollusion.RandomPunishments`): one random draw with finitely many outcomes,
+  made before the game starts, does not lower the limit in Theorem 17. Strategies may depend on it
+  while colluding and after a departure, and the firms may split the monopoly profit in any way,
+  as long as they earn all of it in every period.
+- **Theorem 26** (`Leancollusion.PriceWars`): with the same alarm and price wars of T periods, no
+  single firm gains by cheating iff (n+1)²(1 − δ(1 − α(1−δᵀ))) ≤ 4nδ(β−α)(1−δᵀ). A longer price
+  war never raises the value of colluding, since false alarms cost at least as much.
 - **Theorem 27** (`Leancollusion.PathReduction`): nothing is gained by punishments that differ
   between firms or that treat the punishers differently. Any subgame-perfect equilibrium that
   shares the monopoly output gives punishment paths, the same for every cheater and with all
-  punishers alike, that do as well up to any ε. So the threshold for two to four firms is the
-  answer to a problem about one pair of sequences of outputs.
+  punishers alike, that do as well up to any ε. The converse is proved for paths that start
+  exactly at the worst value, and not only within ε of it.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -126,7 +139,8 @@ Please read this before citing anything in this repository.
    Cournot one (40 for two firms, a = 100 and k = 10), but not in general: with k = 20 it is 54,
    against 46.67 for Cournot. The markup screen's formula is the same, so Theorem 2 shows what its
    scale means in the Cournot model. No theorem here bounds what it reads in those simulations,
-   or says anything about detection rates.
+   or says anything about detection rates. Theorem 16 has firms that set prices, but there all
+   customers go to the cheapest, so it does not apply either.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -142,19 +156,22 @@ Please read this before citing anything in this repository.
 4. **The subgame-perfect threshold for two to four firms is only known to within one percent.** It
    is proved to be between 5/32 and 11/70 for two firms, between 0.254 and 0.256 for three, and
    between 0.3601 and 0.361 for four. Numerically it is about 0.156944, 0.25583 and 0.36065.
-   Those values come from two searches that agree. One looks for the best punishment of a given
-   length, up to 26, 14 and 13 periods. The other gives a lower limit for every pure punishment,
-   by letting anything feasible follow the first 10, 8 and 8 periods. Theorem 27 proves that
-   such punishments are the only ones that need to be searched. The searches themselves are
-   numerical and not proved. Longer punishments always did better, and the limits matched no
-   polynomial of low degree with small coefficients, so a simple closed form looks unlikely.
-5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
-   rivals produce a lot, and values in the repeated game are extended reals. The punishments in
-   Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22, 24
-   and 26 have imperfect monitoring, with a delay or an alarm, and punish by returning to the
-   Nash equilibrium. Theorems 23 and 25 have random choices with finitely many outcomes, and
-   Theorem 25 does not need threats to be credible.
-6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that every
+   Those values are not proved. `tools/threshold_search.py` finds them in two ways that agree. One
+   looks for the best punishment of up to ten periods. The other gives a lower limit for every pure
+   punishment, by letting any split of the monopoly profit follow. By Theorem 27 such a limit only
+   needs to look at punishments that treat the punishers alike. Longer punishments always did
+   slightly better, and no closed form was found.
+5. **The model is simple.** Demand is linear, marginal cost is constant, and there are no capacity
+   limits or entry. Prices are not truncated at zero, so profits are unbounded below when rivals
+   produce a lot, and values in the repeated game are extended reals. The punishments in Theorems
+   6, 10, 11, 17 and 21, and those in Theorems 7 and 9 with four or five firms, sell below cost,
+   possibly at a negative price.
+6. **Imperfect information is only sketched.** In Theorem 22 the strategies react late, but the
+   game has public histories. Theorems 24 and 26 say when one firm's best plan is to keep to the
+   agreement. The game with alarms is not formalized, and firms are assumed not to learn from
+   their own profits. Theorem 23 is about a single period, and Theorem 25 about one draw for the
+   whole game and threats that need not be credible.
+7. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that every
    declaration uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Conventions
@@ -163,7 +180,8 @@ The code follows MathEconLib's
 [design](https://github.com/matheconlib/matheconlib/blob/main/DESIGN.md) and
 [contributing](https://github.com/matheconlib/matheconlib/blob/main/CONTRIBUTING.md) guides where
 they apply to a separate project. Every equilibrium notion is an instance of its `IsNash` or
-`EquilibriumProblem`. Declarations live in the `Leancollusion` namespace, not in `MathEconLib`.
+`EquilibriumProblem`. Theorems 24 and 26 are about one firm's best plan and use neither.
+Declarations live in the `Leancollusion` namespace, not in `MathEconLib`.
 
 Files that build on a paper say which parts of it they cover. The trigger-strategy,
 stick-and-carrot and simple-strategy results are known, and no claim is made that any other result
@@ -178,7 +196,7 @@ lake exe cache get   # prebuilt Mathlib, much faster than compiling it
 lake build
 ```
 
-To check that every declaration depends only on Lean's standard axioms:
+After building, check that every declaration depends only on Lean's standard axioms:
 
 ```sh
 ./tools/check_axioms.sh
@@ -189,6 +207,12 @@ The style checks come from [lean-guards](https://github.com/bangyen/lean-guards)
 ```sh
 git submodule update --init
 ./scripts/check_all.sh
+```
+
+To repeat the numerical search, which takes about a minute:
+
+```sh
+uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 ```
 
 ## Layout
@@ -240,6 +264,8 @@ git submodule update --init
 - `Leancollusion/TemporaryPunishment.lean` — values when an alarm starts a punishment that ends.
 - `Leancollusion/PriceWars.lean` — Theorem 26.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
+- `tools/` — the axiom check and the numerical search.
+- `scripts/` — the style checks, a submodule.
 
 ## References
 
@@ -253,5 +279,5 @@ git submodule update --init
   905–922. [DOI](https://doi.org/10.2307/1912660)
 - Edward J. Green and Robert H. Porter (1984), "Noncooperative Collusion under Imperfect Price
   Information", *Econometrica* 52(1), 87–100. [DOI](https://doi.org/10.2307/1911462)
-- Jean Tirole (1988), *The Theory of Industrial Organization*, MIT Press, Ch. 5 (Cournot) and
-  Ch. 6 (tacit collusion).
+- Jean Tirole (1988), *The Theory of Industrial Organization*, MIT Press, Ch. 1 (monopoly), Ch. 5
+  (Cournot and Bertrand) and Ch. 6 (tacit collusion).

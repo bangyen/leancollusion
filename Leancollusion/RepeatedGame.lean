@@ -14,7 +14,8 @@ import Mathlib.Tactic
 
 The same strategic game is played every period and past play is public. Neither the players nor
 their actions need be finite, and payoffs need not be bounded. Values are extended reals: see
-`Leancollusion.DiscountedValue`.
+`Leancollusion.DiscountedValue`. MathEconLib has one-shot and stochastic games but no strategies
+that depend on the history, which is what this file adds.
 
 ## Definitions
 
@@ -114,11 +115,11 @@ theorem IsSubgamePerfect.isRepeatedNash [DecidableEq ι] {G : StrategicGame ι A
     {σ : ∀ i, RepeatedStrategy A i} (hσ : IsSubgamePerfect G δ σ) : IsRepeatedNash G δ σ :=
   hσ []
 
-/-- If the same profile is played in every period, its payoffs are the values. -/
+/-- If the same profile is played in every period from `h` on, its payoffs are the values. -/
 theorem value_of_constant {G : StrategicGame ι A ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    {σ : ∀ i, RepeatedStrategy A i} {c : ∀ i, A i} (hplay : ∀ t, play σ [] t = c) (i : ι) :
-    value G δ σ [] i = (G.payoff i c : ℝ) := by
-  rw [value, averagePayoff_eq (u := fun t => G.payoff i (play σ [] t)) hδ0 hδ1
+    {σ : ∀ i, RepeatedStrategy A i} {h : History A} {c : ∀ i, A i} (hplay : ∀ t, play σ h t = c)
+    (i : ι) : value G δ σ h i = (G.payoff i c : ℝ) := by
+  rw [value, averagePayoff_eq (u := fun t => G.payoff i (play σ h t)) hδ0 hδ1
     (congrArg _ (hplay 0)) fun t => congrArg _ (hplay (t + 1))]
   congr 1
   ring

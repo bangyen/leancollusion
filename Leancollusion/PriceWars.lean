@@ -16,11 +16,11 @@ Firms only see an alarm, which sounds with probability `α` when everyone kept t
 they collude again. So price wars happen although nobody cheats.
 
 Cheating does not pay iff the gain from the best departure is at most what the likelier price war
-costs. A longer price war lowers the value of colluding, since false alarms cost more. So firms
-would choose the shortest one that still deters cheating.
+costs. A longer price war never raises the value of colluding, since false alarms cost at least as
+much. So among the lengths that deter cheating, the shortest is at least as good for the firms.
 
 This looks at one cheater at a time. It may follow any plan, and the plan may depend on every alarm
-so far.
+so far. As in `Leancollusion.NoisyDetection`, no equilibrium of a game with alarms is formalized.
 
 The idea is that of Green and Porter (1984). Their firms see a market price that depends on a random
 shock. Here the signal is only an alarm with two given probabilities.
@@ -30,7 +30,8 @@ shock. Here the signal is only an alarm with two given probabilities.
 * `tendsto_horizonValue`: `temporaryValue` is the value of keeping to the agreement.
 * `temporary_iff`: the exact condition for no plan to do better in the long run.
 * `price_war_iff`: that condition for the Cournot game.
-* `temporaryValue_antitone`: longer price wars lower the value of the agreement.
+* `temporaryValue_antitone`: longer price wars never raise the value of the agreement.
+* `tendsto_temporaryValue`: in the limit it is the value in Theorem 24.
 
 ## References
 
@@ -148,11 +149,7 @@ theorem price_war_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 
     (by rw [Function.update_eq_self, collusiveProfit_eq]) (deviation_le hb hk.le i)
     (deviationProfit_eq hb hk.le i) hord.2 hord.1.le]
   have hsq : (0 : ℝ) < ((n : ℝ) + 1) ^ 2 := by positivity
-  have hloss : (collusiveProfit n a b k - nashProfit n a b k) * ((n : ℝ) + 1) ^ 2 =
-      (deviationProfit n a b k - collusiveProfit n a b k) * (4 * n) := by
-    unfold collusiveProfit nashProfit deviationProfit
-    field_simp
-    ring
+  have hloss := nash_loss_eq (a := a) (k := k) hb (by omega : 0 < n)
   have hleft : (deviationProfit n a b k - collusiveProfit n a b k) *
       (1 - δ * (1 - α * (1 - δ ^ T))) * ((n : ℝ) + 1) ^ 2 =
         (deviationProfit n a b k - collusiveProfit n a b k) *
@@ -164,7 +161,7 @@ theorem price_war_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 
   rw [← mul_le_mul_iff_of_pos_right hsq, hleft, hright,
     mul_le_mul_iff_of_pos_left (sub_pos.mpr hord.2)]
 
-/-- A longer price war lowers the value of the agreement. -/
+/-- A longer price war never raises the value of the agreement. -/
 theorem temporaryValue_antitone (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) (hcn : pn ≤ pc) :
     Antitone (temporaryValue δ α pc pn) := by
   intro T T' hT
@@ -173,5 +170,21 @@ theorem temporaryValue_antitone (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ 
     (mul_nonneg (sub_nonneg.mpr hδ1.le) (sub_nonneg.mpr hcn))
     (temporary_denominator_pos hδ0 hδ1 hα0 T) ?_) pn
   linarith [mul_le_mul_of_nonneg_left hpow (mul_nonneg hδ0 hα0)]
+
+/-- As price wars get longer, the value of the agreement approaches the one of Theorem 24, where
+they never end. -/
+theorem tendsto_temporaryValue (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) :
+    Tendsto (temporaryValue δ α pc pn) atTop (nhds (noisyValue δ α pc pn)) := by
+  have hne : 1 - δ * (1 - α) ≠ 0 := by nlinarith [mul_nonneg hδ0 hα0]
+  have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one hδ0 hδ1
+  have hden := ((((hpow.const_sub 1).const_mul α).const_sub 1).const_mul δ).const_sub 1
+  rw [sub_zero, mul_one] at hden
+  have hlim := ((tendsto_const_nhds (x := (1 - δ) * (pc - pn))).div hden hne).const_add pn
+  have hvalue : pn + (1 - δ) * (pc - pn) / (1 - δ * (1 - α)) = noisyValue δ α pc pn := by
+    unfold noisyValue
+    field_simp
+    ring
+  rw [hvalue] at hlim
+  exact hlim
 
 end Leancollusion

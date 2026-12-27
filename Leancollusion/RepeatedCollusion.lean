@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.MonopolyGap
+public import Leancollusion.Payoffs
 import Mathlib.Tactic
 
 /-!
@@ -21,6 +22,9 @@ where `π^C` is a firm's collusive profit per period, `π^D` its best one-period
 `π^N` its Nash profit. This file proves that, for `δ ≤ 1`, the constraint holds exactly when
 `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. For two firms the threshold is `9 / 17`.
 
+From Friedman (1971) this takes the trigger-strategy argument. The threshold is worked out here for
+the linear Cournot game.
+
 ## Definitions
 
 * `collusiveQuantity`, `collusiveProfile`: each firm's share of the joint-monopoly output.
@@ -35,11 +39,13 @@ where `π^C` is a firm's collusive profit per period, `π^D` its best one-period
 * `deviationQuantity_nonneg`: the best deviation is feasible.
 * `nashProfit_eq`: the closed form for `π^N` is the game's payoff.
 * `collusiveProfit_eq`: the closed form for `π^C` is the game's payoff.
+* `bestReply_collusiveQuantity`: the best deviation is a best reply.
 * `deviation_gap`: how far any deviation falls short of the best one.
 * `deviation_le`: so no deviation earns more than `π^D`.
 * `deviationProfit_eq`: and the best one earns exactly that.
 * `payoff_ordering`: `π^N < π^C < π^D` when there are at least two firms.
 * `incentiveConstraint_iff`: the constraint as a bound on `δ`, for any payoffs.
+* `nash_loss_eq`: the loss from Nash reversion relative to the gain from cheating.
 * `criticalDiscount_eq`: the Cournot payoffs give the threshold.
 * `grimTrigger_sustainability`: the threshold for the Cournot game.
 
@@ -64,6 +70,7 @@ variable {n : ℕ} {a b k δ : ℝ}
 /-- Each firm's share of the joint-monopoly output. -/
 noncomputable def collusiveQuantity (n : ℕ) (a b k : ℝ) : ℝ := monopolyQuantity a b k / n
 
+/-- The collusive quantity is feasible. -/
 theorem collusiveQuantity_nonneg (n : ℕ) (hb : 0 < b) (hk : k ≤ a) :
     0 ≤ collusiveQuantity n a b k :=
   div_nonneg (div_nonneg (by linarith) (by linarith)) n.cast_nonneg
@@ -77,6 +84,7 @@ noncomputable def collusiveProfile (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k 
 noncomputable def deviationQuantity (n : ℕ) (a b k : ℝ) : ℝ :=
   (a - k) * ((n : ℝ) + 1) / (4 * b * n)
 
+/-- The best deviation is feasible. -/
 theorem deviationQuantity_nonneg (n : ℕ) (hb : 0 < b) (hk : k ≤ a) :
     0 ≤ deviationQuantity n a b k :=
   div_nonneg (mul_nonneg (by linarith) (by positivity)) (by positivity)
@@ -91,7 +99,7 @@ noncomputable def collusiveProfit (n : ℕ) (a b k : ℝ) : ℝ := (a - k) ^ 2 /
 noncomputable def deviationProfit (n : ℕ) (a b k : ℝ) : ℝ :=
   (a - k) ^ 2 * ((n : ℝ) + 1) ^ 2 / (16 * b * (n : ℝ) ^ 2)
 
-/-- The critical discount factor `δ*`. (Friedman 1971; Tirole 1988, Ch. 6.) -/
+/-- The critical discount factor `δ*`. -/
 noncomputable def criticalDiscount (n : ℕ) : ℝ :=
   ((n : ℝ) + 1) ^ 2 / ((n : ℝ) ^ 2 + 6 * n + 1)
 
@@ -110,17 +118,25 @@ theorem collusiveProfit_eq (hb : 0 < b) (hk : k ≤ a) (i : Fin n) :
   field_simp
   ring
 
+/-- The best deviation is the best reply when each rival produces its collusive share. -/
+theorem bestReply_collusiveQuantity (hb : 0 < b) (hn : 0 < n) :
+    bestReply n a b k (collusiveQuantity n a b k) = deviationQuantity n a b k := by
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  unfold bestReply collusiveQuantity monopolyQuantity deviationQuantity
+  field_simp
+  ring
+
 /-- How far a deviation to `x` falls short of the best one. -/
 theorem deviation_gap (hb : 0 < b) (hk : k ≤ a) (i : Fin n) (x : {q : ℝ // 0 ≤ q}) :
     deviationProfit n a b k -
         (game n a b k).payoff i (Function.update (collusiveProfile n a b k hb hk) i x) =
       b * (x.val - deviationQuantity n a b k) ^ 2 := by
-  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr i.pos.ne'
-  rw [game_payoff_update, profit_update]
-  simp only [collusiveProfile, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-    collusiveQuantity, monopolyQuantity, deviationProfit, deviationQuantity]
-  field_simp
-  ring
+  have hD : deviationProfit n a b k = b * deviationQuantity n a b k ^ 2 := by
+    unfold deviationProfit deviationQuantity
+    field_simp
+    ring
+  rw [hD, ← bestReply_collusiveQuantity hb i.pos]
+  exact uniform_deviation_gap hb ⟨_, collusiveQuantity_nonneg n hb hk⟩ x i
 
 /-- No deviation from the collusive profile earns more than `deviationProfit`. -/
 theorem deviation_le (hb : 0 < b) (hk : k ≤ a) (i : Fin n) (x : {q : ℝ // 0 ≤ q}) :
@@ -169,6 +185,15 @@ theorem incentiveConstraint_iff {πC πD πN : ℝ} (h : πN < πD) :
   rw [div_le_iff₀ (sub_pos.mpr h)]
   constructor <;> intro h <;> linarith
 
+/-- What a firm loses per period by returning to Nash, relative to its gain from cheating. -/
+theorem nash_loss_eq (hb : 0 < b) (hn : 0 < n) :
+    (collusiveProfit n a b k - nashProfit n a b k) * ((n : ℝ) + 1) ^ 2 =
+      (deviationProfit n a b k - collusiveProfit n a b k) * (4 * n) := by
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  unfold collusiveProfit nashProfit deviationProfit
+  field_simp
+  ring
+
 /-- The Cournot payoffs give the critical discount factor. -/
 theorem criticalDiscount_eq (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
     (deviationProfit n a b k - collusiveProfit n a b k) /
@@ -191,7 +216,7 @@ def GrimTriggerConstraint (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) (�
 
 /-- **Theorem 3:** for `δ ≤ 1`, the grim-trigger incentive constraint for sharing the
 joint-monopoly output holds iff `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. The repeated game is in
-`Leancollusion.SubgamePerfect`. (Friedman 1971; Tirole 1988, Ch. 6.) -/
+`Leancollusion.SubgamePerfect`. -/
 theorem grimTrigger_sustainability (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ : δ ≤ 1) :
     GrimTriggerConstraint n a b k hb hk.le δ ↔ criticalDiscount n ≤ δ := by
   have hord := payoff_ordering hb hk hn

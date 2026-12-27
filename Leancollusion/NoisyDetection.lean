@@ -11,17 +11,24 @@ import Mathlib.Tactic
 /-!
 # Theorem 24: noisy detection
 
-Firms do not see what their rivals did. They see an alarm, which sounds with probability `α` when
-everyone kept to the agreement and with probability `β` when someone departed. After the first alarm
-they play the Nash equilibrium of the stage game forever.
+Firms do not see what their rivals did. They see a public alarm, drawn afresh each period, which
+sounds with probability `α` when everyone kept to the agreement and with probability `β` when
+someone departed, however little. After the first alarm they play the Nash equilibrium of the stage
+game forever. We assume that firms act only on the alarm. In a real Cournot market a firm's own
+profit would also reveal its rivals' total output.
 
 A cheater then only has to plan for the case that no alarm has sounded yet, since after one it can
 do no better than the Nash profit. So its plan is a sequence of actions, and its expected profit is
 a weighted sum. With perfect detection, `α = 0` and `β = 1`, the threshold is the one of Theorem 4.
-False alarms and missed departures raise it, and with enough noise no `δ < 1` is patient enough.
+With enough noise no `δ < 1` is patient enough.
 
-This looks at one cheater at a time, and only at punishments that last forever. For shorter
-ones see `Leancollusion.PriceWars`.
+The repeated game with alarms is not formalized. The results say when one firm's best plan is to
+keep to the agreement, given that its rivals do and that it gets the Nash profit during a
+punishment. They are not stated as an equilibrium of a game. Punishments here last forever. For
+shorter ones see `Leancollusion.PriceWars`.
+
+The idea of punishing on a noisy signal is that of Green and Porter (1984). Their signal is a market
+price that depends on a random shock, and their punishments end.
 
 ## Definitions
 
@@ -38,6 +45,7 @@ ones see `Leancollusion.PriceWars`.
 * `noisy_plan_le`: a condition under which no plan does better.
 * `noisy_iff`: that condition is also necessary.
 * `noisy_collusion_iff`: the threshold for the Cournot game.
+* `one_le_noisyDiscount_iff`: how much noise rules out collusion at any `δ < 1`.
 * `noisyDiscount_perfect`: without noise it is the grim-trigger threshold.
 
 ## References
@@ -194,6 +202,11 @@ theorem noisy_iff (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) (hα1 : α
 noncomputable def noisyDiscount (n : ℕ) (α β : ℝ) : ℝ :=
   ((n : ℝ) + 1) ^ 2 / ((1 - α) * ((n : ℝ) + 1) ^ 2 + 4 * n * (β - α))
 
+private theorem noisyDenominator_pos {n : ℕ} (hα1 : α < 1) (hαβ : α ≤ β) :
+    0 < (1 - α) * ((n : ℝ) + 1) ^ 2 + 4 * n * (β - α) :=
+  add_pos_of_pos_of_nonneg (mul_pos (sub_pos.mpr hα1) (by positivity))
+    (mul_nonneg (by positivity) (sub_nonneg.mpr hαβ))
+
 /-- **Theorem 24:** with false alarms of probability `α` and detection of probability `β`, no firm
 gains by any plan of departures from the monopoly output iff `noisyDiscount n α β ≤ δ`. -/
 theorem noisy_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
@@ -208,27 +221,25 @@ theorem noisy_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (h
           (collusiveProfile n a b k hb hk.le i) fun _ => collusiveProfile n a b k hb hk.le i)) ↔
       noisyDiscount n α β ≤ δ := by
   have hord := payoff_ordering hb hk hn
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   rw [noisy_iff (d := deviationProfit n a b k) (pc := collusiveProfit n a b k) hδ0 hδ1 hα0 hα1.le
     (hα0.trans hαβ) hβ1 (by rw [Function.update_eq_self, collusiveProfit_eq])
     (deviation_le hb hk.le i) (deviationProfit_eq hb hk.le i) hord.2]
   have hgain : 0 < deviationProfit n a b k - collusiveProfit n a b k := sub_pos.mpr hord.2
-  have hloss : (collusiveProfit n a b k - nashProfit n a b k) * ((n : ℝ) + 1) ^ 2 =
-      (deviationProfit n a b k - collusiveProfit n a b k) * (4 * n) := by
-    unfold collusiveProfit nashProfit deviationProfit
-    field_simp
-    ring
-  have hsq : (0 : ℝ) < ((n : ℝ) + 1) ^ 2 := by positivity
-  have hden : 0 < (1 - α) * ((n : ℝ) + 1) ^ 2 + 4 * n * (β - α) :=
-    add_pos_of_pos_of_nonneg (mul_pos (sub_pos.mpr hα1) hsq)
-      (mul_nonneg (by linarith) (sub_nonneg.mpr hαβ))
-  rw [noisyDiscount, div_le_iff₀ hden, ← mul_le_mul_iff_of_pos_right hsq]
+  have hloss := nash_loss_eq (a := a) (k := k) hb (by omega : 0 < n)
+  rw [noisyDiscount, div_le_iff₀ (noisyDenominator_pos hα1 hαβ),
+    ← mul_le_mul_iff_of_pos_right (by positivity : (0 : ℝ) < ((n : ℝ) + 1) ^ 2)]
   have hid : δ * ((1 - α) * (deviationProfit n a b k - collusiveProfit n a b k) +
       (β - α) * (collusiveProfit n a b k - nashProfit n a b k)) * ((n : ℝ) + 1) ^ 2 =
         (deviationProfit n a b k - collusiveProfit n a b k) *
           (δ * ((1 - α) * ((n : ℝ) + 1) ^ 2 + 4 * n * (β - α))) := by
     linear_combination δ * (β - α) * hloss
   rw [hid, mul_le_mul_iff_of_pos_left hgain]
+
+/-- With enough noise, no discount factor below 1 is high enough. -/
+theorem one_le_noisyDiscount_iff {n : ℕ} (hα1 : α < 1) (hαβ : α ≤ β) :
+    1 ≤ noisyDiscount n α β ↔ 4 * n * (β - α) ≤ α * ((n : ℝ) + 1) ^ 2 := by
+  rw [noisyDiscount, one_le_div (noisyDenominator_pos hα1 hαβ)]
+  constructor <;> intro h <;> linarith
 
 /-- With perfect detection the threshold is the one of Theorem 4. -/
 theorem noisyDiscount_perfect (n : ℕ) : noisyDiscount n 0 1 = criticalDiscount n := by

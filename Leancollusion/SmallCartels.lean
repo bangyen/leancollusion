@@ -17,8 +17,11 @@ every firm produces the same quantity in the punishment: it sustains the monopol
 when `(n + 1) ^ 2 / (16 * n) ≤ δ`. The mirror punishment is the best one.
 
 `Leancollusion.SymmetricPunishment` shows that longer punishments do no better, as long as they
-treat all firms alike. Ones that treat firms differently might, but not below the limit of
-Theorem 6.
+treat all firms alike. Ones that treat firms differently do, by Theorem 9, but
+not below the limit of Theorem 6.
+
+The punishment has the stick-and-carrot form of Abreu (1986). The threshold is worked out here for
+the linear Cournot game.
 
 ## Theorems
 

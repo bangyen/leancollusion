@@ -5,8 +5,7 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.CournotNash
-public import Leancollusion.MeasurementError
+public import Leancollusion.MonopolyGap
 import Mathlib.Tactic
 
 /-!
@@ -16,8 +15,9 @@ The linear Cournot game where firm `i` has its own marginal cost `k i`. It has a
 equilibrium, whatever the costs. If every firm is efficient enough to produce, the equilibrium has a
 closed form, and its price depends only on the average cost.
 
-So the Nash price that the markup screen needs can be found from the average cost alone, without
-knowing how costs are spread over the firms.
+So the average cost is enough to find the Nash price, the zero of the markup screen. It is not
+enough for the other end of the scale, since a joint monopoly would use only the cheapest firm. If
+some firm is too inefficient to produce, this file does not show that an equilibrium exists.
 
 ## Definitions
 
@@ -28,13 +28,13 @@ knowing how costs are spread over the firms.
 ## Theorems
 
 * `unequalGame_const`: with equal costs this is the game used in the other files.
+* `slope_of_no_gain`: first-order conditions for a concave quadratic on a half-line.
 * `unequal_payoff_update`: profit after a unilateral deviation.
 * `unequal_firstOrder`: each firm's equilibrium quantity in terms of total output.
 * `unequal_unique`: two Nash equilibria are equal.
 * `sum_unequalQuantity`: total output, from the average cost.
 * `unequal_isNash`: the closed form is an equilibrium.
 * `unequal_isNash_iff`: and the only one.
-* `unequal_screen_nash`: with the average cost, the screen reads 0 at that equilibrium.
 
 ## References
 
@@ -63,6 +63,26 @@ noncomputable def averageCost (n : ℕ) (k : Fin n → ℝ) : ℝ := (∑ j, k j
 
 /-- With equal costs this is MathEconLib's game. -/
 theorem unequalGame_const (n : ℕ) (a b c : ℝ) : unequalGame n a b (fun _ => c) = game n a b c := rfl
+
+/-- First-order conditions for a concave quadratic on a half-line: if no step `t ≥ -q` gains, the
+slope `d` at `q` is nonpositive, and it is zero unless `q` is at the boundary. -/
+theorem slope_of_no_gain {b d q : ℝ} (hb : 0 < b) (hq : 0 ≤ q)
+    (h : ∀ t, -q ≤ t → t * d ≤ b * t ^ 2) : d ≤ 0 ∧ (q = 0 ∨ d = 0) := by
+  have hhalf : d = 2 * b * (d / (2 * b)) := by field_simp
+  have hle : d ≤ 0 := by
+    by_contra hd
+    have ht : 0 < d / (2 * b) := div_pos (not_le.mp hd) (by linarith)
+    have := h _ (by linarith)
+    nlinarith [mul_pos hb (mul_pos ht ht)]
+  refine ⟨hle, hq.eq_or_lt.imp Eq.symm fun hq => ?_⟩
+  by_contra hd
+  have hd : d < 0 := lt_of_le_of_ne hle hd
+  have ht : max (-q) (d / (2 * b)) < 0 :=
+    max_lt (by linarith) (div_neg_of_neg_of_pos hd (by linarith))
+  have hdt : d ≤ 2 * b * max (-q) (d / (2 * b)) :=
+    hhalf.le.trans (mul_le_mul_of_nonneg_left (le_max_right _ _) (by linarith))
+  have := h _ (le_max_left (-q) (d / (2 * b)))
+  nlinarith [mul_pos hb (mul_pos_of_neg_of_neg ht ht), mul_le_mul_of_nonpos_left hdt ht.le]
 
 /-- Firm `i`'s profit after it switches to `x` and its rivals keep their quantities. -/
 theorem unequal_payoff_update (q : Fin n → {q : ℝ // 0 ≤ q}) (i : Fin n) (x : {q : ℝ // 0 ≤ q}) :
@@ -148,10 +168,5 @@ theorem unequal_isNash_iff (hb : 0 < b) (h0 : ∀ i, 0 ≤ unequalQuantity n a b
     (q : Fin n → {q : ℝ // 0 ≤ q}) :
     (unequalGame n a b k).IsNash q ↔ q = fun i => ⟨unequalQuantity n a b k i, h0 i⟩ :=
   ⟨fun hq => unequal_unique hb hq (unequal_isNash hb h0), fun h => h ▸ unequal_isNash hb h0⟩
-
-/-- A screen that uses the average cost reads 0 at that equilibrium, however costs are spread. -/
-theorem unequal_screen_nash (hb : 0 < b) (hn : 0 < n) :
-    estimatedScreen n a (averageCost n k) (a - b * ∑ i, unequalQuantity n a b k i) = 0 := by
-  rw [estimatedScreen_eq_markupScreen hb, sum_unequalQuantity hb hn, screen_nash_zero]
 
 end Leancollusion

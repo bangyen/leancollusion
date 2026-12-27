@@ -17,7 +17,7 @@ A punishment of one firm, given by numbers: what the cheater and each other firm
 period, and what they are worth from then on. Quantities are in units of `(a - k) / b` and profits
 in units of `(a - k) ^ 2 / b`.
 
-`Leancollusion.PathReduction` shows that no other punishments are needed.
+`Leancollusion.PathReduction` shows that every equilibrium gives such paths, up to any `ε`.
 
 ## Definitions
 
@@ -55,6 +55,9 @@ structure PunishmentPath (n : ℕ) (δ v : ℝ) where
   B_eq : ∀ t, B t = (1 - δ) * (h t * (1 - l t - (n - 1) * h t)) + δ * B (t + 1)
   A_dev : ∀ t y, 0 ≤ y → (1 - δ) * (y * (1 - (n - 1) * h t - y)) + δ * v ≤ A t
   B_dev : ∀ t y, 0 ≤ y → (1 - δ) * (y * (1 - ((n - 2) * h t + l t) - y)) + δ * v ≤ B t
+  /-- Without this, `A` and `B` could solve the two recursions by growing without limit, and then
+  they would not be values. -/
+  bounded : ∃ M, ∀ t, |A t| ≤ M ∧ |B t| ≤ M
 
 /-- Collude, and after firm `i` departs follow the punishment path against it. -/
 noncomputable def pathProfile (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) (P : PunishmentPath n δ v) :
@@ -68,11 +71,10 @@ noncomputable def pathValue (u : ℝ) (P : PunishmentPath n δ v) : Option (Fin 
   | none, _, _ => u * (1 / (4 * n))
   | some i, t, j => u * if j = i then P.A t else P.B t
 
-/-- If a punishment path with bounded values starts at `v`, and one departure from collusion that is
+/-- If a punishment path starts at `v`, and one departure from collusion that is
 followed by `v` does not pay, then the monopoly output is sustained. -/
 theorem path_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (P : PunishmentPath n δ v) (hstart : P.A 0 = v) {M : ℝ} (hA : ∀ t, |P.A t| ≤ M)
-    (hB : ∀ t, |P.B t| ≤ M)
+    (P : PunishmentPath n δ v) (hstart : P.A 0 = v)
     (hc : (1 - δ) * ((n + 1) ^ 2 / (16 * n ^ 2)) + δ * v ≤ 1 / (4 * n)) :
     IsSubgamePerfect (game n a b k) δ (simpleStrategy (pathProfile a b k hb hk P)) := by
   have hδ' : 0 ≤ 1 - δ := by linarith
@@ -100,8 +102,9 @@ theorem path_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ0 : 0 ≤ δ) (hδ
         simp only [scaled]
         field_simp
         ring
-  · refine fun j => ⟨|u * (1 / (4 * n))| + u * M, ?_⟩
-    have hM : 0 ≤ u * M := mul_nonneg hu0 ((abs_nonneg _).trans (hA 0))
+  · obtain ⟨M, hM'⟩ := P.bounded
+    refine fun j => ⟨|u * (1 / (4 * n))| + u * M, ?_⟩
+    have hM : 0 ≤ u * M := mul_nonneg hu0 ((abs_nonneg _).trans (hM' 0).1)
     rintro (_ | i) t
     · exact le_add_of_nonneg_right hM
     · refine le_add_of_nonneg_of_le (abs_nonneg _) ?_
@@ -109,8 +112,8 @@ theorem path_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ0 : 0 ≤ δ) (hδ
       rw [abs_mul, abs_of_nonneg hu0]
       refine mul_le_mul_of_nonneg_left ?_ hu0
       split_ifs
-      · exact hA t
-      · exact hB t
+      · exact (hM' t).1
+      · exact (hM' t).2
   · rintro (_ | i) t j x
     · have hn : (n : ℝ) ≠ 0 := by exact_mod_cast j.pos.ne'
       have hD : deviationProfit n a b k = u * ((n + 1) ^ 2 / (16 * n ^ 2)) := by

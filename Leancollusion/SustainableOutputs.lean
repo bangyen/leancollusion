@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.GrimTrigger
+public import Leancollusion.OneShot
 public import Leancollusion.UnequalCosts
 import Mathlib.Tactic
 
@@ -16,6 +17,9 @@ Firms may have different marginal costs and agree on any outputs, the same in ev
 threats need not be credible, an agreement can be sustained iff no firm gains by one period of its
 best deviation followed by zero forever. There is one inequality for each firm, so an agreement
 fails as soon as one firm wants to leave it.
+
+The threat is to flood the market forever, possibly at a negative price, since prices are not
+truncated at zero.
 
 ## Definitions
 
@@ -60,9 +64,9 @@ theorem sustainable_iff (hb : 0 < b) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ
   · rintro ⟨σ, hσ, hplay⟩ i
     set M := a - k i - b * (∑ j, (q j).val - (q i).val) with hM
     have hzero : ∀ r : Fin n → {q : ℝ // 0 ≤ q}, r i = ⟨0, le_rfl⟩ →
-        (unequalGame n a b k).payoff i r = 0 := by
+        0 ≤ (unequalGame n a b k).payoff i r := by
       intro r hr
-      change (r i).val * _ = 0
+      change 0 ≤ (r i).val * _
       rw [hr, zero_mul]
     have hle := secure_le_value hδ0 hδ1 hσ hzero
       ⟨max 0 M / (2 * b), div_nonneg (le_max_left _ _) (by linarith)⟩

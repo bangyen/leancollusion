@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.ScreenCap
+import Leancollusion.OneShot
 import Mathlib.Tactic
 
 /-!
@@ -20,11 +21,11 @@ quantities and change them over time.
 
 ## Theorems
 
-* `total_value_le`: that bound in units of `(a - k) ^ 2 / b`.
 * `sum_deviation_payoff`: total profit from the same deviation by each firm in turn.
 * `exists_real_value`: in equilibrium every value is a real number.
 * `sum_value_eq`: total value is the value of the stream of total profits.
 * `sum_value_le`: a bound on total value from a bound on total profit.
+* `total_value_le`: that bound in units of `(a - k) ^ 2 / b`.
 * `deviation_le_of_bound`: a no-cheating condition in total output.
 -/
 

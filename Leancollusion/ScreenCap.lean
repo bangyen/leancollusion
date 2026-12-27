@@ -7,10 +7,11 @@ module
 
 public import Leancollusion.OptimalPunishment
 public import Mathlib.Analysis.Real.Sqrt
+import Leancollusion.OneShot
 import Mathlib.Tactic
 
 /-!
-# Theorem 11: the highest the markup screen can read
+# Theorem 11: a cap on the markup screen
 
 Theorem 5 caps the markup screen when firms use grim trigger. This cap holds for any pure
 strategies. If every firm produces the same quantity in every period of a Nash equilibrium of the
@@ -26,17 +27,21 @@ exactly at the limit of Theorem 6.
 `Leancollusion.EveryPeriod` extends it to quantities that differ between firms and over time. A
 reading below the cap does not mean that there is no collusion.
 
+From Abreu (1986) this takes only the setting, where any punishment is allowed. The cap is worked
+out here for the linear Cournot game.
+
 ## Definitions
 
-* `leastQuantityAny`: the lowest common quantity that any strategies can sustain.
-* `screenCap`: the highest screen reading that any strategies can sustain.
+* `leastQuantityAny`: a lower bound on the common quantities that pure strategies can sustain.
+* `screenCap`: the matching upper bound on the screen reading.
 
 ## Theorems
 
 * `capDenominator_pos`: the denominator in both closed forms is positive.
 * `security_bound`: cheating once and then shutting down must not pay.
 * `security_slack`: that condition as a product of two factors.
-* `leastQuantityAny_le_of_bound`: that condition as a lower bound on the quantity.
+* `leastQuantityAny_le_nash`: the least quantity is at most the Nash quantity.
+* `leastQuantityAny_le_iff`: that condition as a lower bound on the quantity.
 * `bestReply_pos`: below the Nash quantity, a firm's best reply is positive.
 * `leastQuantityAny_le`: no strategies sustain a lower common quantity.
 * `screenCap_sub`: the gap between the cap and the screen.
@@ -57,11 +62,12 @@ open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k δ : ℝ}
 
-/-- The lowest common quantity that any strategies can sustain. -/
+/-- A lower bound on the common quantities that pure strategies can sustain. It is exact for Nash
+equilibria of the repeated game, by `leastQuantityAny_isRepeatedNash_iff`. -/
 noncomputable def leastQuantityAny (n : ℕ) (a b k δ : ℝ) : ℝ :=
   (a - k) * (1 - √δ) / (b * (((n : ℝ) + 1) - ((n : ℝ) - 1) * √δ))
 
-/-- The highest markup-screen reading that any strategies can sustain. -/
+/-- An upper bound on the markup-screen reading that a common quantity can give. -/
 noncomputable def screenCap (n : ℕ) (δ : ℝ) : ℝ :=
   4 * n * √δ / (((n : ℝ) - 1) * (((n : ℝ) + 1) - ((n : ℝ) - 1) * √δ))
 
@@ -80,7 +86,7 @@ theorem security_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 
     (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : 0 ≤ bestReply n a b k q.val) :
     (1 - δ) * (b * bestReply n a b k q.val ^ 2) ≤ q.val * (a - b * (n * q.val) - k) := by
   let i : Fin n := ⟨0, hn⟩
-  have hle := secure_le_value hδ0 hδ1 hσ (fun q => shutdown_payoff q i)
+  have hle := secure_le_value hδ0 hδ1 hσ (fun q hq => (shutdown_payoff q i hq).ge)
     ⟨bestReply n a b k q.val, hq⟩
   have hstart : (fun j => σ j []) = uniformProfile n q := hplay 0
   rw [hstart, uniform_bestReply hb, value_of_constant hδ0 hδ1 hplay, uniform_payoff, mul_zero,
@@ -109,16 +115,22 @@ theorem security_slack (hb : 0 < b) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ 
   rw [hwr, hwr']
   ring
 
-/-- A quantity below Nash that satisfies `security_bound` is at least `leastQuantityAny`. -/
-theorem leastQuantityAny_le_of_bound (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
-    (hδ1 : δ < 1) {q : ℝ} (hq : q < symmetricQuantity n a b k)
-    (hbound : (1 - δ) * (b * bestReply n a b k q ^ 2) ≤ q * (a - b * (n * q) - k)) :
-    leastQuantityAny n a b k δ ≤ q := by
+/-- The least quantity is at most the Nash quantity. -/
+theorem leastQuantityAny_le_nash (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1) :
+    leastQuantityAny n a b k δ ≤ symmetricQuantity n a b k := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  rw [leastQuantityAny, symmetricQuantity, div_le_div_iff₀
+    (mul_pos hb (capDenominator_pos hn hδ1)) (mul_pos hb (by linarith))]
+  linarith [mul_nonneg (mul_nonneg (sub_pos.mpr hk).le hb.le) (Real.sqrt_nonneg δ)]
+
+/-- Below the Nash quantity, `security_bound` holds exactly from `leastQuantityAny` up. -/
+theorem leastQuantityAny_le_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
+    (hδ1 : δ < 1) {q : ℝ} (hq : q < symmetricQuantity n a b k) :
+    (1 - δ) * (b * bestReply n a b k q ^ 2) ≤ q * (a - b * (n * q) - k) ↔
+      leastQuantityAny n a b k δ ≤ q := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hr0 : 0 ≤ √δ := Real.sqrt_nonneg δ
   have hm : 0 < a - k := sub_pos.mpr hk
-  have hslack := sub_nonneg.mpr hbound
-  rw [security_slack hb hn hδ0 hδ1] at hslack
   have hcoef : 0 < b * ((1 - δ) * ((n : ℝ) - 1) ^ 2 + 4 * n) / 4 := by
     have := mul_nonneg (sub_nonneg.mpr hδ1.le) (sq_nonneg ((n : ℝ) - 1))
     exact div_pos (mul_pos hb (by linarith)) (by norm_num)
@@ -127,7 +139,8 @@ theorem leastQuantityAny_le_of_bound (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (h
     rw [symmetricQuantity, div_le_div_iff₀ (mul_pos hb (by linarith))
       (mul_pos hb (add_pos_of_pos_of_nonneg (by linarith) (mul_nonneg (by linarith) hr0)))]
     linarith [mul_nonneg (mul_nonneg hm.le hb.le) hr0]
-  exact sub_nonneg.mp (nonneg_of_mul_nonneg_left (nonneg_of_mul_nonneg_right hslack hcoef) hupper)
+  rw [← sub_nonneg, security_slack hb hn hδ0 hδ1, mul_nonneg_iff_of_pos_left hcoef,
+    mul_nonneg_iff_of_pos_right hupper, sub_nonneg]
 
 /-- Below the Nash quantity, a firm's best reply is to produce something. -/
 theorem bestReply_pos (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {q : ℝ}
@@ -145,10 +158,12 @@ theorem bestReply_pos (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {q : ℝ}
 theorem leastQuantityAny_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsRepeatedNash (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
-    (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :
-    leastQuantityAny n a b k δ ≤ q.val :=
-  leastQuantityAny_le_of_bound hb hk hn hδ0 hδ1 hq
-    (security_bound hb (by omega) hδ0 hδ1 hσ q hplay (bestReply_pos hb hk hn hq).le)
+    (hplay : ∀ t, play σ [] t = uniformProfile n q) :
+    leastQuantityAny n a b k δ ≤ q.val := by
+  rcases lt_or_ge q.val (symmetricQuantity n a b k) with hq | hq
+  · exact (leastQuantityAny_le_iff hb hk hn hδ0 hδ1 hq).1
+      (security_bound hb (by omega) hδ0 hδ1 hσ q hplay (bestReply_pos hb hk hn hq).le)
+  · exact (leastQuantityAny_le_nash hb hk hn hδ1).trans hq
 
 /-- The gap between the cap and the screen is a positive multiple of the gap in quantities. -/
 theorem screenCap_sub (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1) (q : ℝ) :
@@ -173,13 +188,13 @@ repeated game, the markup screen reads at most `screenCap`. -/
 theorem screen_le_screenCap (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsRepeatedNash (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
-    (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :
+    (hplay : ∀ t, play σ [] t = uniformProfile n q) :
     markupScreen (a - b * (n * q.val)) (a - b * nashTotalQuantity n a b k)
       (a - b * monopolyQuantity a b k) ≤ screenCap n δ := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   rw [← sub_nonneg, screenCap_sub hb hk hn hδ1]
   exact mul_nonneg (div_nonneg (by positivity) (mul_nonneg (by linarith) (by linarith)))
-    (sub_nonneg.mpr (leastQuantityAny_le hb hk hn hδ0 hδ1 hσ q hplay hq))
+    (sub_nonneg.mpr (leastQuantityAny_le hb hk hn hδ0 hδ1 hσ q hplay))
 
 /-- The cap reaches the monopoly reading exactly at the limit of Theorem 6. -/
 theorem one_le_screenCap_iff (hn : 2 ≤ n) (hδ1 : δ < 1) :

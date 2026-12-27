@@ -20,6 +20,9 @@ the square of the distance from `x` to the collusive quantity.
 Taking `x` to be the mirror image of the collusive quantity around the Nash quantity makes the two
 gains equal, and sustains the monopoly output whenever `(n + 1) ^ 2 / (16 * n) ≤ δ`.
 
+The punishment has the stick-and-carrot form of Abreu (1986). The quantity and the threshold are
+worked out here for the linear Cournot game.
+
 ## Definitions
 
 * `stickDiscount`: the threshold.

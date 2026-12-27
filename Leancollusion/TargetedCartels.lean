@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.SymmetricPunishment
-public import Leancollusion.ThreePeriodPunishment
+import Leancollusion.ThreePeriodPunishment
 import Mathlib.Tactic
 
 /-!
@@ -27,6 +27,9 @@ punishments work from `targetedDiscount` up. With five firms the last period is 
 With five firms this reaches the limit of Theorem 6, so that limit is exact for five firms or more.
 For two to four firms these are not the best punishments, but by Theorem 19 they are within one
 percent of the best.
+
+From Abreu (1988) this takes the form of the strategies, with a punishment for each firm. The
+punishments themselves were found by numerical search and are proved to work here.
 
 ## Definitions
 

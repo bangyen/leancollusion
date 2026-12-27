@@ -71,6 +71,22 @@ theorem threePeriod_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 0 < n) (hδ0 :
       (n - 1) * (1 / (2 * n)))) + δ * (1 / (4 * n)) := by
     field_simp
     ring
+  -- The values take finitely many values, so they are bounded.
+  have hbound : ∀ f : ℕ → ℝ, (∀ t, f (t + 3) = 1 / (4 * n)) →
+      ∀ t, |f t| ≤ |f 0| + |f 1| + |f 2| + |1 / (4 * (n : ℝ))| := by
+    intro f hf
+    have h0 := abs_nonneg (f 0)
+    have h1 := abs_nonneg (f 1)
+    have h2 := abs_nonneg (f 2)
+    have h3 := abs_nonneg (1 / (4 * (n : ℝ)))
+    rintro (_ | _ | _ | t)
+    · linarith
+    · change |f 1| ≤ _
+      linarith
+    · change |f 2| ≤ _
+      linarith
+    · rw [hf]
+      linarith
   let P : PunishmentPath n δ v₀ := {
     l := fun | 0 => l₀ | 1 => l₁ | 2 => l₂ | _ + 3 => 1 / (2 * n)
     h := fun | 0 => h₀ | 1 => h₁ | 2 => h₂ | _ + 3 => 1 / (2 * n)
@@ -91,25 +107,11 @@ theorem threePeriod_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 0 < n) (hδ0 :
       · exact hdev he₀
       · exact hdev he₁
       · exact hdev he₂
-      · exact hdev (hcollude _ (by ring)) }
-  -- The values take finitely many values, so they are bounded.
-  have hbound : ∀ f : ℕ → ℝ, (∀ t, f (t + 3) = 1 / (4 * n)) →
-      ∀ t, |f t| ≤ |f 0| + |f 1| + |f 2| + |1 / (4 * (n : ℝ))| := by
-    intro f hf
-    have h0 := abs_nonneg (f 0)
-    have h1 := abs_nonneg (f 1)
-    have h2 := abs_nonneg (f 2)
-    have h3 := abs_nonneg (1 / (4 * (n : ℝ)))
-    rintro (_ | _ | _ | t)
-    · linarith
-    · change |f 1| ≤ _
-      linarith
-    · change |f 2| ≤ _
-      linarith
-    · rw [hf]
-      linarith
-  exact ⟨_, path_isSubgamePerfect hb hk hδ0 hδ1 P rfl
-    (fun t => (hbound P.A (fun _ => rfl) t).trans (le_max_left _ _))
-    (fun t => (hbound P.B (fun _ => rfl) t).trans (le_max_right _ _)) hc, play_simpleStrategy _⟩
+      · exact hdev (hcollude _ (by ring))
+    bounded := by
+      have hA := hbound (fun | 0 => v₀ | 1 => v₁ | 2 => v₂ | _ + 3 => 1 / (4 * n)) fun _ => rfl
+      have hB := hbound (fun | 0 => w₀ | 1 => w₁ | 2 => w₂ | _ + 3 => 1 / (4 * n)) fun _ => rfl
+      exact ⟨_, fun t => ⟨(hA t).trans (le_max_left _ _), (hB t).trans (le_max_right _ _)⟩⟩ }
+  exact ⟨_, path_isSubgamePerfect hb hk hδ0 hδ1 P rfl hc, play_simpleStrategy _⟩
 
 end Leancollusion

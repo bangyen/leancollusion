@@ -95,31 +95,37 @@ theorem oneShot_le_value [DecidableEq ι] (G : StrategicGame ι A ℝ) (hδ0 : 0
   simp only [hlater]
   exact hv _
 
-/-- If some action earns player `i` exactly `v` whatever the others do, then `i`'s value in a
+/-- A stream that never pays less than `v` is worth at least `v`. -/
+private theorem le_averagePayoff_of_le {u : ℕ → ℝ} {v : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (hu : ∀ t, v ≤ u t) : (v : EReal) ≤ averagePayoff δ u := by
+  have hv : averagePayoff δ (fun _ => v) = (v : ℝ) := by
+    rw [averagePayoff_eq (u := fun _ => v) hδ0 hδ1 rfl fun _ => rfl]
+    congr 1
+    ring
+  exact hv.ge.trans (Filter.limsup_le_limsup (Filter.Eventually.of_forall fun T =>
+    EReal.coe_le_coe_iff.mpr (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun t _ =>
+      mul_le_mul_of_nonneg_left (hu t) (pow_nonneg hδ0 t)) (sub_nonneg.mpr hδ1.le))))
+
+/-- If some action earns player `i` at least `v` whatever the others do, then `i`'s value in a
 subgame-perfect equilibrium is never below `v`. -/
 theorem le_value_of_secure [DecidableEq ι] {G : StrategicGame ι A ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i, RepeatedStrategy A i} (hσ : IsSubgamePerfect G δ σ) {i : ι} {x : A i} {v : ℝ}
-    (hx : ∀ a : ∀ i, A i, a i = x → G.payoff i a = v) (h : History A) :
+    (hx : ∀ a : ∀ i, A i, a i = x → v ≤ G.payoff i a) (h : History A) :
     (v : EReal) ≤ value G δ σ h i := by
-  refine le_trans (le_of_eq ?_) (isSubgamePerfect_iff.1 hσ h i fun _ => x)
-  have hpay : ∀ t, G.payoff i (play (Function.update σ i fun _ => x) h t) = v := by
-    refine fun t => hx _ ?_
-    change Function.update σ i (fun _ => x) i _ = x
-    rw [Function.update_self]
-  rw [value, averagePayoff_eq (u := fun t => G.payoff i
-    (play (Function.update σ i fun _ => x) h t)) hδ0 hδ1 (hpay 0) fun t => hpay (t + 1)]
-  congr 1
-  ring
+  refine le_trans ?_ (isSubgamePerfect_iff.1 hσ h i fun _ => x)
+  refine le_averagePayoff_of_le hδ0 hδ1 fun t => hx _ ?_
+  change Function.update σ i (fun _ => x) i _ = x
+  rw [Function.update_self]
 
 open Classical in
 /-- In a Nash equilibrium of the repeated game, departing once and then taking an action that
 guarantees `v` does not pay. -/
 theorem secure_le_value [DecidableEq ι] {G : StrategicGame ι A ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i, RepeatedStrategy A i} (hσ : IsRepeatedNash G δ σ) {i : ι} {x : A i} {v : ℝ}
-    (hx : ∀ a : ∀ i, A i, a i = x → G.payoff i a = v) (y : A i) :
+    (hx : ∀ a : ∀ i, A i, a i = x → v ≤ G.payoff i a) (y : A i) :
     (((1 - δ) * G.payoff i (Function.update (fun j => σ j []) i y) + δ * v : ℝ) : EReal) ≤
       value G δ σ [] i := by
-  refine le_trans (le_of_eq ?_) (isRepeatedNash_iff.1 hσ i fun h => if h = [] then y else x)
+  refine le_trans ?_ (isRepeatedNash_iff.1 hσ i fun h => if h = [] then y else x)
   set σ' := Function.update σ i fun h => if h = [] then y else x with hσ'
   have hfirst : play σ' [] 0 = Function.update (fun j => σ j []) i y := by
     funext j
@@ -129,12 +135,13 @@ theorem secure_le_value [DecidableEq ι] {G : StrategicGame ι A ℝ} (hδ0 : 0 
       rw [hσ', Function.update_self, Function.update_self]
       exact ite_eq_left rfl
     · rw [hσ', Function.update_of_ne hj, Function.update_of_ne hj]
-  have hlater : ∀ t, G.payoff i (play σ' [] (t + 1)) = v := by
+  have hlater : ∀ t, v ≤ G.payoff i (play σ' [] (t + 1)) := by
     refine fun t => hx _ ?_
     change σ' i (historyAfter σ' [] (t + 1)) = x
     rw [hσ', Function.update_self]
     exact ite_eq_right (List.cons_ne_nil _ _)
-  rw [value, averagePayoff_eq (u := fun t => G.payoff i (play σ' [] t)) hδ0 hδ1
-    (congrArg _ hfirst) hlater]
+  rw [← hfirst]
+  exact le_averagePayoff (u := fun t => G.payoff i (play σ' [] t)) hδ0
+    (le_averagePayoff_of_le hδ0 hδ1 hlater)
 
 end Leancollusion

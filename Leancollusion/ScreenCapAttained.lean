@@ -7,6 +7,7 @@ module
 
 public import Leancollusion.Payoffs
 public import Leancollusion.ScreenCap
+public import Leancollusion.SustainableOutputs
 import Mathlib.Tactic
 
 /-!
@@ -14,12 +15,15 @@ import Mathlib.Tactic
 
 Theorem 11 caps the markup screen for any pure strategies. When
 `((n + 1) / (2 * (n - 1))) ^ 2 ≤ δ`, which needs at least four firms, the cap is attained: one
-period of flooding the market sustains it. For less patient firms it is still a cap, but it may not
-be attained.
+period of flooding the market sustains it. For less patient firms it is still a cap, but credible
+threats may not attain it. Threats that need not be credible always do.
+
+The punishment has the form in Abreu (1986). The condition on `δ` is worked out here.
 
 ## Theorems
 
 * `leastQuantityAny_isSubgamePerfect`: patient enough firms attain the cap.
+* `leastQuantityAny_isRepeatedNash_iff`: with empty threats, any firms do.
 
 ## References
 
@@ -89,5 +93,31 @@ theorem leastQuantityAny_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ 
     refine mul_nonpos_of_nonneg_of_nonpos hδ'.le (mul_nonpos_of_nonneg_of_nonpos y.property ?_)
     change a - b * (((n : ℝ) - 1) * x + y.val) - k ≤ 0
     linarith [mul_nonneg hb.le y.property]
+
+/-- If threats need not be credible, `leastQuantityAny` is exactly the lowest common quantity below
+Nash that some equilibrium sustains. -/
+theorem leastQuantityAny_isRepeatedNash_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
+    (hδ1 : δ < 1) (q : {q : ℝ // 0 ≤ q}) (hq : q.val < symmetricQuantity n a b k) :
+    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
+      IsRepeatedNash (game n a b k) δ σ ∧ ∀ t, play σ [] t = uniformProfile n q) ↔
+        leastQuantityAny n a b k δ ≤ q.val := by
+  refine ⟨fun ⟨_, hσ, hplay⟩ => leastQuantityAny_le hb hk hn hδ0 hδ1 hσ q hplay, fun h => ?_⟩
+  rw [← unequalGame_const]
+  refine (sustainable_iff hb hn hδ0 hδ1 (uniformProfile n q)).2 fun i => ?_
+  have hr := bestReply_pos hb hk hn hq
+  have hmargin : a - k - b * (∑ j, (uniformProfile n q j).val - (uniformProfile n q i).val) =
+      2 * b * bestReply n a b k q.val := by
+    simp only [uniformProfile, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    unfold bestReply
+    field_simp
+  have hbest : bestDeviationProfit a b (fun _ => k) (uniformProfile n q) i =
+      b * bestReply n a b k q.val ^ 2 := by
+    change max 0 (a - k - b * (∑ j, (uniformProfile n q j).val - (uniformProfile n q i).val)) ^ 2 /
+      (4 * b) = _
+    rw [hmargin, max_eq_right (by positivity)]
+    field_simp
+    norm_num
+  rw [hbest]
+  exact ((leastQuantityAny_le_iff hb hk hn hδ0 hδ1 hq).2 h).trans_eq (uniform_payoff q i).symm
 
 end Leancollusion

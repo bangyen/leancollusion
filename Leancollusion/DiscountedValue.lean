@@ -14,7 +14,7 @@ import Mathlib.Tactic
 Payoffs that are unbounded below can make a discounted sum diverge to `-∞`, so values are extended
 reals. A value is the limit superior of the discounted averages over the first `T` periods. When
 payoffs are bounded above it is an actual limit (`tendsto_averagePayoff`). When there is no limit,
-the limit superior is the reading that most favours a deviator.
+the limit superior reads both the agreed play and a departure as favourably as possible.
 
 ## Definitions
 

@@ -6,8 +6,8 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.GrimTrigger
-public import Leancollusion.OneShot
 public import Leancollusion.RepeatedCollusion
+import Leancollusion.OneShot
 import Mathlib.Tactic
 
 /-!
@@ -20,6 +20,9 @@ Firms may choose any nonnegative quantity, and may deviate in any way and as oft
 This is about sharing the monopoly output. `Leancollusion.PartialCollusion` shows what less patient
 firms can sustain. The punishment is always Nash reversion.
 `Leancollusion.OptimalPunishment` finds what the harshest one can do.
+
+From Friedman (1971) this takes the trigger-strategy argument. The threshold is worked out here for
+the linear Cournot game.
 
 ## Theorems
 
@@ -66,7 +69,7 @@ theorem tendsto_value (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
 
 /-- **Theorem 4:** with at least two firms, sharing the joint-monopoly output under grim trigger is
 a subgame-perfect equilibrium of the repeated Cournot game iff
-`(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. (Friedman 1971; Tirole 1988, Ch. 6.) -/
+`(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. -/
 theorem collusion_isSubgamePerfect_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     IsSubgamePerfect (game n a b k) δ
@@ -98,6 +101,6 @@ theorem value_nonneg (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
     (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) (i : Fin n) :
     ((0 : ℝ) : EReal) ≤ value (game n a b k) δ σ h i :=
-  le_value_of_secure hδ0 hδ1 hσ (fun q => shutdown_payoff q i) h
+  le_value_of_secure hδ0 hδ1 hσ (fun q hq => (shutdown_payoff q i hq).ge) h
 
 end Leancollusion

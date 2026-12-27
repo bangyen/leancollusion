@@ -6,20 +6,24 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.GrimTrigger
-public import Leancollusion.OneShot
 public import Mathlib.Data.Fintype.Card
+import Leancollusion.OneShot
 import Mathlib.Tactic
 
 /-!
 # Theorem 16: collusion when firms compete in prices
 
 The Bertrand game: firms name prices, all customers go to the cheapest, and firms that tie share
-them equally. Demand is linear and firms have the same marginal cost `k`.
+them equally. Goods are identical and firms have the same marginal cost `k`. Demand at price `p` is
+`(a - p) / b`, and zero above `a`, as in the Cournot files. Prices may be any real number, even
+below cost or negative, and the cheapest firms must serve all of demand. A firm can stay out by
+naming a price above its rivals'.
 
-Here collusion is all or nothing. A common price above cost, up to the monopoly price, can be
-sustained iff `1 - 1 / n ≤ δ`, whichever price it is. Grim trigger already does as well as any
-strategies can, since competition drives profits to zero. In the Cournot game neither is true:
-impatient firms can collude in part, and harsher punishments than grim trigger help.
+For a common price that never changes, collusion is all or nothing. A price above cost, up to the
+monopoly price, can be sustained iff `1 - 1 / n ≤ δ`, whichever price it is. Grim trigger already
+does as well as any pure strategies can, since competition drives profits to zero. In the Cournot
+game neither is true: impatient firms can collude in part, and harsher punishments than grim trigger
+help. Prices that differ between firms or change over time are not covered.
 
 ## Definitions
 
@@ -144,12 +148,18 @@ theorem deviation_payoff_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hkP : k �
     exact h0
 
 /-- Pricing at cost is a Nash equilibrium. -/
-theorem cost_isNash (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
+theorem cost_isNash (hb : 0 < b) (hn : 2 ≤ n) :
     (bertrandGame n a b k).IsNash (commonPrice n k) := by
   rw [StrategicGame.isNash_iff]
   intro i x
-  refine (deviation_payoff_le hb hk hn le_rfl (by linarith) i x).trans (le_of_eq ?_)
-  rw [common_payoff, marketProfit, sub_self, zero_mul, zero_div]
+  have hzero : marketProfit a b k k = 0 := by rw [marketProfit, sub_self, zero_mul]
+  rw [common_payoff, hzero, zero_div]
+  rcases lt_trichotomy x k with hx | rfl | hx
+  · rw [undercut_payoff i hx]
+    exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (div_nonneg (le_max_left _ _) hb.le)
+  · rw [show Function.update (commonPrice n x) i x = commonPrice n x from
+      Function.update_eq_self i (commonPrice n x), common_payoff, hzero, zero_div]
+  · rw [overprice_payoff hn i hx]
 
 /-- A firm that prices at cost earns exactly zero, whatever its rivals do. -/
 theorem cost_payoff (p : Fin n → ℝ) (i : Fin n) (hi : p i = k) :
@@ -167,7 +177,7 @@ theorem bertrand_grimTrigger (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hkP : k �
   have hδ0 : 0 ≤ δ := le_trans (sub_nonneg.mpr ((div_le_one (by linarith)).mpr hn')) hδ
   have h0 : 0 ≤ marketProfit a b k P :=
     mul_nonneg (sub_nonneg.mpr hkP) (div_nonneg (le_max_left _ _) hb.le)
-  refine grimTrigger_isSubgamePerfect _ hδ0 hδ1 (cost_isNash hb hk hn) fun i x => ?_
+  refine grimTrigger_isSubgamePerfect _ hδ0 hδ1 (cost_isNash hb hn) fun i x => ?_
   rw [cost_payoff (k := k) (commonPrice n k) i rfl, mul_zero, add_zero, common_payoff]
   have h1 := mul_le_mul_of_nonneg_left (deviation_payoff_le hb hk hn hkP hP i x)
     (sub_nonneg.mpr hδ1.le)
@@ -176,9 +186,10 @@ theorem bertrand_grimTrigger (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hkP : k �
     _ ≤ _ := h2
     _ = _ := by ring
 
-/-- Less patient firms cannot sustain any common price above cost, with any strategies. -/
-theorem bertrand_necessary (hb : 0 < b) (hn : 0 < n) (hkP : k < P)
-    (hP : P ≤ (a + k) / 2) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+/-- Less patient firms cannot sustain any common price above cost at which there is demand, with any
+pure strategies. -/
+theorem bertrand_necessary (hb : 0 < b) (hn : 0 < n) (hkP : k < P) (hP : P < a)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => ℝ) i}
     (hσ : IsSubgamePerfect (bertrandGame n a b k) δ σ)
     (hplay : ∀ t, play σ [] t = commonPrice n P) :
@@ -190,7 +201,7 @@ theorem bertrand_necessary (hb : 0 < b) (hn : 0 < n) (hkP : k < P)
     exact mul_pos (by linarith) (div_pos (by linarith) hb)
   -- Pricing at cost forever guarantees zero.
   have hsec : ∀ h, ((0 : ℝ) : EReal) ≤ value (bertrandGame n a b k) δ σ h i :=
-    le_value_of_secure hδ0 hδ1 hσ (x := k) fun p hp => cost_payoff p i hp
+    le_value_of_secure hδ0 hδ1 hσ (x := k) fun p hp => (cost_payoff p i hp).ge
   -- Undercutting by a little earns almost the whole market.
   have hunder : ∀ x < P, (1 - δ) * marketProfit a b k x ≤ marketProfit a b k P / n := by
     intro x hx
@@ -209,12 +220,13 @@ theorem bertrand_necessary (hb : 0 < b) (hn : 0 < n) (hkP : k < P)
 
 /-- **Theorem 16:** a common price above cost, up to the monopoly price, can be sustained in a
 subgame-perfect equilibrium iff `1 - 1 / n ≤ δ`. (Tirole 1988, Ch. 6.) -/
-theorem bertrand_sustainable_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hkP : k < P)
+theorem bertrand_sustainable_iff (hb : 0 < b) (hn : 2 ≤ n) (hkP : k < P)
     (hP : P ≤ (a + k) / 2) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => ℝ) i,
       IsSubgamePerfect (bertrandGame n a b k) δ σ ∧ ∀ t, play σ [] t = commonPrice n P) ↔
         1 - 1 / (n : ℝ) ≤ δ :=
-  ⟨fun ⟨_, hσ, hplay⟩ => bertrand_necessary hb (by omega) hkP hP hδ0 hδ1 hσ hplay,
-    fun h => ⟨_, bertrand_grimTrigger hb hk hn hkP.le hP h hδ1, fun t => play_grimTrigger _ _ t⟩⟩
+  ⟨fun ⟨_, hσ, hplay⟩ => bertrand_necessary hb (by omega) hkP (by linarith) hδ0 hδ1 hσ hplay,
+    fun h => ⟨_, bertrand_grimTrigger hb (by linarith) hn hkP.le hP h hδ1,
+      fun t => play_grimTrigger _ _ t⟩⟩
 
 end Leancollusion

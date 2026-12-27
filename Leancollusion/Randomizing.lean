@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.CournotNash
 public import Leancollusion.Lottery
+import Leancollusion.CournotNash
 import Mathlib.Tactic
 
 /-!
@@ -39,15 +39,6 @@ theorem lottery_isNash_iff (hb : 0 < b) (hk : k ≤ a) (L : Fin n → Lottery m)
       (L i).quantity s = symmetricProfile n a b k hb hk i := by
   have hmean0 : ∀ i, 0 ≤ (L i).mean := fun i =>
     Finset.sum_nonneg fun s _ => mul_nonneg ((L i).prob_nonneg s) ((L i).quantity s).property
-  have hvar : ∀ i (c : ℝ), ∑ s, (L i).prob s * (((L i).quantity s).val - c) ^ 2 =
-      (L i).meanSq - 2 * c * (L i).mean + c ^ 2 := by
-    intro i c
-    have hterm : ∀ s, (L i).prob s * (((L i).quantity s).val - c) ^ 2 =
-        (L i).prob s * ((L i).quantity s).val ^ 2 -
-          2 * c * ((L i).prob s * ((L i).quantity s).val) + c ^ 2 * (L i).prob s := fun s => by ring
-    simp only [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-      (L i).prob_sum, mul_one]
-    rfl
   have hfixed : ∀ i (c : ℝ), (∀ s, 0 < (L i).prob s → ((L i).quantity s).val = c) →
       (L i).mean = c ∧ (L i).meanSq = c ^ 2 := by
     intro i c hc
@@ -93,7 +84,7 @@ theorem lottery_isNash_iff (hb : 0 < b) (hk : k ≤ a) (L : Fin n → Lottery m)
       have hzero : ∑ s, (L i).prob s * (((L i).quantity s).val - (L i).mean) ^ 2 = 0 := by
         refine le_antisymm ?_ (Finset.sum_nonneg fun s _ =>
           mul_nonneg ((L i).prob_nonneg s) (sq_nonneg _))
-        rw [hvar]
+        rw [lottery_sq_dist]
         linarith [hspread i]
       have hs0 := (Finset.sum_eq_zero_iff_of_nonneg fun s _ =>
         mul_nonneg ((L i).prob_nonneg s) (sq_nonneg _)).1 hzero s (Finset.mem_univ s)

@@ -11,13 +11,15 @@ import Mathlib.Tactic
 /-!
 # Theorem 22: slow detection makes collusion harder
 
-Firms notice what their rivals did only `m` periods late. They collude until they notice a
+Firms react to what their rivals did only `m` periods late. They collude until they react to a
 departure, and then play the Nash equilibrium of the stage game forever. A cheater now gains for
 `m + 1` periods and not just one. So the threshold of Theorem 4 applies to `δ ^ (m + 1)` in place of
-`δ`, and rises towards 1 as detection slows.
+`δ`.
 
-This is a simple form of imperfect monitoring. Firms still see everything in the end, and there is
-no noise. The result is for Nash equilibria of the repeated game.
+The game itself still has public histories. The delay is in the strategies, which ignore the last
+`m` periods, while a firm that departs may use the whole history. Why firms do not react sooner, for
+example to their own profits, is not modelled. The result is for Nash equilibria of the repeated
+game.
 
 ## Definitions
 

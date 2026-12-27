@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.EveryPeriod
+public import Leancollusion.UnequalCosts
 import Mathlib.Tactic
 
 /-!
@@ -16,8 +17,9 @@ the marginal cost `k`. Suppose that the regulator uses estimates `a'` and `k'` i
 is then a stretched and shifted copy of the true one, whatever the price. The slope of demand does
 not matter.
 
-An error in costs matters `n` times as much as one of the same size in demand. If costs are
-underestimated, competitive firms look collusive.
+At the Nash price, an error in costs shifts the reading `n` times as much as one of the same size in
+demand. If demand is measured correctly and costs are underestimated, competitive firms look
+collusive. The regulator is assumed to know the number of firms and to see the price exactly.
 
 ## Definitions
 
@@ -29,6 +31,7 @@ underestimated, competitive firms look collusive.
 * `estimatedScreen_eq_markupScreen`: with the true values this is the markup screen.
 * `estimatedScreen_eq`: the reading from estimates, in terms of the true one.
 * `estimatedScreen_nash`: at the true Nash price it is `screenShift`.
+* `unequal_screen_nash`: with unequal costs, the average cost gives the zero of the scale.
 * `estimatedScreen_le_every`: the cap of Theorem 12, allowing for the errors.
 -/
 
@@ -93,16 +96,27 @@ theorem estimatedScreen_nash (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') :
     estimatedScreen n a' k' ((a + n * k) / ((n : ℝ) + 1)) = screenShift n a a' k k' := by
   rw [estimatedScreen_eq hn hk hk', estimatedScreen, screen_nash_zero, mul_zero, zero_add]
 
+/-- When costs differ and every firm produces, a screen that uses the average cost reads 0 at the
+Nash equilibrium. Nothing similar holds for the monopoly end of the scale, since a joint monopoly
+would use only the cheapest firm. -/
+theorem unequal_screen_nash {c : Fin n → ℝ} (hb : 0 < b) (hn : 0 < n)
+    (h0 : ∀ i, 0 ≤ unequalQuantity n a b c i) {q : Fin n → {q : ℝ // 0 ≤ q}}
+    (hq : (unequalGame n a b c).IsNash q) :
+    estimatedScreen n a (averageCost n c) (a - b * ∑ i, (q i).val) = 0 := by
+  rw [(unequal_isNash_iff hb h0 q).1 hq]
+  change estimatedScreen n a (averageCost n c) (a - b * ∑ i, unequalQuantity n a b c i) = 0
+  rw [estimatedScreen_eq_markupScreen hb, sum_unequalQuantity hb hn, screen_nash_zero]
+
 /-- The cap of Theorem 12, when the screen uses estimates of demand and costs. -/
 theorem estimatedScreen_le_every (hb : 0 < b) (hk : k < a) (hk' : k' < a') (hn : 2 ≤ n)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hδ : δ < leastDiscount n)
+    (hδ0 : 0 ≤ δ) (hδ : δ < leastDiscount n)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
     (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) :
     estimatedScreen n a' k' (a - b * totalOutput σ h) ≤
       (a - k) / (a' - k') * screenCap n δ + screenShift n a a' k k' := by
   rw [estimatedScreen_eq hn hk hk', estimatedScreen_eq_markupScreen hb]
-  have hcap := mul_le_mul_of_nonneg_left (screen_le_screenCap_every hb hk hn hδ0 hδ1 hδ hσ h)
+  have hcap := mul_le_mul_of_nonneg_left (screen_le_screenCap_every hb hk hn hδ0 hδ hσ h)
     (div_pos (sub_pos.mpr hk) (sub_pos.mpr hk')).le
   linarith
 

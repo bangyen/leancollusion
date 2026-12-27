@@ -24,6 +24,9 @@ at the critical discount factor of Theorem 4.
 The punishment is always Nash reversion. A harsher one may sustain more:
 `Leancollusion.ScreenCap` has the bound for any punishment.
 
+From Friedman (1971) this takes the trigger strategies. The bound is worked out here for the linear
+Cournot game.
+
 ## Definitions
 
 * `leastQuantity`: the lowest quantity that grim trigger sustains.

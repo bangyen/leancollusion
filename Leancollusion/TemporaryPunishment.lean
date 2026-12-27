@@ -12,7 +12,9 @@ import Mathlib.Tactic
 # Noisy detection with punishments that end
 
 As in Theorem 24, firms only see an alarm. Here an alarm starts `T` periods of the stage-game Nash
-equilibrium, after which they return to the agreement, as in Green and Porter.
+equilibrium, after which they return to the agreement, as in Green and Porter (1984). Their signal
+is a market price and not an alarm. The assumptions about the alarm are those of
+`Leancollusion.NoisyDetection`, and here too only one firm's best plan is studied.
 
 A cheater's plan may depend on every alarm so far, so play branches. Its expected value over `N`
 periods is defined by recursion on `N`. `Leancollusion.PriceWars` has the results.

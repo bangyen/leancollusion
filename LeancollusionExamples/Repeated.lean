@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # Collusion in repeated markets
 
-Theorems 3 to 13, 19, 20 and 27, for two to eleven firms.
+Theorems 3 to 13, 17, 19, 20 and 27, for two to eleven firms.
 
 ## Theorems
 
@@ -55,6 +55,24 @@ example : IsSubgamePerfect (game 2 100 1 10) (1 / 2) (grimTrigger
     _ (by norm_num [symmetricQuantity])]
   norm_num [leastQuantity]
 
+/-- Theorem 5: with that agreement the screen reads at most `16 / 17`. -/
+example : markupScreen ((100 : ℝ) - 1 * ((2 : ℕ) * 23)) (100 - 1 * nashTotalQuantity 2 100 1 10)
+    (100 - 1 * monopolyQuantity 100 1 10) ≤ 16 / 17 := by
+  have h := (uniform_isSubgamePerfect_iff_screen (n := 2) (a := 100) (b := 1) (k := 10)
+    (δ := 1 / 2) (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num) ⟨23, by norm_num⟩
+    (by norm_num [symmetricQuantity])).1 (by
+      rw [uniform_isSubgamePerfect_iff (by norm_num) (by norm_num) le_rfl (by norm_num)
+        (by norm_num) _ (by norm_num [symmetricQuantity])]
+      norm_num [leastQuantity])
+  norm_num [maxScreen] at h ⊢
+  exact h
+
+/-- Theorem 5: even at `δ = 1 / 100` some agreement gives both firms more than the Nash profit. -/
+example : ∃ q : {q : ℝ // 0 ≤ q}, IsSubgamePerfect (game 2 100 1 10) (1 / 100) (grimTrigger
+      (uniformProfile 2 q) (symmetricProfile 2 100 1 10 (by norm_num) (by norm_num))) ∧
+    ∀ i, nashProfit 2 100 1 10 < (game 2 100 1 10).payoff i (uniformProfile 2 q) :=
+  exists_profitable_collusion (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+
 /-- Theorem 6: ten firms can share the monopoly output at `δ = 7 / 10`. -/
 example : ∃ σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
     IsSubgamePerfect (game 10 100 1 10) (7 / 10) σ ∧
@@ -89,6 +107,14 @@ example : (∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ 
   targeted_beats_symmetric (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num [targetedDiscount]) (by norm_num [stickDiscount])
 
+/-- Theorem 8: at `δ = 3 / 10` they can, even if they always act alike. -/
+example : ∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
+    IsSubgamePerfect (game 2 100 1 10) (3 / 10) σ ∧ IsStronglySymmetric σ ∧
+      ∀ t, play σ [] t = collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) := by
+  rw [symmetric_sustainable_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+    (by norm_num)]
+  norm_num [stickDiscount]
+
 /-- Theorem 10: five firms can at `δ = 9 / 20`. -/
 example : ∃ σ : ∀ i : Fin 5, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
     IsSubgamePerfect (game 5 100 1 10) (9 / 20) σ ∧
@@ -109,7 +135,7 @@ example : ¬ ∃ σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 �
       ∀ t, play σ [] t = uniformProfile 10 ⟨5, by norm_num⟩ := by
   rintro ⟨σ, hσ, hplay⟩
   have h := leastQuantityAny_le (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) hσ _ hplay (by norm_num [symmetricQuantity])
+    (by norm_num) hσ _ hplay
   norm_num [leastQuantityAny, sqrt_four_ninths] at h
 
 /-- Theorem 11: they can agree on 6 each. -/
@@ -125,9 +151,29 @@ example (σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i
     (hσ : IsSubgamePerfect (game 10 100 1 10) (4 / 9) σ)
     (h : History fun _ : Fin 10 => {q : ℝ // 0 ≤ q}) : 60 ≤ totalOutput σ h := by
   have hle := leastQuantityAny_le_totalOutput (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num [leastDiscount]) hσ h
+    (by norm_num) (by norm_num [leastDiscount]) hσ h
   norm_num [leastQuantityAny, sqrt_four_ninths] at hle
   linarith
+
+/-- Theorem 12: so the screen never reads more than `16 / 27`, far from the monopoly reading of 1.
+-/
+example (σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i)
+    (hσ : IsSubgamePerfect (game 10 100 1 10) (4 / 9) σ)
+    (h : History fun _ : Fin 10 => {q : ℝ // 0 ≤ q}) :
+    markupScreen (100 - 1 * totalOutput σ h) (100 - 1 * nashTotalQuantity 10 100 1 10)
+      (100 - 1 * monopolyQuantity 100 1 10) ≤ 16 / 27 := by
+  have hcap : screenCap 10 (4 / 9) = 16 / 27 := by
+    rw [screenCap, sqrt_four_ninths]
+    norm_num
+  exact (screen_le_screenCap_every (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [leastDiscount]) hσ h).trans hcap.le
+
+/-- Theorem 13: with 100 firms the screen could read at most `24 / 99` at the same `δ`. -/
+example : screenCap 100 (4 / 9) ≤ 24 / 99 := by
+  have h := screenCap_le (n := 100) (δ := 4 / 9) (by norm_num) (by norm_num)
+  rw [sqrt_four_ninths] at h
+  norm_num at h ⊢
+  exact h
 
 /-- Theorem 13: eleven firms find it harder to collude than ten. -/
 example : leastDiscount 10 < leastDiscount 11 :=
@@ -149,6 +195,20 @@ example : (∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ 
     have := two_firms_bound (by norm_num) (by norm_num) (by norm_num) (by norm_num) hσ hplay
     norm_num at this
 
+/-- Theorem 19: three firms cannot share the monopoly output at `δ = 253 / 1000`, nor four at
+`δ = 9 / 25`, with credible threats. -/
+example : (¬ ∃ σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
+      IsSubgamePerfect (game 3 100 1 10) (253 / 1000) σ ∧
+        ∀ t, play σ [] t = collusiveProfile 3 100 1 10 (by norm_num) (by norm_num)) ∧
+    ¬ ∃ σ : ∀ i : Fin 4, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
+      IsSubgamePerfect (game 4 100 1 10) (9 / 25) σ ∧
+        ∀ t, play σ [] t = collusiveProfile 4 100 1 10 (by norm_num) (by norm_num) := by
+  constructor <;> rintro ⟨σ, hσ, hplay⟩
+  · have := three_firms_bound (by norm_num) (by norm_num) (by norm_num) (by norm_num) hσ hplay
+    norm_num at this
+  · have := four_firms_bound (by norm_num) (by norm_num) (by norm_num) (by norm_num) hσ hplay
+    norm_num at this
+
 /-- Theorem 20: at the limit, four firms cannot. -/
 example : ¬ ∃ σ : ∀ i : Fin 4, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
     IsSubgamePerfect (game 4 100 1 10) (leastDiscount 4) σ ∧
@@ -159,7 +219,8 @@ example : ¬ ∃ σ : ∀ i : Fin 4, RepeatedStrategy (fun _ => {q : ℝ // 0 �
 /-- Theorem 27: at `δ = 1 / 4` two firms have punishment paths that start arbitrarily close to a
 worst value that deters cheating. -/
 example : ∃ v : ℝ, 0 ≤ v ∧ v ≤ 5 / 64 ∧
-    ∀ ε, 0 < ε → ∃ P : PunishmentPath 2 (1 / 4) v, v ≤ P.A 0 ∧ P.A 0 < v + ε := by
+    ∀ ε, 0 < ε → ∃ P : PunishmentPath 2 (1 / 4) v, v ≤ P.A 0 ∧ P.A 0 < v + ε ∧
+      ∀ t, P.A t + P.B t ≤ 1 / 4 := by
   obtain ⟨σ, hσ, hplay⟩ := targeted_sustainable (n := 2) (a := 100) (b := 1) (k := 10)
     (δ := 1 / 4) (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num [targetedDiscount])
     (by norm_num)
@@ -167,7 +228,8 @@ example : ∃ v : ℝ, 0 ≤ v ∧ v ≤ 5 / 64 ∧
     (by norm_num) (by norm_num) hσ hplay
   norm_num at hv
   refine ⟨v, hv0, by linarith, fun ε hε => ?_⟩
-  obtain ⟨P, h1, h2, -⟩ := hpath ε hε
-  exact ⟨P, h1, h2⟩
+  obtain ⟨P, h1, h2, h3⟩ := hpath ε hε
+  norm_num at h3
+  exact ⟨P, h1, h2, h3⟩
 
 end LeancollusionExamples

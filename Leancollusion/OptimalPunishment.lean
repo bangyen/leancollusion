@@ -7,12 +7,14 @@ module
 
 public import Leancollusion.PartialCollusion
 public import Leancollusion.StickAndCarrot
+import Leancollusion.OneShot
 import Mathlib.Tactic
 
 /-!
 # Theorem 6: the best any punishment can do
 
-Theorem 4 finds when grim trigger sustains the monopoly output. Here the strategies are arbitrary.
+Theorem 4 finds when grim trigger sustains the monopoly output. Here any pure strategies are
+allowed.
 
 A firm can always produce nothing and earn zero, so no threat is worse than zero forever. Hence no
 subgame-perfect equilibrium shares the monopoly output in every period unless
@@ -26,13 +28,17 @@ With fewer than six firms the lower bound still holds, but the punishment used h
 punishment here sells below cost, and may need a negative price, since prices are not truncated at
 zero.
 
+From Abreu (1986) this takes the question and the form of the punishment. The thresholds are worked
+out here for the linear Cournot game.
+
 ## Definitions
 
-* `leastDiscount`: the lowest discount factor at which the monopoly output can be shared.
+* `leastDiscount`: a lower limit on the discount factors at which the monopoly output can be shared.
 
 ## Theorems
 
 * `leastDiscount_le_iff`: the threshold as an inequality in profits.
+* `leastDiscount_lt_one`: it is below 1.
 * `leastDiscount_le_of_isRepeatedNash`: no equilibrium does better, even with empty threats.
 * `exists_flood`: a punishment quantity that loses a given amount.
 * `exists_isSubgamePerfect`: a punishment that reaches the threshold.
@@ -53,7 +59,8 @@ open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k δ : ℝ}
 
-/-- The lowest discount factor at which any punishment can sustain the monopoly output. -/
+/-- A lower limit on the discount factors at which the monopoly output can be shared. Nash
+equilibria of the repeated game reach it for any `n ≥ 2`, and subgame-perfect ones iff `n ≥ 5`. -/
 noncomputable def leastDiscount (n : ℕ) : ℝ := (((n : ℝ) - 1) / ((n : ℝ) + 1)) ^ 2
 
 /-- The threshold says that one period of the best deviation, then zero forever, does not pay. -/
@@ -69,6 +76,12 @@ theorem leastDiscount_le_iff (hb : 0 < b) (hk : k < a) (hn : 0 < n) :
     ring
   rw [hfactor, mul_nonneg_iff_of_pos_left (by positivity)]
 
+/-- The limit is below 1, so firms that are patient enough are above it. -/
+theorem leastDiscount_lt_one (hn : 0 < n) : leastDiscount n < 1 := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [leastDiscount, div_pow, div_lt_one (by positivity)]
+  nlinarith
+
 /-- **Theorem 6, lower bound:** below `leastDiscount`, no Nash equilibrium of the repeated game, and
 so no subgame-perfect one, shares the monopoly output in every period. -/
 theorem leastDiscount_le_of_isRepeatedNash (hb : 0 < b) (hk : k < a) (hn : 0 < n)
@@ -80,7 +93,7 @@ theorem leastDiscount_le_of_isRepeatedNash (hb : 0 < b) (hk : k < a) (hn : 0 < n
   rw [leastDiscount_le_iff hb hk hn]
   let i : Fin n := ⟨0, hn⟩
   -- Deviate as well as possible once, then shut down.
-  have hle := secure_le_value hδ0 hδ1 hσ (fun q => shutdown_payoff q i)
+  have hle := secure_le_value hδ0 hδ1 hσ (fun q hq => (shutdown_payoff q i hq).ge)
     ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
   have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
   rw [hstart, deviationProfit_eq, value_of_constant hδ0 hδ1 hplay, collusiveProfit_eq, mul_zero,
@@ -182,7 +195,7 @@ theorem collusion_sustainable_iff (hb : 0 < b) (hk : k < a) (hn : 6 ≤ n)
   refine div_le_div_of_nonneg_right ?_ (by positivity)
   nlinarith
 
-/-- The best punishment needs strictly less patience than grim trigger. -/
+/-- The limit is strictly below the grim-trigger threshold. -/
 theorem leastDiscount_lt_criticalDiscount (hn : 0 < n) : leastDiscount n < criticalDiscount n := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   rw [leastDiscount, criticalDiscount, div_pow, div_lt_div_iff₀ (by positivity) (by positivity)]

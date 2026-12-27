@@ -6,7 +6,8 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.PunishmentPath
-public import Leancollusion.TotalOutput
+import Leancollusion.OneShot
+import Leancollusion.TotalOutput
 import Mathlib.Tactic
 
 /-!
@@ -22,9 +23,10 @@ punishment is harsh enough for every other firm. And the punishers' outputs and 
 replaced by their averages. What they would each earn by switching to the same quantity depends on
 their rivals' output only through a sum, so it averages too.
 
-So the lowest discount factor that sustains the monopoly output is found by looking for one pair of
-sequences of outputs. `path_isSubgamePerfect` is the converse, for a path that starts exactly at the
-worst value. The numerical lower limits in the README rest on this.
+So a discount factor at which no such paths exist cannot sustain the monopoly output. The numerical
+lower limits in the README rest on this. `path_isSubgamePerfect` is a converse, but only for a path
+that starts exactly at the worst value, so the two problems are not proved to have the same
+threshold.
 
 Using one worst punishment for each player is the idea of Abreu (1988). Averaging the punishers is
 specific to this model, where profit is linear in rivals' output.
@@ -147,6 +149,19 @@ theorem exists_punishmentPath (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0
       intro t
       rw [totalOutput, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
       ring
+    have htotal : ∀ t, w (g t) i +
+        (n - 1) * ((∑ j ∈ Finset.univ.erase i, w (g t) j) / (n - 1)) ≤ 1 / 4 := by
+      intro t
+      have h := total_value_le hb hk hδ0 hδ1 (g t) rfl (hw (g t))
+      rw [← Finset.mul_sum] at h
+      have h := le_of_mul_le_mul_left h hu
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at h
+      rw [mul_div_cancel₀ _ hn1.ne']
+      have hsq := mul_nonneg (sub_nonneg.mpr hδ1.le)
+        (sq_nonneg (totalOutput σ (g t) * b / (a - k) - 1 / 2))
+      linarith
+    have hw0 : ∀ g j, 0 ≤ w g j := fun g j => nonneg_of_mul_nonneg_right
+      (EReal.coe_le_coe_iff.mp (hw g j ▸ value_nonneg hδ0 hδ1 hσ g j)) hu
     refine ⟨{
       l := fun t => (σ i (g t)).val * b / (a - k)
       h := fun t => (totalOutput σ (g t) - (σ i (g t)).val) * b / (a - k) / (n - 1)
@@ -160,7 +175,8 @@ theorem exists_punishmentPath (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0
       A_eq := fun t => ?_
       B_eq := fun t => ?_
       A_dev := fun t y hy => ?_
-      B_dev := fun t y hy => ?_ }, ?_, ?_, fun t => ?_⟩
+      B_dev := fun t y hy => ?_
+      bounded := ⟨1 / 4, fun t => ?_⟩ }, ?_, ?_, htotal⟩
     · refine (hrec (g t) i).trans ?_
       congr 2
       field_simp
@@ -188,19 +204,17 @@ theorem exists_punishmentPath (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0
         hrivals]
       field_simp
       ring
+    · have h0 := hw0 (g t) i
+      have h1 : 0 ≤ (∑ j ∈ Finset.univ.erase i, w (g t) j) / ((n : ℝ) - 1) :=
+        div_nonneg (Finset.sum_nonneg fun j _ => hw0 (g t) j) hn1.le
+      have h2 := htotal t
+      have h3 := mul_nonneg (by linarith : (0 : ℝ) ≤ n - 2) h1
+      have h4 := mul_nonneg hn1.le h1
+      exact ⟨abs_le.mpr ⟨by linarith, by linarith⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
     · have h := hlow g₀ i
       rw [hw] at h
       exact le_of_mul_le_mul_left (EReal.coe_le_coe_iff.mp h) hu
     · rw [hw] at hg₀
       exact lt_of_mul_lt_mul_left (EReal.coe_lt_coe_iff.mp hg₀) hu.le
-    · have h := total_value_le hb hk hδ0 hδ1 (g t) rfl (hw (g t))
-      rw [← Finset.mul_sum] at h
-      have h := le_of_mul_le_mul_left h hu
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at h
-      change w (g t) i + (n - 1) * ((∑ j ∈ Finset.univ.erase i, w (g t) j) / (n - 1)) ≤ 1 / 4
-      rw [mul_div_cancel₀ _ hn1.ne']
-      have hsq := mul_nonneg (sub_nonneg.mpr hδ1.le)
-        (sq_nonneg (totalOutput σ (g t) * b / (a - k) - 1 / 2))
-      linarith
 
 end Leancollusion

@@ -5,23 +5,27 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.EmptyThreats
-public import Leancollusion.TotalOutput
+public import Leancollusion.OptimalPunishment
+import Leancollusion.EmptyThreats
+import Leancollusion.TotalOutput
 import Mathlib.Tactic
 
 /-!
 # Theorem 25: randomizing does not lower the limit
 
-Firms may let their strategies depend on a random draw with finitely many outcomes, both while they
-collude and after a departure. The draw may be common to all firms or not, so this covers mixed and
-correlated strategies with finitely many outcomes. The firms may also split the market unequally, in
-a way that varies with the draw and over time.
+One random draw with finitely many outcomes is made before the game starts. Each firm's strategy may
+depend on it, both while they collude and after a departure. Different firms may see different parts
+of the draw. They may also split the market unequally, in a way that varies with the draw and over
+time. Tossing a new coin in every period without end needs infinitely many outcomes, and is not
+covered.
 
-If together they always earn the monopoly profit, the limit of Theorem 6 still applies. A firm that
-cheats once and then shuts down gets nothing later, whatever the draw. And what all firms could gain
-by cheating, added up, depends only on total output.
+If together they earn the monopoly profit in every period, the limit of Theorem 6 still applies. A
+firm that cheats once and then shuts down gets nothing later, whatever the draw. And what all firms
+could gain by cheating, added up, depends only on total output.
 
-This is for Nash equilibria of the repeated game. It does not say whether random but credible
+A deviation here may not depend on the draw. So `IsRandomNash` is weaker than Nash equilibrium, and
+is in effect a coarse correlated equilibrium. The limit holds all the more for stronger notions, and
+an ordinary Nash equilibrium reaches it. The file does not say whether random but credible
 punishments help two to four firms.
 
 ## Definitions
@@ -49,6 +53,16 @@ variable {ι : Type*} {A : ι → Type*} {Ω : Type*} [Fintype Ω] {δ : ℝ}
 `w s`. -/
 def expectedStream (G : StrategicGame ι A ℝ) (w : Ω → ℝ) (σ : Ω → ∀ i, RepeatedStrategy A i)
     (i : ι) (t : ℕ) : ℝ := ∑ s, w s * G.payoff i (play (σ s) [] t)
+
+/-- If `f` is `c` for every draw that can happen, its mean is `c`. -/
+private theorem mean_eq_of_const {w : Ω → ℝ} (hw0 : ∀ s, 0 ≤ w s) (hw : ∑ s, w s = 1) {f : Ω → ℝ}
+    {c : ℝ} (hf : ∀ s, 0 < w s → f s = c) : ∑ s, w s * f s = c := by
+  have hterm : ∀ s, w s * f s = w s * c := by
+    intro s
+    rcases (hw0 s).eq_or_lt with h | h
+    · rw [← h, zero_mul, zero_mul]
+    · rw [hf s h]
+  rw [Finset.sum_congr rfl fun s _ => hterm s, ← Finset.sum_mul, hw, one_mul]
 
 /-- Random strategies as an equilibrium problem, where a player may switch to any strategy that does
 not depend on the draw. -/
@@ -96,7 +110,7 @@ theorem leastDiscount_le_of_isRandomNash {n : ℕ} {a b k : ℝ} (hb : 0 < b) (h
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {w : Ω → ℝ} (hw0 : ∀ s, 0 ≤ w s) (hw : ∑ s, w s = 1)
     {σ : Ω → ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsRandomNash (game n a b k) δ w σ)
-    (hplay : ∀ s t, ∑ i, (game n a b k).payoff i (play (σ s) [] t) =
+    (hplay : ∀ s, 0 < w s → ∀ t, ∑ i, (game n a b k).payoff i (play (σ s) [] t) =
       n * collusiveProfit n a b k) : leastDiscount n ≤ δ := by
   rw [leastDiscount_le_iff hb hk hn]
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
@@ -149,19 +163,20 @@ theorem leastDiscount_le_of_isRandomNash {n : ℕ} {a b k : ℝ} (hb : 0 < b) (h
       intro t
       simp only [expectedStream]
       rw [Finset.sum_comm]
-      simp only [← Finset.mul_sum, hplay, ← Finset.sum_mul, hw, one_mul]
+      simp only [← Finset.mul_sum]
+      exact mean_eq_of_const hw0 hw fun s hs => hplay s hs t
     rw [← Finset.mul_sum, Finset.sum_comm]
     simp only [← Finset.mul_sum, hperiod, ← Finset.sum_mul]
     linear_combination -(n * collusiveProfit n a b k) * geom_sum_mul_neg δ T
   -- Total output is then the monopoly output, which fixes the gains from cheating.
   have hgain : ∑ i, e i = n * deviationProfit n a b k := by
-    have hdraw : ∀ s, ∑ i, (game n a b k).payoff i (Function.update (play (σ s) [] 0) i y) =
-        n * deviationProfit n a b k := by
-      intro s
+    have hdraw : ∀ s, 0 < w s → ∑ i, (game n a b k).payoff i
+        (Function.update (play (σ s) [] 0) i y) = n * deviationProfit n a b k := by
+      intro s hs
       have hQ : ∑ j, (play (σ s) [] 0 j).val = monopolyQuantity a b k := by
         have h1 : (∑ j, (play (σ s) [] 0 j).val) * (a - b * ∑ j, (play (σ s) [] 0 j).val - k) =
             n * collusiveProfit n a b k := by
-          rw [← hplay s 0, Finset.sum_mul]
+          rw [← hplay s hs 0, Finset.sum_mul]
           rfl
         have h2 : b * (∑ j, (play (σ s) [] 0 j).val - monopolyQuantity a b k) ^ 2 = 0 := by
           have h3 : n * collusiveProfit n a b k = b * monopolyQuantity a b k ^ 2 := by
@@ -182,7 +197,8 @@ theorem leastDiscount_le_of_isRandomNash {n : ℕ} {a b k : ℝ} (hb : 0 < b) (h
     change ∑ i, ∑ s, w s * (game n a b k).payoff i
       (Function.update (play (σ s) [] 0) i y) = _
     rw [Finset.sum_comm]
-    simp only [← Finset.mul_sum, hdraw, ← Finset.sum_mul, hw, one_mul]
+    simp only [← Finset.mul_sum]
+    exact mean_eq_of_const hw0 hw hdraw
   have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hv i
   rw [← Finset.mul_sum, hgain, htotal] at hsum
   exact le_of_mul_le_mul_left (by linarith) hn0
@@ -192,13 +208,13 @@ in a Nash equilibrium of the repeated game iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`.
 theorem random_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {w : Ω → ℝ} (hw0 : ∀ s, 0 ≤ w s) (hw : ∑ s, w s = 1) :
     (∃ σ : Ω → ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsRandomNash (game n a b k) δ w σ ∧ ∀ s t,
+      IsRandomNash (game n a b k) δ w σ ∧ ∀ s, 0 < w s → ∀ t,
         ∑ i, (game n a b k).payoff i (play (σ s) [] t) = n * collusiveProfit n a b k) ↔
           leastDiscount n ≤ δ := by
   refine ⟨fun ⟨_, hσ, hplay⟩ =>
     leastDiscount_le_of_isRandomNash hb hk (by omega) hδ0 hδ1 hw0 hw hσ hplay, fun h => ?_⟩
   obtain ⟨σ, hσ, hplay⟩ := (collusion_isRepeatedNash_iff hb hk hn hδ0 hδ1).2 h
-  refine ⟨fun _ => σ, isRandomNash_iff.2 fun i τ => ?_, fun _ t => ?_⟩
+  refine ⟨fun _ => σ, isRandomNash_iff.2 fun i τ => ?_, fun _ _ t => ?_⟩
   · have hsame : ∀ ρ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
         expectedStream (game n a b k) w (fun _ => ρ) i =
           fun t => (game n a b k).payoff i (play ρ [] t) := by

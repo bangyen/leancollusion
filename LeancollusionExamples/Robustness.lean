@@ -24,7 +24,7 @@ example : ∃ σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => ℝ) i,
     IsSubgamePerfect (bertrandGame 3 100 1 10) (7 / 10) σ ∧
       ∀ t, play σ [] t = commonPrice 3 55 := by
   rw [bertrand_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)]
+    (by norm_num) (by norm_num)]
   norm_num
 
 /-- Theorem 16: at `δ = 3 / 5` they cannot even sustain a price of 11. -/
@@ -32,7 +32,7 @@ example : ¬ ∃ σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => ℝ) i,
     IsSubgamePerfect (bertrandGame 3 100 1 10) (3 / 5) σ ∧
       ∀ t, play σ [] t = commonPrice 3 11 := by
   rw [bertrand_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)]
+    (by norm_num) (by norm_num)]
   norm_num
 
 /-- Theorem 21: firms with costs of 10 and 16 can agree on 20 each at `δ = 9 / 10`, if threats need
@@ -74,10 +74,11 @@ example (x : ℕ → {q : ℝ // 0 ≤ q}) :
   (noisy_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) 0).2 (by norm_num [noisyDiscount]) x
 
-/-- Theorem 25: at `δ = 1 / 10` two firms cannot always earn the monopoly profit, even if they toss
-a coin to decide what to do. -/
+/-- Theorem 25: at `δ = 1 / 10` two firms cannot always earn the monopoly profit, even if one coin
+toss at the start decides what they do. -/
 example : ¬ ∃ σ : Bool → ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsRandomNash (game 2 100 1 10) (1 / 10) (fun _ => 1 / 2) σ ∧ ∀ s t,
+    IsRandomNash (game 2 100 1 10) (1 / 10) (fun _ => 1 / 2) σ ∧
+      ∀ s : Bool, 0 < (1 / 2 : ℝ) → ∀ t,
       ∑ i, (game 2 100 1 10).payoff i (play (σ s) [] t) =
         (2 : ℕ) * collusiveProfit 2 100 1 10 := by
   rw [random_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)

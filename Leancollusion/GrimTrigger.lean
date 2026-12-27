@@ -118,13 +118,8 @@ open Classical in
 theorem value_grimTrigger (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (c p : ∀ i, A i) (h : History A) (i : ι) :
     value G δ (grimTrigger c p) h i =
-      (G.payoff i (if IsCooperative c h then c else p) : ℝ) := by
-  have hplay := play_grimTrigger_eq c p h
-  have hvalue := averagePayoff_eq (u := fun t => G.payoff i (play (grimTrigger c p) h t))
-    hδ0 hδ1 (congrArg (G.payoff i) (hplay 0)) (fun t => congrArg (G.payoff i) (hplay (t + 1)))
-  rw [value, hvalue]
-  congr 1
-  ring
+      (G.payoff i (if IsCooperative c h then c else p) : ℝ) :=
+  value_of_constant hδ0 hδ1 (play_grimTrigger_eq c p h) i
 
 open Classical in
 /-- What a player can get by departing from grim trigger, if the punishment holds the player to `v`

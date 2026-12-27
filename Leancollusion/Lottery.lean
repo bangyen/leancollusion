@@ -15,6 +15,9 @@ Each firm draws its quantity from a lottery with finitely many outcomes, indepen
 others. This file finds a firm's expected profit, which depends only on the means of all lotteries
 and on the spread of its own.
 
+MathEconLib has a type of finite distributions, `FinDist`. It is not used here because it gives
+deprecation warnings with the pinned Mathlib, and this project's CI allows none.
+
 ## Definitions
 
 * `Lottery`: finitely many quantities with their probabilities.
@@ -26,6 +29,7 @@ and on the spread of its own.
 ## Theorems
 
 * `expectedProfit_eq`: expected profit depends only on the means and on the firm's own `meanSq`.
+* `lottery_sq_dist`: the mean squared distance from a point.
 * `sq_mean_le`: a lottery's spread is not negative.
 * `lottery_payoff_update`: expected profit after one firm changes its lottery.
 -/
@@ -138,16 +142,21 @@ def Lottery.sure (L : Lottery m) (x : {q : ℝ // 0 ≤ q}) : Lottery m where
   prob_nonneg := L.prob_nonneg
   prob_sum := L.prob_sum
 
+/-- The mean squared distance of a lottery from `c`. -/
+theorem lottery_sq_dist (L : Lottery m) (c : ℝ) :
+    ∑ s, L.prob s * ((L.quantity s).val - c) ^ 2 = L.meanSq - 2 * c * L.mean + c ^ 2 := by
+  have hterm : ∀ s, L.prob s * ((L.quantity s).val - c) ^ 2 =
+      L.prob s * (L.quantity s).val ^ 2 - 2 * c * (L.prob s * (L.quantity s).val) +
+        c ^ 2 * L.prob s := fun s => by ring
+  rw [Finset.sum_congr rfl fun s _ => hterm s, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+    ← Finset.mul_sum, ← Finset.mul_sum, L.prob_sum, mul_one]
+  rfl
+
 /-- A lottery's mean square is at least the square of its mean. -/
 theorem sq_mean_le (L : Lottery m) : L.mean ^ 2 ≤ L.meanSq := by
   have h : 0 ≤ ∑ s, L.prob s * ((L.quantity s).val - L.mean) ^ 2 :=
     Finset.sum_nonneg fun s _ => mul_nonneg (L.prob_nonneg s) (sq_nonneg _)
-  have hterm : ∀ s, L.prob s * ((L.quantity s).val - L.mean) ^ 2 =
-      L.prob s * (L.quantity s).val ^ 2 - 2 * L.mean * (L.prob s * (L.quantity s).val) +
-        L.mean ^ 2 * L.prob s := fun s => by ring
-  simp only [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, L.prob_sum]
-    at h
-  change 0 ≤ L.meanSq - 2 * L.mean * L.mean + L.mean ^ 2 * 1 at h
+  rw [lottery_sq_dist] at h
   linarith
 
 /-- Firm `i`'s expected profit after it alone switches to the lottery `M`. -/

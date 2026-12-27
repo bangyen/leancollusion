@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.PathReduction
+import Leancollusion.OptimalPunishment
 import Mathlib.Tactic
 
 /-!

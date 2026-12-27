@@ -13,5 +13,6 @@ public import LeancollusionExamples.Robustness
 # Worked applications
 
 Each main theorem applied to a concrete market. Demand has intercept `a = 100` and slope `b = 1`,
-and marginal cost is `k = 10`, unless stated otherwise.
+and marginal cost is `k = 10`, unless stated otherwise. The numbers are illustrative and not
+estimates of a real market.
 -/

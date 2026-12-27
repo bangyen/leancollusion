@@ -5,8 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.TargetedCartels
-public import Leancollusion.TwoPeriodsAhead
+public import Leancollusion.OptimalPunishment
+import Leancollusion.TargetedCartels
+import Leancollusion.TwoPeriodsAhead
 import Mathlib.Tactic
 
 /-!

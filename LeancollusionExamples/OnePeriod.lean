@@ -9,7 +9,7 @@ public import Leancollusion
 import Mathlib.Tactic
 
 /-!
-# One-period markets
+# Markets without a long future
 
 Theorems 1, 2, 14, 15, 18 and 23 for two firms.
 
@@ -44,6 +44,11 @@ example : markupScreen 55 40 55 = 1 ∧
       (100 : ℝ) - 1 * monopolyQuantity 100 1 10 = 55 := by
   norm_num [markupScreen, nashTotalQuantity, symmetricQuantity, monopolyQuantity]
 
+/-- Theorem 2: the screen reads 1 at the monopoly price. -/
+example : markupScreen ((100 : ℝ) - 1 * monopolyQuantity 100 1 10)
+    (100 - 1 * nashTotalQuantity 2 100 1 10) (100 - 1 * monopolyQuantity 100 1 10) = 1 :=
+  screen_monopoly_one (by norm_num) (by norm_num) le_rfl
+
 /-- Theorem 2: monopoly output is below Nash output. -/
 example : monopolyQuantity 100 1 10 < nashTotalQuantity 2 100 1 10 :=
   monopoly_gap (by norm_num) (by norm_num) le_rfl
@@ -61,6 +66,12 @@ example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 16
     fin_cases i <;> norm_num [unequalQuantity, Fin.sum_univ_two]
   rw [(unequal_isNash_iff (by norm_num) h0 q).1 hq]
   norm_num [unequalQuantity, Fin.sum_univ_two]
+
+/-- Theorem 15: a screen that uses the average cost of 13 reads 0 there. -/
+example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 16]).IsNash q) :
+    estimatedScreen 2 100 (averageCost 2 ![10, 16]) (100 - 1 * ∑ i, (q i).val) = 0 := by
+  refine unequal_screen_nash (by norm_num) (by norm_num) (fun i => ?_) hq
+  fin_cases i <;> norm_num [unequalQuantity, Fin.sum_univ_two]
 
 /-- Theorem 18: if they know that they meet ten times, two firms produce 30 each from the start,
 however patient they are. -/

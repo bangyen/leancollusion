@@ -6,13 +6,13 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.EveryPeriod
-public import Leancollusion.TargetedCartels
+import Leancollusion.TargetedCartels
 import Mathlib.Tactic
 
 /-!
 # Theorem 13: more firms make collusion harder
 
-Every threshold on the discount factor rises with the number of firms, and the cap on the markup
+The thresholds of Theorems 4 and 6 rise with the number of firms, and the cap on the markup
 screen falls towards zero. So in a market with many firms the screen cannot read much in any
 equilibrium, unless the firms are very patient.
 
@@ -22,7 +22,8 @@ equilibrium, unless the firms are very patient.
 * `criticalDiscount_lt_of_lt`: more firms raise the grim-trigger threshold.
 * `screenCap_lt_of_lt`: more firms lower the cap on the screen.
 * `screenCap_le`: a simple bound on the cap that vanishes as firms are added.
-* `leastDiscount_le_of_totalOutput_le`: no equilibrium reaches the monopoly output below the limit.
+* `leastDiscount_le_of_totalOutput_le`: below the limit, no subgame-perfect equilibrium reaches the
+  monopoly output.
 * `monopoly_output_iff`: when some equilibrium reaches it, with at least five firms.
 -/
 
@@ -34,7 +35,7 @@ open MathEconLib.Competition.Cournot
 
 variable {n m : ℕ} {a b k δ : ℝ}
 
-/-- More firms raise the lowest discount factor at which the monopoly output can be shared. -/
+/-- **Theorem 13:** more firms raise the lower limit on the discount factor of Theorem 6. -/
 theorem leastDiscount_lt_of_lt (hn : 1 ≤ n) (hnm : n < m) : leastDiscount n < leastDiscount m := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hnm' : (n : ℝ) < m := by exact_mod_cast hnm
@@ -86,25 +87,25 @@ theorem screenCap_le (hn : 2 ≤ n) (hδ1 : δ < 1) :
 /-- If total output is ever as low as the monopoly output, however it is split, then `δ` is at least
 the limit of Theorem 6. -/
 theorem leastDiscount_le_of_totalOutput_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
-    (hδ1 : δ < 1) {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
     {h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}}
     (hh : totalOutput σ h ≤ monopolyQuantity a b k) : leastDiscount n ≤ δ := by
   by_contra hδ
-  have hlt := screen_lt_one_every hb hk hn hδ0 hδ1 (not_le.mp hδ) hσ h
+  have hlt := screen_lt_one_every hb hk hn hδ0 (not_le.mp hδ) hσ h
   have hgap := price_gap_pos hb hk hn
   rw [markupScreen, div_lt_one hgap] at hlt
   linarith [mul_le_mul_of_nonneg_left hh hb.le]
 
 /-- With at least five firms, some subgame-perfect equilibrium in pure strategies brings total
-output down to the monopoly output, at some point and split in some way, iff `δ` is at least the
-limit. -/
+output down to the monopoly output, after some history, on or off the path of play, and split in
+some way, iff `δ` is at least the limit. -/
 theorem monopoly_output_iff (hb : 0 < b) (hk : k < a) (hn : 5 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
       IsSubgamePerfect (game n a b k) δ σ ∧
         ∃ h, totalOutput σ h ≤ monopolyQuantity a b k) ↔ leastDiscount n ≤ δ := by
   refine ⟨fun ⟨σ, hσ, h, hh⟩ =>
-    leastDiscount_le_of_totalOutput_le hb hk (by omega) hδ0 hδ1 hσ hh, fun hδ => ?_⟩
+    leastDiscount_le_of_totalOutput_le hb hk (by omega) hδ0 hσ hh, fun hδ => ?_⟩
   obtain ⟨σ, hσ, hplay⟩ := (collusion_sustainable_iff_of_five_le hb hk hn hδ0 hδ1).2 hδ
   refine ⟨σ, hσ, [], le_of_eq ?_⟩
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
