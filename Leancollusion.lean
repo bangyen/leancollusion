@@ -36,6 +36,7 @@ public import Leancollusion.PartialCartelStable
 public import Leancollusion.PartialCollusion
 public import Leancollusion.PathReduction
 public import Leancollusion.Payoffs
+public import Leancollusion.PriceNoise
 public import Leancollusion.PriceWars
 public import Leancollusion.PunishmentPath
 public import Leancollusion.RandomPunishments

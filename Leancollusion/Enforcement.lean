@@ -65,9 +65,7 @@ noncomputable def enforcedPayoff (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k �
 departures from the monopoly output iff this holds. -/
 theorem enforced_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (i : Fin n) :
-    (∀ x, averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i x) ≤
-      averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i
-        fun _ => collusiveProfile n a b k hb hk.le i)) ↔
+    IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) ↔
       criticalDiscount n ≤
         δ * (1 - ρ) * (1 - ρ * F / (deviationProfit n a b k - nashProfit n a b k)) := by
   have hord := payoff_ordering hb hk hn
@@ -95,9 +93,7 @@ theorem enforced_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 
 `δ * (1 - ρ)`. -/
 theorem enforced_collusion_no_fine (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
     (hδ1 : δ < 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (i : Fin n) :
-    (∀ x, averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ 0 i x) ≤
-      averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ 0 i
-        fun _ => collusiveProfile n a b k hb hk.le i)) ↔
+    IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ 0 i) (collusiveProfile n a b k hb hk.le i) ↔
       criticalDiscount n ≤ δ * (1 - ρ) := by
   rw [enforced_collusion_iff hb hk hn hδ0 hδ1 hρ0 hρ1, mul_zero, zero_div, sub_zero, mul_one]
 
@@ -106,9 +102,8 @@ lasts, however patient the firms are. -/
 theorem fine_deters (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (i : Fin n)
     (hF : collusiveProfit n a b k - nashProfit n a b k ≤ ρ * F) :
-    ¬ ∀ x, averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i x) ≤
-      averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i
-        fun _ => collusiveProfile n a b k hb hk.le i) := by
+    ¬ IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ F i)
+      (collusiveProfile n a b k hb hk.le i) := by
   have hord := payoff_ordering hb hk hn
   have hDN : 0 < deviationProfit n a b k - nashProfit n a b k :=
     sub_pos.2 (hord.1.trans hord.2)
@@ -125,9 +120,8 @@ theorem fine_deters (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (
 theorem enough_fine_deters (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1)
     (i : Fin n) :
     ∃ F, ∀ δ, 0 ≤ δ → δ < 1 →
-      ¬ ∀ x, averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i x) ≤
-        averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i
-          fun _ => collusiveProfile n a b k hb hk.le i) :=
+      ¬ IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ F i)
+        (collusiveProfile n a b k hb hk.le i) :=
   ⟨(collusiveProfit n a b k - nashProfit n a b k) / ρ, fun _ hδ0 hδ1 =>
     fine_deters hb hk hn hδ0 hδ1 hρ0.le hρ1 i (mul_div_cancel₀ _ hρ0.ne').ge⟩
 

@@ -23,48 +23,39 @@ namespace LeancollusionExamples
 open Leancollusion MathEconLib.Competition.Cournot
 
 /-- Theorem 31: without fines, they still collude. -/
-example (i : Fin 2) (x : ℕ → {q : ℝ // 0 ≤ q}) :
-    averagePayoff (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 0 i x) ≤
-      averagePayoff (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 0 i
-        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
+example (i : Fin 2) :
+    IsBestPlan (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 0 i)
+      (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
   (enforced_collusion_no_fine (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) i).2 (by norm_num [criticalDiscount]) x
+    (by norm_num) (by norm_num) i).2 (by norm_num [criticalDiscount])
 
 /-- Theorem 31: a fine of 500 for each firm deters them. -/
 example (i : Fin 2) :
-    ¬ ∀ x, averagePayoff (9 / 10)
-        (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 500 i x) ≤
-      averagePayoff (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 500 i
-        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) := by
+    ¬ IsBestPlan (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 500 i)
+        (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) := by
   rw [enforced_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)]
   norm_num [criticalDiscount, deviationProfit, nashProfit]
 
 /-- Theorem 31: a fine of 562.5 deters them however patient they are. -/
 example (i : Fin 2) (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
-    ¬ ∀ x, averagePayoff δ
-        (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 562.5 i x) ≤
-      averagePayoff δ (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 562.5 i
-        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
+    ¬ IsBestPlan δ (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 562.5 i)
+        (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
   fine_deters (by norm_num) (by norm_num) le_rfl hδ0 hδ1 (by norm_num) (by norm_num) i
     (by norm_num [collusiveProfit, nashProfit])
 
 /-- Theorem 34: a fine of 250 is not enough without leniency. -/
-example (i : Fin 2) (x : ℕ → {q : ℝ // 0 ≤ q}) :
-    averagePayoff (9 / 10)
-        (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i x) ≤
-      averagePayoff (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i
-        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
+example (i : Fin 2) :
+    IsBestPlan (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i)
+      (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
   (enforced_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) i).2
-      (by norm_num [criticalDiscount, deviationProfit, nashProfit]) x
+      (by norm_num [criticalDiscount, deviationProfit, nashProfit])
 
 /-- Theorem 34: it is enough if a firm that departs is spared the fine. -/
 example (i : Fin 2) :
-    ¬ ∀ x, averagePayoff (9 / 10)
-        (lenientPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i x) ≤
-      averagePayoff (9 / 10) (lenientPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i
-        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) := by
+    ¬ IsBestPlan (9 / 10) (lenientPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i)
+        (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) := by
   rw [lenient_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)]
   norm_num [criticalDiscount, deviationProfit, nashProfit]

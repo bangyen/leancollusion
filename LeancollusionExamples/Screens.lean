@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # What a screen can and cannot do
 
-Theorems 33, 35 and 36 for two firms. The Nash price is 40 and the monopoly price is 55.
+Theorems 33 and 35 to 37 for two firms. The Nash price is 40 and the monopoly price is 55.
 -/
 
 @[expose] public section
@@ -44,5 +44,14 @@ example : ∃ τ, SeparatesWithin 2 100 10 0 12 τ :=
 example : ¬ ∃ τ, SeparatesWithin 2 100 10 0 13 τ := by
   rw [exists_threshold_iff le_rfl (by norm_num) le_rfl (by norm_num)]
   norm_num
+
+/-- Theorem 37: if the noise has a standard deviation of 5, nine periods keep the chance of either
+error below 5 percent. -/
+example {Ω : Type*} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+    [MeasureTheory.IsProbabilityMeasure μ] {P Q : ℕ → Ω → ℝ} (hP : IsNoisyPrice μ P 40 25)
+    (hQ : IsNoisyPrice μ Q 55 25) :
+    μ {ω | 1 / 2 < markupScreen (averagePrice P 9 ω) 40 55} ≤ ENNReal.ofReal (5 / 100) ∧
+      μ {ω | markupScreen (averagePrice Q 9 ω) 40 55 ≤ 1 / 2} ≤ ENNReal.ofReal (5 / 100) :=
+  enough_periods hP hQ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 end LeancollusionExamples

@@ -63,9 +63,7 @@ noncomputable def lenientPayoff (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k ≤
 departures from the monopoly output iff this holds. -/
 theorem lenient_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hF : 0 ≤ F) (i : Fin n) :
-    (∀ x, averagePayoff δ (lenientPayoff n a b k hb hk.le ρ F i x) ≤
-      averagePayoff δ (lenientPayoff n a b k hb hk.le ρ F i
-        fun _ => collusiveProfile n a b k hb hk.le i)) ↔
+    IsBestPlan δ (lenientPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) ↔
       criticalDiscount n + ρ * F / (deviationProfit n a b k - nashProfit n a b k) ≤
         δ * (1 - ρ) := by
   classical
@@ -95,12 +93,9 @@ theorem lenient_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0
 /-- Leniency works like a fine `1 / (δ * (1 - ρ))` times as high without it. -/
 theorem lenient_iff_higher_fine (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hF : 0 ≤ F) (i : Fin n) :
-    (∀ x, averagePayoff δ (lenientPayoff n a b k hb hk.le ρ F i x) ≤
-      averagePayoff δ (lenientPayoff n a b k hb hk.le ρ F i
-        fun _ => collusiveProfile n a b k hb hk.le i)) ↔
-      ∀ x, averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ (F / (δ * (1 - ρ))) i x) ≤
-        averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ (F / (δ * (1 - ρ))) i
-          fun _ => collusiveProfile n a b k hb hk.le i) := by
+    IsBestPlan δ (lenientPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) ↔
+      IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ (F / (δ * (1 - ρ))) i)
+        (collusiveProfile n a b k hb hk.le i) := by
   rw [lenient_collusion_iff hb hk hn hδ0.le hδ1 hρ0 hρ1.le hF,
     enforced_collusion_iff hb hk hn hδ0.le hδ1 hρ0 hρ1.le]
   have h1 : 1 - ρ ≠ 0 := (sub_pos.2 hρ1).ne'
@@ -114,12 +109,9 @@ theorem lenient_iff_higher_fine (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 :
 /-- Collusion that survives leniency would also survive without it. -/
 theorem enforced_of_lenient (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hF : 0 ≤ F) (i : Fin n)
-    (h : ∀ x, averagePayoff δ (lenientPayoff n a b k hb hk.le ρ F i x) ≤
-      averagePayoff δ (lenientPayoff n a b k hb hk.le ρ F i
-        fun _ => collusiveProfile n a b k hb hk.le i)) :
-    ∀ x, averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i x) ≤
-      averagePayoff δ (enforcedPayoff n a b k hb hk.le ρ F i
-        fun _ => collusiveProfile n a b k hb hk.le i) := by
+    (h : IsBestPlan δ (lenientPayoff n a b k hb hk.le ρ F i)
+      (collusiveProfile n a b k hb hk.le i)) :
+    IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) := by
   have hord := payoff_ordering hb hk hn
   rw [enforced_collusion_iff hb hk hn hδ0 hδ1 hρ0 hρ1]
   rw [lenient_collusion_iff hb hk hn hδ0 hδ1 hρ0 hρ1 hF] at h
