@@ -75,20 +75,8 @@ theorem value_le_of_isStronglySymmetric (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : �
     rw [hpay, ← sub_nonneg, punishment_loss hb i.pos]
     positivity
   rw [← hpay h]
-  refine averagePayoff_le (m := min ((1 - δ) * (game n a b k).payoff i (fun j => σ j h) +
-      δ * collusiveProfit n a b k) (collusiveProfit n a b k))
-    (w := fun t => if t = 0 then (1 - δ) * (game n a b k).payoff i (fun j => σ j h) +
-      δ * collusiveProfit n a b k else collusiveProfit n a b k) hδ0 hδ1 (fun t => ?_) (fun t => ?_)
-  · rw [ite_eq_right (Nat.succ_ne_zero t)]
-    rcases Nat.eq_zero_or_pos t with rfl | ht
-    · rw [ite_eq_left rfl]
-      exact le_rfl
-    · rw [ite_eq_right ht.ne']
-      have hle : (game n a b k).payoff i (play σ h t) ≤ collusiveProfit n a b k := hmax _
-      linarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hδ1.le)]
-  · split_ifs
-    · exact min_le_left _ _
-    · exact min_le_right _ _
+  exact averagePayoff_le_of_le (u := fun t => (game n a b k).payoff i (play σ h t)) hδ0 hδ1
+    fun t => hmax (historyAfter σ h (t + 1))
 
 /-- **Theorem 8:** if any symmetric strategies share the monopoly output in every period of a
 subgame-perfect equilibrium, then some one-period punishment does too. (Abreu 1986.) -/

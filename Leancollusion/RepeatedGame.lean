@@ -36,6 +36,7 @@ the limit superior is the reading that most favours a deviator.
 * `isRepeatedNash`: subgame-perfect equilibria are Nash equilibria.
 * `averagePayoff_le`: a bound on a stream's value from one-period inequalities.
 * `averagePayoff_eq`: the value of a stream that is constant after the first period.
+* `averagePayoff_le_of_le`: a bound from the first payoff and a bound on the rest.
 * `averagePayoff_eq_of_two`: the same when the first two periods differ.
 * `tendsto_averagePayoff`: with payoffs bounded above, the value is a limit.
 * `value_of_constant`: the value of playing the same profile in every period.
@@ -141,6 +142,22 @@ theorem averagePayoff_eq {u : ℕ → ℝ} {d p : ℝ} (hδ0 : 0 ≤ δ) (hδ1 :
       ((1 - δ) * d + δ * p)
     rwa [zero_mul, sub_zero] at h
   exact ((continuous_coe_real_ereal.tendsto _).comp hlim).limsup_eq
+
+/-- A stream that never pays more than `M` after the first period is worth at most its first payoff
+followed by `M`. -/
+theorem averagePayoff_le_of_le {u : ℕ → ℝ} {M : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (hu : ∀ t, u (t + 1) ≤ M) : averagePayoff δ u ≤ ((1 - δ) * u 0 + δ * M : ℝ) := by
+  refine averagePayoff_le (m := min ((1 - δ) * u 0 + δ * M) M)
+    (w := fun t => if t = 0 then (1 - δ) * u 0 + δ * M else M) hδ0 hδ1 (fun t => ?_) (fun t => ?_)
+  · rw [ite_eq_right (Nat.succ_ne_zero t)]
+    cases t with
+    | zero => exact le_rfl
+    | succ t =>
+      rw [ite_eq_right (Nat.succ_ne_zero t)]
+      linarith [mul_le_mul_of_nonneg_left (hu t) (sub_nonneg.mpr hδ1.le)]
+  · split_ifs
+    · exact min_le_left _ _
+    · exact min_le_right _ _
 
 /-- The value of getting `d`, then `e`, and then `p` in every later period. -/
 theorem averagePayoff_eq_of_two {u : ℕ → ℝ} {d e p : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)

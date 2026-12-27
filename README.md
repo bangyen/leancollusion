@@ -74,6 +74,9 @@ against**, and when the collusion they look for can be sustained:
 - **Theorem 18** (`Leancollusion.FiniteHorizon`): with a known last period, collusion unravels. The
   only subgame-perfect play in the Cournot game is the Nash equilibrium in every period, whatever
   the discount factor. The same holds for any stage game with one Nash equilibrium.
+- **Theorem 19** (`Leancollusion.CredibleThreats`): credible threats do need more patience. To share
+  the monopoly output in a subgame-perfect equilibrium, two firms need δ ≥ 1/8 and three firms
+  need δ ≥ 0.251, above the limits of 1/9 and 1/4 that empty threats reach.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -104,9 +107,9 @@ Please read this before citing anything in this repository.
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
-4. **The exact subgame-perfect threshold for two to four firms is not found.** It lies between
-   the limit in Theorem 6 (1/9, 1/4 and 9/25) and the threshold in Theorem 9 (9/56, 4/15 and 3/8).
-   Theorem 17 shows that any gap that remains is due to threats having to be credible.
+4. **The exact subgame-perfect threshold for two to four firms is not found.** Theorems 9 and 19
+   put it between 1/8 and 9/56 for two firms, and between 0.251 and 4/15 for three. For four firms
+   it is between 9/25 and 3/8.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Mixed strategies,
@@ -170,6 +173,7 @@ git submodule update --init
 - `Leancollusion/Bertrand.lean` — Theorem 16.
 - `Leancollusion/EmptyThreats.lean` — Theorem 17.
 - `Leancollusion/FiniteHorizon.lean` — Theorem 18.
+- `Leancollusion/CredibleThreats.lean` — Theorem 19.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 

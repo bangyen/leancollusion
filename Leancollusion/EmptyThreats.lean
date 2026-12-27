@@ -17,8 +17,9 @@ firms. For two to four firms the exact threshold of a subgame-perfect equilibriu
 
 Here firms only need a Nash equilibrium of the repeated game, so they may threaten what they would
 not want to carry out. Then the limit is exact for any number of firms from two up: they threaten to
-flood the market forever. So for two to four firms, whatever gap there is between the limit and the
-exact threshold is due to the threats having to be credible.
+flood the market forever. So for two to four firms, any gap between the limit and the exact
+threshold is due to the threats having to be credible. `Leancollusion.CredibleThreats` shows that
+there is one for two and three firms.
 
 ## Theorems
 

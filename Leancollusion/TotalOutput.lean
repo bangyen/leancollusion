@@ -22,7 +22,8 @@ quantities and change them over time.
 
 * `sum_deviation_payoff`: total profit from the same deviation by each firm in turn.
 * `exists_real_value`: in equilibrium every value is a real number.
-* `sum_value_le`: total value is at most any bound on total profit per period.
+* `sum_value_eq`: total value is the value of the stream of total profits.
+* `sum_value_le`: a bound on total value from a bound on total profit.
 * `deviation_le_of_bound`: a no-cheating condition in total output.
 -/
 
@@ -68,40 +69,42 @@ theorem exists_real_value (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
   exact ⟨_, (EReal.coe_toReal (ne_top_of_le_ne_top (EReal.coe_ne_top _) hle)
     (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) (value_nonneg hδ0 hδ1 hσ h i))).symm⟩
 
-/-- If total profit is at most `B` in every period, so is the sum of the firms' values. -/
-theorem sum_value_le (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i} {B : ℝ}
-    (hB : ∀ h, totalOutput σ h * (a - b * totalOutput σ h - k) ≤ B)
+/-- The firms' values add up to the value of the stream of total profits. -/
+theorem sum_value_eq (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) {v : Fin n → ℝ}
-    (hv : ∀ i, value (game n a b k) δ σ h i = v i) : ∑ i, v i ≤ B := by
+    (hv : ∀ i, value (game n a b k) δ σ h i = v i) :
+    averagePayoff δ (fun t => totalOutput σ (historyAfter σ h t) *
+      (a - b * totalOutput σ (historyAfter σ h t) - k)) = (∑ i, v i : ℝ) := by
   have hlim : ∀ i, Tendsto (fun T => (1 - δ) * ∑ t ∈ Finset.range T,
       δ ^ t * (game n a b k).payoff i (play σ h t)) atTop (nhds (v i)) := by
     intro i
     have ht := tendsto_value (a := a) (k := k) hb hδ0 hδ1 σ h i
     rw [hv i] at ht
     exact EReal.tendsto_coe.mp ht
-  have hbound : Tendsto (fun T : ℕ => (1 - δ ^ T) * B) atTop (nhds B) := by
-    have ht := ((tendsto_pow_atTop_nhds_zero_of_lt_one hδ0 hδ1).const_sub 1).mul_const B
-    rwa [sub_zero, one_mul] at ht
-  refine le_of_tendsto_of_tendsto' (tendsto_finsetSum _ fun i _ => hlim i) hbound fun T => ?_
-  have hprofit : ∀ t, ∑ i, (game n a b k).payoff i (play σ h t) ≤ B := by
+  have hsum := EReal.tendsto_coe.mpr (tendsto_finsetSum Finset.univ fun i _ => hlim i)
+  have hprofit : ∀ t, ∑ i, (game n a b k).payoff i (play σ h t) =
+      totalOutput σ (historyAfter σ h t) *
+        (a - b * totalOutput σ (historyAfter σ h t) - k) := by
     intro t
-    refine le_trans (le_of_eq ?_) (hB (historyAfter σ h t))
     change ∑ i, (σ i (historyAfter σ h t)).val *
       (a - b * ∑ j, (σ j (historyAfter σ h t)).val - k) = _
     rw [← Finset.sum_mul]
     rfl
-  have hgeom : (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t = 1 - δ ^ T := by
-    rw [mul_comm]
-    exact geom_sum_mul_neg δ T
-  calc ∑ i, (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t * (game n a b k).payoff i (play σ h t)
-      = (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t * ∑ i, (game n a b k).payoff i (play σ h t) := by
-        rw [← Finset.mul_sum, Finset.sum_comm]
-        simp only [Finset.mul_sum]
-    _ ≤ (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t * B :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun t _ =>
-          mul_le_mul_of_nonneg_left (hprofit t) (pow_nonneg hδ0 t)) (sub_nonneg.mpr hδ1.le)
-    _ = (1 - δ ^ T) * B := by rw [← Finset.sum_mul, ← mul_assoc, hgeom]
+  refine (hsum.congr fun T => ?_).limsup_eq
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  simp only [← Finset.mul_sum, hprofit]
+
+/-- If total profit is at most `B` in every period, the values add up to at most today's total
+profit and then `B`. -/
+theorem sum_value_le (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i} {B : ℝ}
+    (hB : ∀ h, totalOutput σ h * (a - b * totalOutput σ h - k) ≤ B)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) {v : Fin n → ℝ}
+    (hv : ∀ i, value (game n a b k) δ σ h i = v i) :
+    ∑ i, v i ≤ (1 - δ) * (totalOutput σ h * (a - b * totalOutput σ h - k)) + δ * B := by
+  refine EReal.coe_le_coe_iff.mp ((sum_value_eq hb hδ0 hδ1 h hv).ge.trans ?_)
+  exact averagePayoff_le_of_le hδ0 hδ1 fun t => hB (historyAfter σ h (t + 1))
 
 /-- After any history, the best common deviation earns the firms at most `B` in total. -/
 theorem deviation_le_of_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
@@ -112,7 +115,8 @@ theorem deviation_le_of_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 
     (hR : 0 ≤ bestReply n a b k (totalOutput σ h / n)) :
     n * ((1 - δ) * (b * bestReply n a b k (totalOutput σ h / n) ^ 2)) ≤ B := by
   choose v hv using fun i => exists_real_value hb hδ0 hδ1 hσ h i
-  refine le_trans ?_ (sum_value_le hb hδ0 hδ1 hB h hv)
+  refine le_trans ?_ ((sum_value_le hb hδ0 hδ1 hB h hv).trans (by
+    linarith [mul_le_mul_of_nonneg_left (hB h) (sub_nonneg.mpr hδ1.le)]))
   have hdev : ∀ i, (1 - δ) * (game n a b k).payoff i
       (Function.update (fun j => σ j h) i ⟨_, hR⟩) ≤ v i := by
     intro i

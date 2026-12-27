@@ -8,6 +8,7 @@ module
 public import Leancollusion.Basic
 public import Leancollusion.Bertrand
 public import Leancollusion.CournotNash
+public import Leancollusion.CredibleThreats
 public import Leancollusion.EmptyThreats
 public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples

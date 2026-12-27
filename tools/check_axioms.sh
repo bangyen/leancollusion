@@ -87,6 +87,8 @@ grimTrigger_isRepeatedNash
 collusion_isRepeatedNash_iff
 finite_isSubgamePerfect_iff
 finite_cournot
+two_firms_bound
+three_firms_bound
 "
 
 tmpdir="$(mktemp -d)"
