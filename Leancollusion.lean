@@ -1,6 +1,8 @@
+module
+
 -- Root module for the Leancollusion library.
-import Leancollusion.Basic
-import Leancollusion.CournotNash
-import Leancollusion.MonopolyGap
-import Leancollusion.RepeatedCollusion
-import Leancollusion.Examples
+public import Leancollusion.Basic
+public import Leancollusion.CournotNash
+public import Leancollusion.MonopolyGap
+public import Leancollusion.RepeatedCollusion
+public import Leancollusion.Examples

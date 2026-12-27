@@ -15,20 +15,21 @@ This repository formalizes the **static mathematics those screens are
 calibrated against**:
 
 - **Theorem 1** (`Leancollusion.CournotNash`): the n-firm linear Cournot game has exactly one
-  pure Nash equilibrium, in which every firm produces qᵢ = (a−c)/(b(n+1)). Asymmetric
-  equilibria are ruled out too.
+  pure Nash equilibrium, in which every firm produces qᵢ = (a−k)/(b(n+1)). MathEconLib proves
+  that this is an equilibrium; the proof that there is no other, symmetric or not, is new here.
 - **Theorem 2** (`Leancollusion.MonopolyGap`): joint-monopoly output is strictly below Nash
-  output for n ≥ 2, with price gap Δp = (a−c)(n−1)/(2(n+1)) > 0. Hence the markup screen
+  output for n ≥ 2, with price gap Δp = (a−k)(n−1)/(2(n+1)) > 0. Hence the markup screen
   S = (p̄ − pᴺ)/(pᴹ − pᴺ) is well-defined, with S(Nash) = 0 and S(monopoly) = 1.
-- **Theorem 3** (`Leancollusion.RepeatedCollusion`): for δ < 1, the incentive constraint for
+- **Theorem 3** (`Leancollusion.RepeatedCollusion`): for δ ≤ 1, the incentive constraint for
   sharing the joint-monopoly output under grim-trigger Nash reversion holds iff
   δ ≥ δ* = (n+1)²/(n²+6n+1). For two firms this is the textbook 9/17.
 
 Theorem 3 is about stage-game payoffs. It does **not** prove that grim trigger is a
 subgame-perfect equilibrium of the repeated game: see the limitations below.
 
-Equilibrium definitions are reused from
-[danlyng/Econlib](https://github.com/danlyng/Econlib), not redefined here.
+The Cournot game and the definition of Nash equilibrium come from
+[MathEconLib](https://github.com/matheconlib/matheconlib), pinned to one commit. They are not
+redefined here.
 
 ## Scope & Limitations
 
@@ -45,7 +46,7 @@ Please read this before citing anything in this repository.
    dynamics exists here, and none is planned. Do not read this repository
    as a "Lean-proven collusion detector."
 3. **Theorem 3 stops short of a repeated-game theorem.** It proves exactly when a one-period
-   deviation does not pay, but defines no histories, strategies or continuation values. Econlib
+   deviation does not pay, but defines no histories, strategies or continuation values. [Econlib](https://github.com/danlyng/Econlib)
    proves grim trigger subgame perfect from this kind of constraint, but only for stage games
    with finitely many actions, and Cournot quantities are continuous. Finite horizons, imperfect
    monitoring, asymmetric costs and Bertrand models are not covered either.
@@ -70,10 +71,9 @@ To check the axiom footprint of the main theorems:
 
 ## Layout
 
-- `Leancollusion/Basic.lean` — Cournot game model, profit functions,
-  the best response to a quadratic profit.
+- `Leancollusion/Basic.lean` — a firm's profit after it alone changes its quantity.
 - `Leancollusion/CournotNash.lean` — Theorem 1.
-- `Leancollusion/MonopolyGap.lean` — Theorem 2 and screen calibration.
+- `Leancollusion/MonopolyGap.lean` — Theorem 2, the monopoly optimum and the screen.
 - `Leancollusion/RepeatedCollusion.lean` — Theorem 3 (the grim-trigger incentive
   constraint and its threshold).
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and

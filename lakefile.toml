@@ -1,6 +1,6 @@
 name = "leancollusion"
-version = "0.2.0"
-description = "Lean 4 formalization of the game theory behind collusion-detection screens: Cournot Nash, screen calibration, grim-trigger sustainability"
+version = "0.3.0"
+description = "Lean 4 formalization of the game theory behind collusion-detection screens: Cournot Nash, screen calibration, the grim-trigger incentive constraint"
 keywords = ["economics", "game-theory", "formal-verification", "collusion"]
 defaultTargets = ["Leancollusion"]
 
@@ -10,14 +10,9 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 
 [[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.29.0"
-
-[[require]]
-name = "Econlib"
-git = "https://github.com/danlyng/Econlib"
-rev = "003655ccf010cdf44c4f67d6675167b54ce0e9df"
+name = "matheconlib"
+git = "https://github.com/matheconlib/matheconlib"
+rev = "a1fa46d13cf612ce91d063b87940d587fc8c3570"
 
 [[lean_lib]]
 name = "Leancollusion"

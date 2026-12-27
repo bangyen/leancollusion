@@ -9,13 +9,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 THEOREMS="
-cournotNash_symmetric
-cournotNash_unique
-cournotNash_unique_symmetric
+isNash_firstOrder
+cournotNash_iff
+monopoly_optimal
 monopoly_gap
-price_gap
+price_gap_eq
+price_gap_pos
 screen_nash_zero
 screen_monopoly_one
+nashProfit_eq
+collusiveProfit_eq
+deviation_gap
 payoff_ordering
 incentiveConstraint_iff
 criticalDiscount_eq
