@@ -14,6 +14,7 @@ public import Leancollusion.EmptyThreats
 public import Leancollusion.EveryPeriod
 public import Leancollusion.FiniteHorizon
 public import Leancollusion.GrimTrigger
+public import Leancollusion.JointDeviations
 public import Leancollusion.LimitAttained
 public import Leancollusion.Lottery
 public import Leancollusion.MeasurementError
@@ -23,6 +24,8 @@ public import Leancollusion.MoreFirms
 public import Leancollusion.NoisyDetection
 public import Leancollusion.OneShot
 public import Leancollusion.OptimalPunishment
+public import Leancollusion.PartialCartel
+public import Leancollusion.PartialCartelStable
 public import Leancollusion.PartialCollusion
 public import Leancollusion.PathReduction
 public import Leancollusion.Payoffs

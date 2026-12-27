@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import LeancollusionExamples.OnePeriod
+public import LeancollusionExamples.PartialCartels
 public import LeancollusionExamples.Repeated
 public import LeancollusionExamples.Robustness
 

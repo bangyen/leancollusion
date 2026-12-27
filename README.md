@@ -74,8 +74,8 @@ stated otherwise there are at least two firms and all strategies are pure.
   not 0. An error in costs shifts this n times as much as one in demand. If demand is measured
   correctly, underestimated costs look like collusion.
 - **Theorem 15** (`Leancollusion.UnequalCosts`): with a different marginal cost for each firm, the
-  Cournot game still has at most one pure Nash equilibrium. When every firm produces, its price
-  depends only on the average cost, so a screen that uses the average cost reads 0 there. The
+  Cournot game still has exactly one pure Nash equilibrium, even if some firms are too inefficient
+  to produce. When every firm produces, its price depends only on the average cost, so a screen that uses the average cost reads 0 there. The
   monopoly end of the scale is not covered: a joint monopoly would use only the cheapest firm.
 - **Theorem 16** (`Leancollusion.Bertrand`): when firms sell identical goods, compete in prices and
   the cheapest get all customers, a price that all firms name in every period is sustainable or
@@ -120,6 +120,14 @@ stated otherwise there are at least two firms and all strategies are pure.
   shares the monopoly output gives punishment paths, the same for every cheater and with all
   punishers alike, that do as well up to any ε. The converse is proved for paths that start
   exactly at the worst value, and not only within ε of it.
+- **Theorem 28** (`Leancollusion.PartialCartel`): suppose that m firms choose their outputs together
+  and the o others each respond alone, in a single period. The screen then reads
+  2(m−1)/((m+o−1)(o+2)). If even one firm stays out, that is below 2/3, however large the cartel.
+  The members earn more than at the Nash equilibrium iff m > (o+1)², so a cartel needs at least
+  five members to gain when one firm stays out.
+- **Theorem 29** (`Leancollusion.PartialCartelStable`): grim trigger sustains that cartel, with equal
+  shares for its m ≥ 2 members, in a subgame-perfect equilibrium iff m > (o+1)² and
+  δ ≥ (m−1)²(n+1)²/((m+1)²(n+1)² − 4m²(o+2)²). With no outsiders this is δ\*.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -153,6 +161,7 @@ Please read this before citing anything in this repository.
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
+   Theorem 28 shows that a cartel can read well below 1 just because some firms stay out.
 4. **The subgame-perfect threshold for two to four firms is only known to within one percent.** It
    is proved to be between 5/32 and 11/70 for two firms, between 0.254 and 0.256 for three, and
    between 0.3601 and 0.361 for four. Numerically it is about 0.156944, 0.25583 and 0.36065.
@@ -263,6 +272,9 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/RandomPunishments.lean` — Theorem 25.
 - `Leancollusion/TemporaryPunishment.lean` — values when an alarm starts a punishment that ends.
 - `Leancollusion/PriceWars.lean` — Theorem 26.
+- `Leancollusion/JointDeviations.lean` — when several firms move together.
+- `Leancollusion/PartialCartel.lean` — Theorem 28.
+- `Leancollusion/PartialCartelStable.lean` — Theorem 29.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.
@@ -279,5 +291,8 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
   905–922. [DOI](https://doi.org/10.2307/1912660)
 - Edward J. Green and Robert H. Porter (1984), "Noncooperative Collusion under Imperfect Price
   Information", *Econometrica* 52(1), 87–100. [DOI](https://doi.org/10.2307/1911462)
+- Stephen W. Salant, Sheldon Switzer and Robert J. Reynolds (1983), "Losses from Horizontal Merger:
+  The Effects of an Exogenous Change in Industry Structure on Cournot-Nash Equilibrium", *Quarterly
+  Journal of Economics* 98(2), 185–199. [DOI](https://doi.org/10.2307/1885620)
 - Jean Tirole (1988), *The Theory of Industrial Organization*, MIT Press, Ch. 1 (monopoly), Ch. 5
   (Cournot and Bertrand) and Ch. 6 (tacit collusion).

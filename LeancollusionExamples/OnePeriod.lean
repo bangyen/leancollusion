@@ -67,6 +67,13 @@ example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 16
   rw [(unequal_isNash_iff (by norm_num) h0 q).1 hq]
   norm_num [unequalQuantity, Fin.sum_univ_two]
 
+/-- Theorem 15: a firm with costs of 70 cannot compete with one with costs of 10. In the only
+equilibrium it produces nothing, and the other firm produces the monopoly output of 45. -/
+example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 70]).IsNash q) :
+    q = ![⟨45, by norm_num⟩, ⟨0, le_rfl⟩] := by
+  refine unequal_unique (by norm_num) hq ((unequal_firstOrder (by norm_num) _).2 fun i => ?_)
+  fin_cases i <;> norm_num [Fin.sum_univ_two]
+
 /-- Theorem 15: a screen that uses the average cost of 13 reads 0 there. -/
 example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 16]).IsNash q) :
     estimatedScreen 2 100 (averageCost 2 ![10, 16]) (100 - 1 * ∑ i, (q i).val) = 0 := by
