@@ -33,8 +33,11 @@ against**, and when the collusion they look for can be sustained:
   than the Nash profit. The bound reaches 1, full collusion, exactly at δ = δ\*.
 - **Theorem 6** (`Leancollusion.OptimalPunishment`): with any pure strategies, not just grim
   trigger, no subgame-perfect equilibrium shares the monopoly output equally in every period
-  unless δ ≥ ((n−1)/(n+1))². With at least six firms this is exact: one period of flooding the market,
-  then a return to collusion, reaches it. It is strictly below δ\*.
+  unless δ ≥ ((n−1)/(n+1))². With at least six firms this is exact: one period of flooding the
+  market, then a return to collusion, reaches it. It is strictly below δ\*.
+- **Theorem 7** (`Leancollusion.SmallCartels`): with two to five firms, a one-period punishment
+  where every firm produces the same quantity sustains the monopoly output iff δ ≥ (n+1)²/(16n).
+  For two firms that is 9/32, against 9/17 for grim trigger.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -62,10 +65,11 @@ Please read this before citing anything in this repository.
 3. **The repeated-game results have limits.** Theorems 4 and 5 only consider grim trigger with
    Nash reversion, and Theorem 5 only agreements where every firm produces the same quantity.
    Theorem 5 bounds what the screen can read under such an agreement. It does **not** say that a
-   low reading means no collusion, or that a high one proves it. Theorem 6 does not find the exact
-   threshold for two to five firms, and its punishment sells below cost, possibly at a negative
-   price. Mixed strategies, finite horizons, imperfect monitoring, asymmetric costs and Bertrand
-   models are not covered either.
+   low reading means no collusion, or that a high one proves it. For two to five firms there is
+   a gap between the limit in Theorem 6 and the threshold in Theorem 7: longer punishments, or
+   ones that treat firms differently, might do better than Theorem 7. The punishment in Theorem 6
+   sells below cost, possibly at a negative price. Mixed strategies, finite horizons, imperfect
+   monitoring, asymmetric costs and Bertrand models are not covered either.
 4. **Prices are not truncated at zero**, so profits are unbounded below when rivals produce a lot.
    A firm's value in the repeated game can therefore be −∞, and values are extended reals.
 5. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
@@ -107,6 +111,8 @@ git submodule update --init
 - `Leancollusion/PartialCollusion.lean` — Theorem 5.
 - `Leancollusion/StickAndCarrot.lean` — one-period punishments in any repeated game.
 - `Leancollusion/OptimalPunishment.lean` — Theorem 6.
+- `Leancollusion/MirrorPunishment.lean` — the punishment behind Theorem 7.
+- `Leancollusion/SmallCartels.lean` — Theorem 7.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 

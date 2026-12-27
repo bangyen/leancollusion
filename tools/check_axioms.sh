@@ -45,6 +45,11 @@ leastDiscount_le_of_isSubgamePerfect
 exists_isSubgamePerfect
 collusion_sustainable_iff
 leastDiscount_lt_criticalDiscount
+constraint_of_stickAndCarrot
+mirror_isSubgamePerfect
+stickDiscount_le_of_isSubgamePerfect
+stick_sustainable_iff
+stickDiscount_lt_criticalDiscount
 "
 
 tmpdir="$(mktemp -d)"

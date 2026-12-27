@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 import Leancollusion.CournotNash
-import Leancollusion.OptimalPunishment
+import Leancollusion.SmallCartels
 import Mathlib.Tactic
 
 /-!
@@ -83,5 +83,12 @@ example : leastDiscount 10 = 81 / 121 := by norm_num [leastDiscount]
 
 /-- Grim trigger needs `121 / 161`, about 0.75. -/
 example : criticalDiscount 10 = 121 / 161 := by norm_num [criticalDiscount]
+
+/-- With two firms, a one-period punishment needs `δ` of only `9 / 32`, against `9 / 17`. -/
+example : stickDiscount 2 = 9 / 32 := by norm_num [stickDiscount]
+
+/-- That punishment is for each firm to produce 37.5, against 30 at Nash and 22.5 in collusion. -/
+example : mirrorQuantity 2 100 1 10 = 75 / 2 := by
+  norm_num [mirrorQuantity, symmetricQuantity, collusiveQuantity, monopolyQuantity]
 
 end Leancollusion

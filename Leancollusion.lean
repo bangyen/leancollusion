@@ -9,11 +9,13 @@ public import Leancollusion.Basic
 public import Leancollusion.CournotNash
 public import Leancollusion.Examples
 public import Leancollusion.GrimTrigger
+public import Leancollusion.MirrorPunishment
 public import Leancollusion.MonopolyGap
 public import Leancollusion.OptimalPunishment
 public import Leancollusion.PartialCollusion
 public import Leancollusion.RepeatedCollusion
 public import Leancollusion.RepeatedGame
+public import Leancollusion.SmallCartels
 public import Leancollusion.StickAndCarrot
 public import Leancollusion.SubgamePerfect
 

@@ -33,6 +33,7 @@ actions nor bounded payoffs.
 * `play_stickAndCarrot`: from the start of the game, `c` is played in every period.
 * `value_stickAndCarrot`: the value of following the strategies, after any history.
 * `stickAndCarrot_isSubgamePerfect`: subgame perfection from one inequality for each phase.
+* `constraint_of_stickAndCarrot`: those inequalities are also necessary.
 
 ## References
 
@@ -149,5 +150,49 @@ theorem stickAndCarrot_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A
   · split_ifs
     · exact min_le_left _ _
     · exact min_le_right _ _
+
+open Classical in
+/-- If the strategies are subgame perfect, no actual departure from the prescribed profile pays when
+a punishment follows. -/
+theorem constraint_of_stickAndCarrot [DecidableEq ι] (G : StrategicGame ι A ℝ)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {c s : ∀ i, A i}
+    (hσ : IsSubgamePerfect G δ (stickAndCarrot c s)) (h : History A) (i : ι) (x : A i)
+    (hx : Function.update (prescribed c s h) i x ≠ prescribed c s h) :
+    (1 - δ) * G.payoff i (Function.update (prescribed c s h) i x) + δ * stickValue G δ c s i ≤
+      if IsOnTrack c s h then G.payoff i c else stickValue G δ c s i := by
+  -- Deviate to `x` once, right after `h`, and follow the strategies from then on.
+  set τ : RepeatedStrategy A i := fun h' => if h' = h then x else stickAndCarrot c s i h' with hτ
+  set σ := Function.update (stickAndCarrot c s) i τ
+  have hlen : ∀ t, (historyAfter σ h t).length = h.length + t := by
+    intro t
+    induction t with
+    | zero => rfl
+    | succ t ih => rw [historyAfter, List.length_cons, ih, Nat.add_assoc]
+  have hfirst : play σ h 0 = Function.update (prescribed c s h) i x := by
+    refine (update_stickAndCarrot c s i τ h).trans ?_
+    rw [hτ]
+    exact congrArg _ (ite_eq_left rfl)
+  have hfollow : ∀ t, play σ h (t + 1) = prescribed c s (historyAfter σ h (t + 1)) := by
+    intro t
+    refine (update_stickAndCarrot c s i τ _).trans ?_
+    have hne : historyAfter σ h (t + 1) ≠ h := by
+      intro heq
+      have hl := hlen (t + 1)
+      rw [heq] at hl
+      omega
+    have hτt : τ (historyAfter σ h (t + 1)) = prescribed c s (historyAfter σ h (t + 1)) i :=
+      ite_eq_right hne
+    rw [hτt, Function.update_eq_self]
+  have hoff : ¬ IsOnTrack c s (historyAfter σ h 1) := fun hon => hx (hfirst ▸ hon)
+  have hon : ∀ t, IsOnTrack c s (historyAfter σ h (t + 2)) := fun t => hfollow t
+  have hdev : value G δ σ h i =
+      ((1 - δ) * G.payoff i (Function.update (prescribed c s h) i x) +
+        δ * ((1 - δ) * G.payoff i s + δ * G.payoff i c) : ℝ) :=
+    averagePayoff_eq_of_two hδ0 hδ1 (congrArg (G.payoff i) hfirst)
+      (congrArg (G.payoff i) ((hfollow 0).trans (ite_eq_right hoff)))
+      (fun t => congrArg (G.payoff i) ((hfollow (t + 1)).trans (ite_eq_left (hon t))))
+  have hle := hσ h i τ
+  rw [hdev, value_stickAndCarrot G hδ0 hδ1] at hle
+  exact EReal.coe_le_coe_iff.mp hle
 
 end Leancollusion

@@ -33,6 +33,7 @@ the limit superior is the reading that most favours a deviator.
 
 * `averagePayoff_le`: a bound on a stream's value from one-period inequalities.
 * `averagePayoff_eq`: the value of a stream that is constant after the first period.
+* `averagePayoff_eq_of_two`: the same when the first two periods differ.
 * `tendsto_averagePayoff`: with payoffs bounded above, the value is a limit.
 -/
 
@@ -115,6 +116,29 @@ theorem averagePayoff_eq {u : ℕ → ℝ} {d p : ℝ} (hδ0 : 0 ≤ δ) (hδ1 :
     simp only [hsum]
     have h := ((tendsto_pow_atTop_nhds_zero_of_lt_one hδ0 hδ1).mul_const (δ * p)).const_sub
       ((1 - δ) * d + δ * p)
+    rwa [zero_mul, sub_zero] at h
+  exact ((continuous_coe_real_ereal.tendsto _).comp hlim).limsup_eq
+
+/-- The value of getting `d`, then `e`, and then `p` in every later period. -/
+theorem averagePayoff_eq_of_two {u : ℕ → ℝ} {d e p : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (h0 : u 0 = d) (h1 : u 1 = e) (hu : ∀ t, u (t + 2) = p) :
+    averagePayoff δ u = ((1 - δ) * d + δ * ((1 - δ) * e + δ * p) : ℝ) := by
+  have hsum : ∀ T, (1 - δ) * ∑ t ∈ range (T + 2), δ ^ t * u t =
+      (1 - δ) * d + δ * ((1 - δ) * e + δ * p) - δ ^ T * (δ ^ 2 * p) := by
+    intro T
+    induction T with
+    | zero =>
+      rw [zero_add, sum_range_succ, sum_range_one, h0, h1]
+      ring
+    | succ T ih =>
+      rw [show T + 1 + 2 = T + 2 + 1 from rfl, sum_range_succ, mul_add, ih, hu]
+      ring
+  have hlim : Tendsto (fun T => (1 - δ) * ∑ t ∈ range T, δ ^ t * u t) atTop
+      (nhds ((1 - δ) * d + δ * ((1 - δ) * e + δ * p))) := by
+    rw [← tendsto_add_atTop_iff_nat 2]
+    simp only [hsum]
+    have h := ((tendsto_pow_atTop_nhds_zero_of_lt_one hδ0 hδ1).mul_const (δ ^ 2 * p)).const_sub
+      ((1 - δ) * d + δ * ((1 - δ) * e + δ * p))
     rwa [zero_mul, sub_zero] at h
   exact ((continuous_coe_real_ereal.tendsto _).comp hlim).limsup_eq
 
