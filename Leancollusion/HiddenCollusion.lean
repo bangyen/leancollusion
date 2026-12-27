@@ -23,6 +23,8 @@ The authority is not a player here, and the screen is assumed to use the true de
 
 ## Theorems
 
+* `nash_industry_profit`: the firms' total profit at the Nash equilibrium.
+* `output_of_screen`: total output, from the screen reading.
 * `industry_gain`: the firms' total gain, from the screen reading.
 * `exists_agreement_at_screen`: firms can choose any reading up to `maxScreen`, and what each gains.
 * `exists_agreement_below`: some profitable agreement stays below any positive threshold.
@@ -34,44 +36,50 @@ namespace Leancollusion
 
 open MathEconLib.Competition.Cournot
 
-variable {n : ℕ} {a b k δ : ℝ}
+variable {n : ℕ} {a b k s δ : ℝ}
+
+/-- The firms' total profit at the Nash equilibrium. -/
+theorem nash_industry_profit (hb : 0 < b) :
+    n * nashProfit n a b k =
+      nashTotalQuantity n a b k * (a - b * nashTotalQuantity n a b k - k) := by
+  unfold nashProfit nashTotalQuantity symmetricQuantity
+  field_simp
+  ring
+
+/-- Total output, from the screen reading. -/
+theorem output_of_screen (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {Q : ℝ}
+    (hs : markupScreen (a - b * Q) (a - b * nashTotalQuantity n a b k)
+      (a - b * monopolyQuantity a b k) = s) :
+    Q = nashTotalQuantity n a b k -
+      s * (nashTotalQuantity n a b k - monopolyQuantity a b k) := by
+  rw [markupScreen, div_eq_iff (price_gap_pos hb hk hn).ne'] at hs
+  exact mul_left_cancel₀ hb.ne' (by linarith)
 
 /-- **Theorem 33:** at a screen reading of `s`, the firms together gain `s * (2 - s)` times as much
 as at the monopoly output, compared with the Nash equilibrium. The firms may produce different
 quantities. -/
-theorem industry_gain (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (q : Fin n → {q : ℝ // 0 ≤ q}) {s : ℝ}
+theorem industry_gain (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (q : Fin n → {q : ℝ // 0 ≤ q})
     (hs : markupScreen (a - b * ∑ i, (q i).val) (a - b * nashTotalQuantity n a b k)
       (a - b * monopolyQuantity a b k) = s) :
     ∑ i, (game n a b k).payoff i q - n * nashProfit n a b k =
       s * (2 - s) * (n * (collusiveProfit n a b k - nashProfit n a b k)) := by
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  have hgap := price_gap_pos (n := n) hb hk hn
-  rw [markupScreen, div_eq_iff hgap.ne'] at hs
   have hM : 2 * (b * monopolyQuantity a b k) = a - k := by
     unfold monopolyQuantity
     field_simp
-  have hN : n * nashProfit n a b k =
-      nashTotalQuantity n a b k * (a - b * nashTotalQuantity n a b k - k) := by
-    unfold nashProfit nashTotalQuantity symmetricQuantity
-    field_simp
-    ring
   have hC : n * collusiveProfit n a b k =
       monopolyQuantity a b k * (a - b * monopolyQuantity a b k - k) := by
     unfold collusiveProfit monopolyQuantity
     field_simp
     ring
-  rw [sum_payoff, mul_sub (n : ℝ), hN, hC]
-  have hQ : ∑ i, (q i).val = nashTotalQuantity n a b k -
-      s * (nashTotalQuantity n a b k - monopolyQuantity a b k) :=
-    mul_left_cancel₀ hb.ne' (by linarith)
-  rw [hQ]
+  rw [sum_payoff, mul_sub (n : ℝ), nash_industry_profit hb, hC, output_of_screen hb hk hn hs]
   linear_combination -(s * (2 - s) * (nashTotalQuantity n a b k - monopolyQuantity a b k) -
     s * (nashTotalQuantity n a b k - monopolyQuantity a b k)) * hM
 
 /-- Firms that produce the same quantity under grim trigger can choose any reading `s` up to
 `maxScreen`. Each then gains `s * (2 - s)` times as much as by sharing the monopoly output. -/
 theorem exists_agreement_at_screen (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
-    (hδ1 : δ < 1) {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) (hs : s ≤ maxScreen n δ) :
+    (hδ1 : δ < 1) (hs0 : 0 < s) (hs1 : s ≤ 1) (hs : s ≤ maxScreen n δ) :
     ∃ q : {q : ℝ // 0 ≤ q},
       IsSubgamePerfect (game n a b k) δ
           (grimTrigger (uniformProfile n q) (symmetricProfile n a b k hb hk.le)) ∧

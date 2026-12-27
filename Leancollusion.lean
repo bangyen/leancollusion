@@ -7,6 +7,7 @@ module
 
 public import Leancollusion.Basic
 public import Leancollusion.Bertrand
+public import Leancollusion.BuyerLoss
 public import Leancollusion.CartelAgreement
 public import Leancollusion.CartelMembership
 public import Leancollusion.CartelScreenCap
@@ -53,6 +54,7 @@ public import Leancollusion.TargetedCartels
 public import Leancollusion.TargetedPunishment
 public import Leancollusion.TemporaryPunishment
 public import Leancollusion.ThreePeriodPunishment
+public import Leancollusion.ThresholdErrors
 public import Leancollusion.TotalOutput
 public import Leancollusion.TwoPeriodsAhead
 public import Leancollusion.UnequalCosts

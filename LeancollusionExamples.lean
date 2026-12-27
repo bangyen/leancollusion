@@ -10,6 +10,7 @@ public import LeancollusionExamples.OnePeriod
 public import LeancollusionExamples.PartialCartels
 public import LeancollusionExamples.Repeated
 public import LeancollusionExamples.Robustness
+public import LeancollusionExamples.Screens
 
 /-!
 # Worked applications

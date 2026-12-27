@@ -150,6 +150,14 @@ stated otherwise there are at least two firms and all strategies are pure.
 - **Theorem 34** (`Leancollusion.Leniency`): in Theorem 31, suppose that a firm that departs also
   reports the cartel and is spared the fine. Then collusion lasts iff
   δ(1−ρ) ≥ δ\* + ρF/(πᴰ−πᴺ). This works like a fine 1/(δ(1−ρ)) times as high without leniency.
+- **Theorem 35** (`Leancollusion.ThresholdErrors`): suppose that the screen uses estimates a′ and
+  k′, which may be off by up to η in demand and ε in costs. Some threshold always flags the monopoly
+  price and never the Nash price iff (n+3)η + (3n+1)ε < (n−1)(a′−k′). With two firms and known
+  demand, costs must be known to within one seventh of a′−k′. With more firms the limit rises, but
+  it stays below one third.
+- **Theorem 36** (`Leancollusion.BuyerLoss`): at a screen reading of s, collusion costs buyers s(4n
+  − s(n−1))/(3n+1) of what full collusion would, compared with the Nash equilibrium. When output is
+  below the Nash level, they lose more than the firms gain.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -180,12 +188,12 @@ Please read this before citing anything in this repository.
    as a "Lean-proven collusion detector."
 3. **The repeated-game results have limits.** Theorems 4, 5, 29 and 30 only consider grim trigger
    with Nash reversion. Theorem 5 only covers agreements where every firm produces the same
-   quantity, and Theorem 30 those where every member does.
-   Theorem 12 allows any pure strategies, but it is about equilibrium play. Firms that are still
-   learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
-   screen do **not** say that a low reading means no collusion, or that a high one proves
-   it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
-   Theorems 28 and 30 show that a cartel can read well below 1 just because some firms stay out.
+   quantity, and Theorem 30 those where every member does. Theorem 12 allows any pure strategies,
+   but it is about equilibrium play. Firms that are still learning, like the Q-learning agents in
+   the simulations, need not obey it. The caps on the screen do **not** say that a low reading means
+   no collusion, or that a high one proves it: real demand and costs are not known exactly, and
+   Theorems 14 and 35 show how much that matters. Theorems 28 and 30 show that a cartel can read
+   well below 1 just because some firms stay out.
 4. **The subgame-perfect threshold for two to four firms is only known to within one percent.** It
    is proved to be between 5/32 and 11/70 for two firms, between 0.254 and 0.256 for three, and
    between 0.3601 and 0.361 for four. Numerically it is about 0.156944, 0.25583 and 0.36065.
@@ -305,6 +313,8 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/CartelMembership.lean` — Theorem 32.
 - `Leancollusion/HiddenCollusion.lean` — Theorem 33.
 - `Leancollusion/Leniency.lean` — Theorem 34.
+- `Leancollusion/ThresholdErrors.lean` — Theorem 35.
+- `Leancollusion/BuyerLoss.lean` — Theorem 36.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.

@@ -11,8 +11,8 @@ import Mathlib.Tactic
 /-!
 # An authority that looks for cartels
 
-Theorems 31, 33 and 34 for two firms. In Theorems 31 and 34 they have `δ = 9 / 10` and are
-found with probability `1 / 5` in each period. Each earns 900 per period at the
+Theorems 31 and 34 for two firms with `δ = 9 / 10` that are found with probability `1 / 5` in each
+period. Each earns 900 per period at the
 Nash equilibrium and 1012.5 by colluding.
 -/
 
@@ -68,14 +68,5 @@ example (i : Fin 2) :
   rw [lenient_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)]
   norm_num [criticalDiscount, deviationProfit, nashProfit]
-
-/-- Theorem 33: at a price of 47.5 the screen reads one half, and the two firms together earn 168.75
-more than at the Nash equilibrium. That is three quarters of the 225 from full collusion. -/
-example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : ∑ i, (q i).val = 52.5) :
-    ∑ i, (game 2 100 1 10).payoff i q - (2 : ℕ) * nashProfit 2 100 1 10 = 168.75 := by
-  rw [industry_gain (s := 1 / 2) (by norm_num) (by norm_num) le_rfl q (by
-    rw [hq]
-    norm_num [markupScreen, nashTotalQuantity, symmetricQuantity, monopolyQuantity])]
-  norm_num [collusiveProfit, nashProfit]
 
 end LeancollusionExamples

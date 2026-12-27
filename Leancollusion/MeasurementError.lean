@@ -29,6 +29,7 @@ collusive. The regulator is assumed to know the number of firms and to see the p
 ## Theorems
 
 * `estimatedScreen_eq_markupScreen`: with the true values this is the markup screen.
+* `estimatedScreen_formula`: the reading as a function of the price.
 * `estimatedScreen_eq`: the reading from estimates, in terms of the true one.
 * `estimatedScreen_nash`: at the true Nash price it is `screenShift`.
 * `unequal_screen_nash`: with unequal costs, the average cost gives the zero of the scale.
@@ -67,6 +68,20 @@ theorem estimatedScreen_eq_markupScreen (hb : 0 < b) :
     ring
   rw [estimatedScreen, hN, hM]
 
+/-- The reading as a function of the price. -/
+theorem estimatedScreen_formula (hn : 2 ≤ n) (hk : k < a) :
+    estimatedScreen n a k p =
+      2 * (((n : ℝ) + 1) * p - (a + n * k)) / (((n : ℝ) - 1) * (a - k)) := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
+  have hak : a - k ≠ 0 := (sub_pos.mpr hk).ne'
+  have hgap : (a + k) / 2 - (a + n * k) / ((n : ℝ) + 1) =
+      ((n : ℝ) - 1) * (a - k) / (2 * ((n : ℝ) + 1)) := by
+    field_simp
+    ring
+  rw [estimatedScreen, markupScreen, hgap]
+  field_simp
+
 /-- **Theorem 14:** estimates stretch the true reading by `(a - k) / (a' - k')` and shift it by
 `screenShift`. -/
 theorem estimatedScreen_eq (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') :
@@ -74,20 +89,9 @@ theorem estimatedScreen_eq (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') :
       (a - k) / (a' - k') * estimatedScreen n a k p + screenShift n a a' k k' := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
-  have hn2 : (n : ℝ) + 1 ≠ 0 := by linarith
-  have hform : ∀ {x y : ℝ}, y < x → estimatedScreen n x y p =
-      2 * (((n : ℝ) + 1) * p - (x + n * y)) / (((n : ℝ) - 1) * (x - y)) := by
-    intro x y hxy
-    have hxy' : x - y ≠ 0 := (sub_pos.mpr hxy).ne'
-    have hgap : (x + y) / 2 - (x + n * y) / ((n : ℝ) + 1) =
-        ((n : ℝ) - 1) * (x - y) / (2 * ((n : ℝ) + 1)) := by
-      field_simp
-      ring
-    rw [estimatedScreen, markupScreen, hgap]
-    field_simp
   have h1 : a - k ≠ 0 := (sub_pos.mpr hk).ne'
   have h2 : a' - k' ≠ 0 := (sub_pos.mpr hk').ne'
-  rw [hform hk, hform hk', screenShift]
+  rw [estimatedScreen_formula hn hk, estimatedScreen_formula hn hk', screenShift]
   field_simp
   ring
 
