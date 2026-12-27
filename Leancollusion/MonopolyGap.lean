@@ -16,8 +16,8 @@ markup screen has a `[0, 1]` scale with separated endpoints. This says nothing a
 screen detects collusion.
 
 `regulator/screens.py` uses the same formula, but for a market where firms set prices and share
-customers by a logit rule. Its Nash price is found numerically and is not the Cournot one, so the
-theorems here are not about that market.
+customers. The Nash price there is not the Cournot one, so the theorems here are not about that
+market. Theorem 40 says when the scale makes sense there.
 
 ## Definitions
 

@@ -11,10 +11,10 @@ detection computationally: they simulate firms (including Q-learning agents),
 compute Nash benchmarks, and calibrate detection screens against those
 benchmarks. Every number in those repos reproduces from seeded scripts.
 
-This repository formalizes the **linear Cournot model**, one of the markets in oligopoly, and in
-Theorem 16 price competition: its equilibrium, the markup screen's scale, and when collusion can be
-sustained. The regulator simulations use a different market, so the theorems do not apply to them
-directly: see the limitations below.
+This repository formalizes the **linear Cournot model**, one of the markets in oligopoly: its
+equilibrium, the markup screen's scale, and when collusion can be sustained. Theorem 16 covers price
+competition. The regulator simulations use a different market. Theorems 39 and 40 cover one period
+of it, and the other theorems do not apply to it: see the limitations below.
 
 **Notation.** There are n firms with the same constant marginal cost k. At total output Q the price
 is a − bQ, with b > 0 and k < a. Next period's profit counts δ times as much as this period's, with
@@ -172,6 +172,13 @@ stated otherwise there are at least two firms and all strategies are pure.
   values within the errors and all true readings of at least s. Each kind of mistake then has a
   chance of at most 16(n+1)²v(1+ρ)/((1−ρ)TM²). So worse estimates and milder collusion both mean
   that more periods are needed.
+- **Theorem 39** (`Leancollusion.PowerShares`): this is the default market of the regulator
+  simulations, without shocks. Firms set prices, demand is a minus the average price, costs are
+  positive, and a firm's share of it is proportional to 1/price². A common price P between k and a
+  is a Nash equilibrium iff nP(a−P) = (P−k)(2(n−1)(a−P) + P), and there is exactly one.
+- **Theorem 40** (`Leancollusion.PowerSharesScale`): in that market the Nash price is below the best
+  common price (a+k)/2 iff 3k < a, for any number of firms. Otherwise the markup screen's scale is
+  not meaningful. Two firms charge the Cournot price iff a = 10k, and three firms charge 4ka/(a+3k).
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -186,15 +193,16 @@ redefined here.
 
 Please read this before citing anything in this repository.
 
-1. **The regulator simulations are a different game.** Their firms set prices and share customers by
-   a logit rule, and the Nash price is found numerically. At the default settings it equals the
-   Cournot one (40 for two firms, a = 100 and k = 10), but not in general: with k = 20 it is 54,
-   against 46.67 for Cournot. The markup screen's formula is the same, so Theorem 2 shows what its
-   scale means in the Cournot model. No theorem here bounds what it reads in those simulations, or
-   says anything about detection rates there. Theorems 37 and 38 bound error rates only for firms
-   that keep one price in the Cournot model. In Theorem 31 the chance of detection is given and does
-   not come from a screen. In Theorem 33 the authority's threshold is given. Theorem 16 has firms
-   that set prices, but there all customers go to the cheapest, so it does not apply either.
+1. **The regulator simulations are a different game.** Their firms set prices, and by default share
+   customers in proportion to 1/price². Only Theorems 39 and 40 are about that market. They cover
+   one period without demand shocks, and only equilibria with a common price. They leave out the
+   simulations' limits on prices and their other rules for demand and shares, such as logit. At the
+   default costs the Nash price for two firms equals the Cournot one (40 for a = 100 and k = 10),
+   but not in general: with k = 20 it is 54, against 46.67 for Cournot. No theorem here says when
+   collusion can be sustained in those simulations, or anything about detection rates there.
+   Theorems 37 and 38 bound error rates only for firms that keep one price in the Cournot model. In
+   Theorem 31 the chance of detection is given and does not come from a screen. In Theorem 33 the
+   authority's threshold is given.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -332,6 +340,8 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/BuyerLoss.lean` — Theorem 36.
 - `Leancollusion/PriceNoise.lean` — Theorem 37.
 - `Leancollusion/ScreenDesign.lean` — Theorem 38.
+- `Leancollusion/PowerShares.lean` — Theorem 39.
+- `Leancollusion/PowerSharesScale.lean` — Theorem 40.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.
