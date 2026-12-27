@@ -66,6 +66,10 @@ leastQuantityAny_le
 screen_le_screenCap
 one_le_screenCap_iff
 leastQuantityAny_isSubgamePerfect
+sum_value_le
+leastQuantityAny_le_totalOutput
+screen_le_screenCap_every
+screen_lt_one_every
 "
 
 tmpdir="$(mktemp -d)"

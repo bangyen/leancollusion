@@ -7,6 +7,7 @@ module
 
 public import Leancollusion.Basic
 public import Leancollusion.CournotNash
+public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples
 public import Leancollusion.FiveFirms
 public import Leancollusion.GrimTrigger
@@ -26,6 +27,7 @@ public import Leancollusion.SubgamePerfect
 public import Leancollusion.SymmetricPunishment
 public import Leancollusion.TargetedDuopoly
 public import Leancollusion.TargetedPunishment
+public import Leancollusion.TotalOutput
 
 /-!
 # Leancollusion

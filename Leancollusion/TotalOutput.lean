@@ -1,0 +1,134 @@
+/-
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
+-/
+module
+
+public import Leancollusion.ScreenCap
+import Mathlib.Tactic
+
+/-!
+# Total output and total value
+
+What subgame perfection says about the firms taken together, when they may produce different
+quantities and change them over time.
+
+## Definitions
+
+* `totalOutput`: the firms' total output after a history.
+
+## Theorems
+
+* `sum_deviation_payoff`: total profit from the same deviation by each firm in turn.
+* `exists_real_value`: in equilibrium every value is a real number.
+* `sum_value_le`: total value is at most any bound on total profit per period.
+* `deviation_le_of_bound`: a no-cheating condition in total output.
+-/
+
+@[expose] public section
+
+namespace Leancollusion
+
+open Filter MathEconLib.Competition.Cournot
+
+variable {n : ℕ} {a b k δ : ℝ}
+
+/-- The firms' total output right after `h`, when they follow `σ`. -/
+def totalOutput (σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) : ℝ := ∑ j, (σ j h).val
+
+/-- If each firm in turn switches to `y`, their profits add up to an expression in total output. -/
+theorem sum_deviation_payoff (hn : 0 < n) (q : Fin n → {q : ℝ // 0 ≤ q}) (y : {q : ℝ // 0 ≤ q}) :
+    ∑ i, (game n a b k).payoff i (Function.update q i y) =
+      n * (y.val * (a - k - ((n : ℝ) - 1) * b * ((∑ j, (q j).val) / n) - b * y.val)) := by
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hterm : ∀ i, (game n a b k).payoff i (Function.update q i y) =
+      y.val * (a - k - b * ∑ j, (q j).val - b * y.val) + y.val * b * (q i).val := by
+    intro i
+    rw [game_payoff_update, profit_update]
+    ring
+  simp only [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, ← Finset.mul_sum]
+  field_simp
+  ring
+
+/-- In a subgame-perfect equilibrium every value is a real number. -/
+theorem exists_real_value (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
+    (hσ : IsSubgamePerfect (game n a b k) δ σ)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) (i : Fin n) :
+    ∃ v : ℝ, value (game n a b k) δ σ h i = v := by
+  set K := monopolyQuantity a b k * (a - b * monopolyQuantity a b k - k)
+  have hle : value (game n a b k) δ σ h i ≤ (K : ℝ) := by
+    refine averagePayoff_le (u := fun t => (game n a b k).payoff i (play σ h t)) (w := fun _ => K)
+      (m := K) hδ0 hδ1 (fun t => ?_) (fun _ => le_rfl)
+    have hpay : (game n a b k).payoff i (play σ h t) ≤ K := payoff_le hb _ _
+    linarith [mul_le_mul_of_nonneg_left hpay (sub_nonneg.mpr hδ1.le)]
+  exact ⟨_, (EReal.coe_toReal (ne_top_of_le_ne_top (EReal.coe_ne_top _) hle)
+    (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) (value_nonneg hδ0 hδ1 hσ h i))).symm⟩
+
+/-- If total profit is at most `B` in every period, so is the sum of the firms' values. -/
+theorem sum_value_le (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i} {B : ℝ}
+    (hB : ∀ h, totalOutput σ h * (a - b * totalOutput σ h - k) ≤ B)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) {v : Fin n → ℝ}
+    (hv : ∀ i, value (game n a b k) δ σ h i = v i) : ∑ i, v i ≤ B := by
+  have hlim : ∀ i, Tendsto (fun T => (1 - δ) * ∑ t ∈ Finset.range T,
+      δ ^ t * (game n a b k).payoff i (play σ h t)) atTop (nhds (v i)) := by
+    intro i
+    have ht := tendsto_value (a := a) (k := k) hb hδ0 hδ1 σ h i
+    rw [hv i] at ht
+    exact EReal.tendsto_coe.mp ht
+  have hbound : Tendsto (fun T : ℕ => (1 - δ ^ T) * B) atTop (nhds B) := by
+    have ht := ((tendsto_pow_atTop_nhds_zero_of_lt_one hδ0 hδ1).const_sub 1).mul_const B
+    rwa [sub_zero, one_mul] at ht
+  refine le_of_tendsto_of_tendsto' (tendsto_finsetSum _ fun i _ => hlim i) hbound fun T => ?_
+  have hprofit : ∀ t, ∑ i, (game n a b k).payoff i (play σ h t) ≤ B := by
+    intro t
+    refine le_trans (le_of_eq ?_) (hB (historyAfter σ h t))
+    change ∑ i, (σ i (historyAfter σ h t)).val *
+      (a - b * ∑ j, (σ j (historyAfter σ h t)).val - k) = _
+    rw [← Finset.sum_mul]
+    rfl
+  have hgeom : (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t = 1 - δ ^ T := by
+    rw [mul_comm]
+    exact geom_sum_mul_neg δ T
+  calc ∑ i, (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t * (game n a b k).payoff i (play σ h t)
+      = (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t * ∑ i, (game n a b k).payoff i (play σ h t) := by
+        rw [← Finset.mul_sum, Finset.sum_comm]
+        simp only [Finset.mul_sum]
+    _ ≤ (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t * B :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun t _ =>
+          mul_le_mul_of_nonneg_left (hprofit t) (pow_nonneg hδ0 t)) (sub_nonneg.mpr hδ1.le)
+    _ = (1 - δ ^ T) * B := by rw [← Finset.sum_mul, ← mul_assoc, hgeom]
+
+/-- After any history, the best common deviation earns the firms at most `B` in total. -/
+theorem deviation_le_of_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
+    (hσ : IsSubgamePerfect (game n a b k) δ σ) {B : ℝ}
+    (hB : ∀ h, totalOutput σ h * (a - b * totalOutput σ h - k) ≤ B)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q})
+    (hR : 0 ≤ bestReply n a b k (totalOutput σ h / n)) :
+    n * ((1 - δ) * (b * bestReply n a b k (totalOutput σ h / n) ^ 2)) ≤ B := by
+  choose v hv using fun i => exists_real_value hb hδ0.le hδ1 hσ h i
+  refine le_trans ?_ (sum_value_le hb hδ0.le hδ1 hB h hv)
+  have hdev : ∀ i, (1 - δ) * (game n a b k).payoff i
+      (Function.update (fun j => σ j h) i ⟨_, hR⟩) ≤ v i := by
+    intro i
+    have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0.le hδ1 hσ h i) h ⟨_, hR⟩
+    rw [hv i, mul_zero, add_zero] at hle
+    exact EReal.coe_le_coe_iff.mp hle
+  refine le_trans (le_of_eq ?_) (Finset.sum_le_sum fun i _ => hdev i)
+  rw [← Finset.mul_sum, sum_deviation_payoff hn]
+  have hdef : a - k - ((n : ℝ) - 1) * b * (totalOutput σ h / n) =
+      2 * b * bestReply n a b k (totalOutput σ h / n) := by
+    unfold bestReply
+    field_simp
+  change _ = (1 - δ) * (n * (bestReply n a b k (totalOutput σ h / n) *
+    (a - k - ((n : ℝ) - 1) * b * (totalOutput σ h / n) -
+      b * bestReply n a b k (totalOutput σ h / n))))
+  rw [hdef]
+  ring
+
+end Leancollusion

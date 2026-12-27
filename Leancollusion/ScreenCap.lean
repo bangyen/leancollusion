@@ -22,9 +22,9 @@ The reason is the one behind Theorem 6: a firm that cheats once and then shuts d
 one-period profit, and no punishment can take that away. The cap reaches 1, the monopoly reading,
 exactly at the limit of Theorem 6.
 
-`Leancollusion.ScreenCapAttained` shows when firms can attain the cap. The cap is about common,
-constant quantities. It is not about prices that vary over time, and it does not say that a reading
-below it means no collusion.
+`Leancollusion.ScreenCapAttained` shows when firms can attain the cap, and
+`Leancollusion.EveryPeriod` extends it to quantities that differ between firms and over time. A
+reading below the cap does not mean that there is no collusion.
 
 ## Definitions
 
@@ -36,7 +36,10 @@ below it means no collusion.
 * `capDenominator_pos`: the denominator in both closed forms is positive.
 * `security_bound`: cheating once and then shutting down must not pay.
 * `security_slack`: that condition as a product of two factors.
+* `leastQuantityAny_le_of_bound`: that condition as a lower bound on the quantity.
+* `bestReply_pos`: below the Nash quantity, a firm's best reply is positive.
 * `leastQuantityAny_le`: no strategies sustain a lower common quantity.
+* `screenCap_sub`: the gap between the cap and the screen.
 * `screen_le_screenCap`: no strategies sustain a higher screen reading.
 * `one_le_screenCap_iff`: the cap reaches the monopoly reading at the limit of Theorem 6.
 
@@ -113,30 +116,64 @@ theorem security_slack (hb : 0 < b) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ 
   rw [hwr, hwr']
   ring
 
-/-- No strategies sustain a common quantity below `leastQuantityAny`. -/
-theorem leastQuantityAny_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
-    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
-    (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :
-    leastQuantityAny n a b k δ ≤ q.val := by
+/-- A quantity below Nash that satisfies `security_bound` is at least `leastQuantityAny`. -/
+theorem leastQuantityAny_le_of_bound (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
+    (hδ1 : δ < 1) {q : ℝ} (hq : q < symmetricQuantity n a b k)
+    (hbound : (1 - δ) * (b * bestReply n a b k q ^ 2) ≤ q * (a - b * (n * q) - k)) :
+    leastQuantityAny n a b k δ ≤ q := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hr0 : 0 ≤ √δ := Real.sqrt_nonneg δ
   have hm : 0 < a - k := sub_pos.mpr hk
-  have hmargin : q.val * (b * ((n : ℝ) + 1)) < a - k :=
-    (lt_div_iff₀ (mul_pos hb (by linarith))).mp hq
-  have hbest : 0 ≤ bestReply n a b k q.val :=
-    div_nonneg (by linarith [mul_nonneg hb.le q.property]) (by linarith)
-  have hslack := sub_nonneg.mpr (security_bound hb (by omega) hδ0 hδ1 hσ q hplay hbest)
-  rw [security_slack hb hn hδ0.le hδ1] at hslack
+  have hslack := sub_nonneg.mpr hbound
+  rw [security_slack hb hn hδ0 hδ1] at hslack
   have hcoef : 0 < b * ((1 - δ) * ((n : ℝ) - 1) ^ 2 + 4 * n) / 4 := by
     have := mul_nonneg (sub_nonneg.mpr hδ1.le) (sq_nonneg ((n : ℝ) - 1))
     exact div_pos (mul_pos hb (by linarith)) (by norm_num)
-  have hupper : 0 < (a - k) * (1 + √δ) / (b * (((n : ℝ) + 1) + ((n : ℝ) - 1) * √δ)) - q.val := by
+  have hupper : 0 < (a - k) * (1 + √δ) / (b * (((n : ℝ) + 1) + ((n : ℝ) - 1) * √δ)) - q := by
     refine sub_pos.mpr (hq.trans_le ?_)
     rw [symmetricQuantity, div_le_div_iff₀ (mul_pos hb (by linarith))
       (mul_pos hb (add_pos_of_pos_of_nonneg (by linarith) (mul_nonneg (by linarith) hr0)))]
     linarith [mul_nonneg (mul_nonneg hm.le hb.le) hr0]
   exact sub_nonneg.mp (nonneg_of_mul_nonneg_left (nonneg_of_mul_nonneg_right hslack hcoef) hupper)
+
+/-- Below the Nash quantity, a firm's best reply is to produce something. -/
+theorem bestReply_pos (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {q : ℝ}
+    (hq : q < symmetricQuantity n a b k) : 0 < bestReply n a b k q := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hm : 0 < a - k := sub_pos.mpr hk
+  have hmargin : q * (b * ((n : ℝ) + 1)) < a - k :=
+    (lt_div_iff₀ (mul_pos hb (by linarith))).mp hq
+  refine div_pos ?_ (by linarith)
+  rcases le_total 0 q with h | h
+  · linarith [mul_nonneg hb.le h]
+  · linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ n - 1) (mul_nonneg hb.le (neg_nonneg.mpr h))]
+
+/-- No strategies sustain a common quantity below `leastQuantityAny`. -/
+theorem leastQuantityAny_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
+    (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
+    (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :
+    leastQuantityAny n a b k δ ≤ q.val :=
+  leastQuantityAny_le_of_bound hb hk hn hδ0.le hδ1 hq
+    (security_bound hb (by omega) hδ0 hδ1 hσ q hplay (bestReply_pos hb hk hn hq).le)
+
+/-- The gap between the cap and the screen is a positive multiple of the gap in quantities. -/
+theorem screenCap_sub (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1) (q : ℝ) :
+    screenCap n δ - markupScreen (a - b * (n * q)) (a - b * nashTotalQuantity n a b k)
+        (a - b * monopolyQuantity a b k) =
+      2 * n * b * ((n : ℝ) + 1) / ((a - k) * ((n : ℝ) - 1)) *
+        (q - leastQuantityAny n a b k δ) := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hw := (capDenominator_pos hn hδ1).ne'
+  have hm' : a - k ≠ 0 := (sub_pos.mpr hk).ne'
+  have hn1' : (n : ℝ) - 1 ≠ 0 := by linarith
+  rw [markupScreen, price_gap_eq n hb]
+  unfold screenCap leastQuantityAny nashTotalQuantity symmetricQuantity
+  obtain ⟨w, hwr⟩ : ∃ w, w = ((n : ℝ) + 1) - ((n : ℝ) - 1) * √δ := ⟨_, rfl⟩
+  rw [← hwr] at hw ⊢
+  field_simp
+  rw [hwr]
+  ring
 
 /-- **Theorem 11:** if every firm always produces the same quantity in a subgame-perfect equilibrium
 of any kind, the markup screen reads at most `screenCap`. -/
@@ -147,24 +184,8 @@ theorem screen_le_screenCap (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 <
     markupScreen (a - b * (n * q.val)) (a - b * nashTotalQuantity n a b k)
       (a - b * monopolyQuantity a b k) ≤ screenCap n δ := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
-  have hm : 0 < a - k := sub_pos.mpr hk
-  have hfactor : screenCap n δ - markupScreen (a - b * (n * q.val))
-        (a - b * nashTotalQuantity n a b k) (a - b * monopolyQuantity a b k) =
-      2 * n * b * ((n : ℝ) + 1) / ((a - k) * ((n : ℝ) - 1)) *
-        (q.val - leastQuantityAny n a b k δ) := by
-    have hw := (capDenominator_pos hn hδ1).ne'
-    have hm' := hm.ne'
-    have hn1' := hn1.ne'
-    rw [markupScreen, price_gap_eq n hb]
-    unfold screenCap leastQuantityAny nashTotalQuantity symmetricQuantity
-    obtain ⟨w, hwr⟩ : ∃ w, w = ((n : ℝ) + 1) - ((n : ℝ) - 1) * √δ := ⟨_, rfl⟩
-    rw [← hwr] at hw ⊢
-    field_simp
-    rw [hwr]
-    ring
-  rw [← sub_nonneg, hfactor]
-  exact mul_nonneg (div_nonneg (by positivity) (mul_nonneg hm.le hn1.le))
+  rw [← sub_nonneg, screenCap_sub hb hk hn hδ1]
+  exact mul_nonneg (div_nonneg (by positivity) (mul_nonneg (by linarith) (by linarith)))
     (sub_nonneg.mpr (leastQuantityAny_le hb hk hn hδ0 hδ1 hσ q hplay hq))
 
 /-- The cap reaches the monopoly reading exactly at the limit of Theorem 6. -/
