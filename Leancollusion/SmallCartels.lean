@@ -16,8 +16,9 @@ to five firms it does not. This file finds the best that a one-period punishment
 every firm produces the same quantity in the punishment: it sustains the monopoly output exactly
 when `(n + 1) ^ 2 / (16 * n) ≤ δ`. The mirror punishment is the best one.
 
-Longer punishments, and ones that treat firms differently, are not covered. They might do better,
-but not below the limit of Theorem 6.
+`Leancollusion.SymmetricPunishment` shows that longer punishments do no better, as long as they
+treat all firms alike. Ones that treat firms differently might, but not below the limit of
+Theorem 6.
 
 ## Theorems
 

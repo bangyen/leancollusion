@@ -38,6 +38,9 @@ against**, and when the collusion they look for can be sustained:
 - **Theorem 7** (`Leancollusion.SmallCartels`): with two to five firms, a one-period punishment
   where every firm produces the same quantity sustains the monopoly output iff δ ≥ (n+1)²/(16n).
   For two firms that is 9/32, against 9/17 for grim trigger.
+- **Theorem 8** (`Leancollusion.SymmetricPunishment`): longer punishments do no better, as long as
+  all firms always act alike. If any such subgame-perfect equilibrium shares the monopoly output,
+  a one-period punishment does too. So Theorem 7's threshold is exact among symmetric strategies.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -66,8 +69,8 @@ Please read this before citing anything in this repository.
    Nash reversion, and Theorem 5 only agreements where every firm produces the same quantity.
    Theorem 5 bounds what the screen can read under such an agreement. It does **not** say that a
    low reading means no collusion, or that a high one proves it. For two to five firms there is
-   a gap between the limit in Theorem 6 and the threshold in Theorem 7: longer punishments, or
-   ones that treat firms differently, might do better than Theorem 7. The punishment in Theorem 6
+   a gap between the limit in Theorem 6 and the threshold in Theorem 7. Theorem 8 rules out
+   closing it with symmetric strategies, but ones that treat firms differently might do better. The punishment in Theorem 6
    sells below cost, possibly at a negative price. Mixed strategies, finite horizons, imperfect
    monitoring, asymmetric costs and Bertrand models are not covered either.
 4. **Prices are not truncated at zero**, so profits are unbounded below when rivals produce a lot.
@@ -113,6 +116,8 @@ git submodule update --init
 - `Leancollusion/OptimalPunishment.lean` — Theorem 6.
 - `Leancollusion/MirrorPunishment.lean` — the punishment behind Theorem 7.
 - `Leancollusion/SmallCartels.lean` — Theorem 7.
+- `Leancollusion/OneShot.lean` — one-shot deviations in any repeated game.
+- `Leancollusion/SymmetricPunishment.lean` — Theorem 8.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 

@@ -50,6 +50,9 @@ mirror_isSubgamePerfect
 stickDiscount_le_of_isSubgamePerfect
 stick_sustainable_iff
 stickDiscount_lt_criticalDiscount
+oneShot_le_value
+exists_stick_of_isStronglySymmetric
+symmetric_sustainable_iff
 "
 
 tmpdir="$(mktemp -d)"
