@@ -37,6 +37,7 @@ public import Leancollusion.PartialCollusion
 public import Leancollusion.PathReduction
 public import Leancollusion.Payoffs
 public import Leancollusion.PowerShares
+public import Leancollusion.PowerSharesCollusion
 public import Leancollusion.PowerSharesScale
 public import Leancollusion.PriceNoise
 public import Leancollusion.PriceWars

@@ -11,6 +11,7 @@ public import LeancollusionExamples.PartialCartels
 public import LeancollusionExamples.Repeated
 public import LeancollusionExamples.Robustness
 public import LeancollusionExamples.Screens
+public import LeancollusionExamples.SimulatedMarket
 
 /-!
 # Worked applications

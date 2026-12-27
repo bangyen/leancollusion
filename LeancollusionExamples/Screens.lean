@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # What a screen can and cannot do
 
-Theorems 33, 35 to 38 and 40 for two firms. The Nash price is 40 and the monopoly price is 55.
+Theorems 33 and 35 to 38 for two firms. The Nash price is 40 and the monopoly price is 55.
 -/
 
 @[expose] public section
@@ -95,13 +95,5 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
     (by norm_num) (by norm_num) (by norm_num [errorMargin]) (by norm_num) hk hr hP le_rfl
     (by norm_num) (by norm_num)
   exact h.trans (ENNReal.ofReal_le_ofReal (by norm_num [longRunVariance, errorMargin]))
-
-/-- Theorem 40: in the simulations' market with a cost of 40, two competing firms charge more than
-the best common price of 70. -/
-example (P : {p : ℝ // 0 < p}) (h40 : 40 < P.val) (h100 : P.val < 100)
-    (hP : (powerGame 2 100 40).IsNash (samePrice 2 P)) : 70 < P.val := by
-  have h := priceGap_pos_iff two_pos (by norm_num) h40 h100
-    ((samePrice_isNash_iff two_pos P h40 h100).1 hP) (x := 70) (by norm_num) (by norm_num)
-  exact h.1 (by norm_num [priceGap])
 
 end LeancollusionExamples
