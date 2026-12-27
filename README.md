@@ -134,11 +134,12 @@ Please read this before citing anything in this repository.
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
 4. **The exact subgame-perfect threshold for two to four firms is not found.** It is proved to be
    between 1/8 and 3/19 for two firms, between 0.251 and 4/15 for three, and between 0.3601 and
-   3/8 for four. Numerical searches over punishments of up to 26, 8 and 5 periods suggest about
-   0.156943563436, 0.2558 and 0.3607. Each longer punishment helped slightly. For two firms the
-   improvement shrinks by a steady factor of about 17 for every two periods, and the limit is not
-   a root of any polynomial of low degree with small coefficients that was tried. So a simple
-   closed form looks unlikely, but this is numerical evidence and not a proof.
+   3/8 for four. Numerical searches over punishments of up to 26, 14 and 13 periods suggest about
+   0.156943563436, 0.2558260195 and 0.36065476. In each case every longer punishment tried did
+   better, by an amount that shrinks at a roughly steady rate, and the limit matched no polynomial
+   of low degree with small coefficients. So a simple closed form looks unlikely, but this is
+   numerical evidence and not a proof. The searches only cover punishments that single out the
+   cheater, treat its rivals alike and end in a return to collusion.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22, 24
