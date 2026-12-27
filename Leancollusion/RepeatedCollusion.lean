@@ -1,47 +1,52 @@
 /-
-Theorem 3: grim-trigger collusion sustainability in the linear Cournot model.
-
-When is the joint-monopoly (collusive) outcome sustainable as a subgame-perfect
-equilibrium of the infinitely repeated Cournot game, supported by Nash-reversion
-grim trigger? The one-shot deviation principle (Friedman 1971; Tirole 1988,
-Ch. 6.3.2) reduces this to the incentive constraint
-
-  (1 − δ)·π^D + δ·π^N ≤ π^C,
-
-where π^C is the collusive per-period payoff, π^D the optimal one-shot
-deviation payoff, and π^N the Nash punishment payoff. We prove this holds iff
-the discount factor δ clears an explicit critical threshold
-δ* = (n+1)²/(n²+6n+1), computed in closed form from the Cournot parameters
-(a, b, c, n). For duopoly this is the textbook 9/17.
-
-Textbook references: Friedman, J. W. (1971), "A Non-Cooperative Equilibrium
-for Supergames", *Review of Economic Studies*; Tirole (1988), *The Theory of
-Industrial Organization*, Ch. 6.3.2 (repeated Cournot); Mas-Colell, Whinston &
-Green (1995), Ch. 12.G (repeated games, one-shot deviation principle).
-
-Note on scope and the Econlib bridge: Econlib's
-`Econlib.GameTheory.Repeated.GrimTrigger.grimTrigger_isSubgamePerfectEquilibrium`
-proves grim trigger is a subgame-perfect equilibrium under a calibration
-hypothesis `hcalib` that is *exactly* the incentive constraint above — but its
-`RepeatedGame` requires a `FiniteStrategicGame` stage game, while our Cournot
-stage game has the continuous action space `{q : ℝ // 0 ≤ q}`. We therefore
-prove the δ* threshold directly for the continuous Cournot model (the full
-content of the calibration), and `grimTriggerCalibrated` below *is* Econlib's
-`hcalib` instantiated at the Cournot stage game. Lifting to Econlib's full
-`IsSubgamePerfectEquilibrium` would require a finite-action discretization of
-the stage game, which is out of scope.
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
 -/
 import Leancollusion.MonopolyGap
-import Mathlib.Tactic
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
+# Theorem 3: when the grim-trigger incentive constraint holds
+
+Suppose firms share the joint-monopoly output, and any deviation is punished by playing the Nash
+equilibrium forever after. With discount factor `δ` and payoffs normalized by `1 - δ`, deviating
+once does not pay when
+
+  `(1 - δ) * π^D + δ * π^N ≤ π^C`,
+
+where `π^C` is a firm's collusive profit per period, `π^D` its best one-period deviation profit and
+`π^N` its Nash profit. This file proves that, for `δ < 1`, the constraint holds exactly when
+`(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. For two firms the threshold is `9 / 17`.
+
+## Main statements
+
+* `payoff_ordering`: `π^N < π^C < π^D` when there are at least two firms.
+* `incentiveConstraint_iff`: the constraint as a bound on `δ`, for any payoffs.
+* `grimTrigger_sustainability`: the threshold for the Cournot game.
+
+## What is not proved
+
+This is a statement about stage-game payoffs. There are no histories, strategies or continuation
+values here, and so no theorem that grim trigger is a subgame-perfect equilibrium of the repeated
+Cournot game. `grimTriggerCalibrated` has the form of the hypothesis `hcalib` in Econlib's
+`RepeatedGame.grimTrigger_isSubgamePerfectEquilibrium`, but that theorem needs a stage game with
+finitely many actions, and quantities here are any nonnegative reals. Closing the gap needs a
+repeated game with infinite action sets. Profits are then unbounded below, so the usual proof of the
+one-shot deviation principle, which bounds the tail of the payoffs, does not apply directly.
+
+## References
+
+* James W. Friedman (1971), *A Non-cooperative Equilibrium for Supergames*, Review of Economic
+  Studies 38(1), 1-12.
+* Jean Tirole (1988), *The Theory of Industrial Organization*, Ch. 6.
+-/
 
 open scoped BigOperators
 
 namespace Leancollusion
 
 /-- Per-firm collusive quantity: joint monopoly split evenly.
-(Tirole 1988, Ch. 6.3.2.) -/
+(Tirole 1988, Ch. 6.) -/
 noncomputable def collusionQuantity (n : ℕ) (a b c : ℝ) : ℝ :=
   (a - c) / (2 * b * (n : ℝ))
 
@@ -69,40 +74,31 @@ theorem collusionProfile_erase_sum (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 
     (hca : c < a) (i : Fin n) :
     ∑ j ∈ Finset.univ.erase i, ((collusionProfile n a b c hb hca hn) j).val
       = ((n : ℝ) - 1) * collusionQuantity n a b c := by
-  have h1 : ∑ j ∈ Finset.univ.erase i, ((collusionProfile n a b c hb hca hn) j).val
-      = ∑ j ∈ Finset.univ.erase i, collusionQuantity n a b c :=
-    Finset.sum_congr rfl (fun j _ => collusionProfile_val n a b c hb hca hn j)
-  rw [h1, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i),
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    have h2 : ((n - 1 + 1 : ℕ) : ℝ) = (n : ℝ) := by
-      exact_mod_cast Nat.sub_add_cancel (show 1 ≤ n by omega)
-    rw [Nat.cast_add, Nat.cast_one] at h2
-    linarith
-  rw [hcast]
+  simp only [collusionProfile_val]
+  exact sum_erase_const i _
 
 /-- Per-firm collusive per-period payoff: π^C = (a−c)²/(4bn).
-(Tirole 1988, Ch. 6.3.2.) -/
+(Tirole 1988, Ch. 6.) -/
 noncomputable def collusionProfit (n : ℕ) (a b c : ℝ) : ℝ :=
   (a - c) ^ 2 / (4 * b * (n : ℝ))
 
 /-- Per-firm Nash per-period payoff: π^N = (a−c)²/(b(n+1)²).
-(Tirole 1988, Ch. 7.1.) -/
+(Tirole 1988, Ch. 5.) -/
 noncomputable def nashProfit (n : ℕ) (a b c : ℝ) : ℝ :=
   (a - c) ^ 2 / (b * ((n : ℝ) + 1) ^ 2)
 
 /-- The optimal one-shot deviation quantity against colluding rivals:
-q^D = (a−c)(n+1)/(4bn). (Tirole 1988, Ch. 6.3.2.) -/
+q^D = (a−c)(n+1)/(4bn). (Tirole 1988, Ch. 6.) -/
 noncomputable def deviationQuantity (n : ℕ) (a b c : ℝ) : ℝ :=
   (a - c) * ((n : ℝ) + 1) / (4 * b * (n : ℝ))
 
 /-- The optimal one-shot deviation payoff: π^D = (a−c)²(n+1)²/(16bn²).
-(Tirole 1988, Ch. 6.3.2.) -/
+(Tirole 1988, Ch. 6.) -/
 noncomputable def deviationProfit (n : ℕ) (a b c : ℝ) : ℝ :=
   (a - c) ^ 2 * ((n : ℝ) + 1) ^ 2 / (16 * b * (n : ℝ) ^ 2)
 
-/-- The critical discount factor: grim-trigger collusion is sustainable iff
-δ ≥ δ*. (Friedman 1971; Tirole 1988, Ch. 6.3.2.) -/
+/-- The critical discount factor `δ*`: the grim-trigger incentive constraint holds iff `δ* ≤ δ`.
+(Friedman 1971; Tirole 1988, Ch. 6.) -/
 noncomputable def criticalDiscount (n : ℕ) : ℝ :=
   ((n : ℝ) + 1) ^ 2 / ((n : ℝ) ^ 2 + 6 * (n : ℝ) + 1)
 
@@ -130,7 +126,7 @@ theorem nashProfit_eq (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
       = nashProfit n a b c := by
   rw [payoff_eq_ownProfit]
   simp only [nashProfile_val]
-  have hS := nashProfile_erase_sum n a b c hn hb hca i
+  have hS := nashProfile_erase_sum n a b c hb hca i
   have hNp1 : b * ((n : ℝ) + 1) ≠ 0 := ne_of_gt (by
     have h1 : (0 : ℝ) < b := hb
     have h2 : (0 : ℝ) < (n : ℝ) + 1 := by
@@ -162,8 +158,7 @@ theorem deviationK (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b) (hca : c < 
   ring
 
 /-- The best-response constant is positive (so the maximizer is interior). -/
-theorem deviationK_pos (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
-    (hca : c < a) :
+theorem deviationK_pos (n : ℕ) (a c : ℝ) (hn : 0 < n) (hca : c < a) :
     0 < (a - c) * ((n : ℝ) + 1) / (2 * (n : ℝ)) := by
   have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have h1 : (0:ℝ) < a - c := by linarith
@@ -192,7 +187,7 @@ theorem deviationQuantity_eq (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
     deviationQuantity n a b c
       = max 0 (((a - c) * ((n : ℝ) + 1) / (2 * (n : ℝ))) / (2 * b)) := by
   have h2b : (0 : ℝ) < 2 * b := by linarith
-  have hK := deviationK_pos n a b c hn hb hca
+  have hK := deviationK_pos n a c hn hca
   rw [max_eq_right (le_of_lt (div_pos hK h2b))]
   have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have h2n : (2 : ℝ) * (n : ℝ) ≠ 0 := ne_of_gt (by linarith)
@@ -202,8 +197,7 @@ theorem deviationQuantity_eq (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
   field_simp
   ring
 
-/-- The deviation quantity is the unique best response to colluding rivals
-(strict concavity of profits; cf. Tirole 1988, Ch. 6.3.2). -/
+/-- The deviation quantity is a best response to colluding rivals. -/
 theorem deviation_bestResponse (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
     (hca : c < a) (i : Fin n) (x : ℝ) (hx : 0 ≤ x) :
     ownProfit n a b c (collusionProfile n a b c hb hca hn) i x
@@ -277,11 +271,10 @@ theorem payoff_ordering (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hca : c < a)
         < (a - c) ^ 2 * (((n : ℝ) + 1) ^ 2 * (4 * b * (n : ℝ))) := h3
       _ = (a - c) ^ 2 * ((n : ℝ) + 1) ^ 2 * (4 * b * (n : ℝ)) := by ring
 
-/-- The one-shot deviation principle in payoff space: the incentive constraint
-`(1−δ)·π^D + δ·π^N ≤ π^C` holds iff δ clears the threshold
-(π^D − π^C)/(π^D − π^N). This is pure algebra in the payoffs — no bounds on δ
-are needed. (Friedman 1971; Tirole 1988, Ch. 6.3.2.) -/
-theorem oneShotDeviation_iff {πC πD πN δ : ℝ}
+/-- The incentive constraint `(1 - δ) * π^D + δ * π^N ≤ π^C` holds iff `δ` is at least
+`(π^D - π^C) / (π^D - π^N)`. This is algebra in the payoffs, with no bounds on `δ`. It is not the
+one-shot deviation principle, which is about strategies in the repeated game. -/
+theorem incentiveConstraint_iff {πC πD πN δ : ℝ}
     (hDN : πN < πD) :
     (1 - δ) * πD + δ * πN ≤ πC ↔ (πD - πC) / (πD - πN) ≤ δ := by
   have hpos : (0 : ℝ) < πD - πN := by linarith
@@ -294,7 +287,7 @@ theorem oneShotDeviation_iff {πC πD πN δ : ℝ}
     linarith
 
 /-- The critical discount factor in closed form: δ* = (n+1)²/(n²+6n+1).
-For duopoly (n = 2) this is the textbook 9/17 (Tirole 1988, Ch. 6.3.2). -/
+For duopoly (n = 2) this is the textbook 9/17 (Tirole 1988, Ch. 6). -/
 theorem criticalDiscount_eq (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hca : c < a)
     (hn2 : 2 ≤ n) :
     (deviationProfit n a b c - collusionProfit n a b c)
@@ -341,10 +334,9 @@ theorem criticalDiscount_eq (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hca : c < a)
   rw [hfac, div_mul_eq_div_div, div_self hX, one_div_div]
   rfl
 
-/-- Econlib's grim-trigger calibration hypothesis (`hcalib` in
-`Econlib.GameTheory.Repeated.GrimTrigger.grimTrigger_isSubgamePerfectEquilibrium`),
-instantiated at the Cournot stage game with the collusive profile as
-`cooperate` and the Nash profile as `punish`. -/
+/-- The grim-trigger incentive constraint for the Cournot game: no firm gains from deviating to any
+quantity for one period and then getting the Nash profit forever. It has the form of `hcalib` in
+Econlib's `RepeatedGame.grimTrigger_isSubgamePerfectEquilibrium`. -/
 def grimTriggerCalibrated (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
     (hca : c < a) (δ : ℝ) : Prop :=
   ∀ (i : Fin n) (xi : { q : ℝ // 0 ≤ q }),
@@ -353,10 +345,10 @@ def grimTriggerCalibrated (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
       + δ * (cournotGame n a b c hn).payoff i (nashProfile n a b c hb hca)
       ≤ (cournotGame n a b c hn).payoff i (collusionProfile n a b c hb hca hn)
 
-/-- **Theorem 3 (grim-trigger sustainability):** the calibration — and hence
-Nash-reversion grim trigger as a subgame-perfect equilibrium of the infinitely
-repeated Cournot game — holds iff the discount factor clears the critical
-threshold δ* = (n+1)²/(n²+6n+1). (Friedman 1971; Tirole 1988, Ch. 6.3.2.) -/
+/-- **Theorem 3:** for `δ < 1`, the grim-trigger incentive constraint for sharing the
+joint-monopoly output holds iff `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. This does not itself show
+that grim trigger is a subgame-perfect equilibrium; see the top of this file.
+(Friedman 1971; Tirole 1988, Ch. 6.) -/
 theorem grimTrigger_sustainability (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
     (hca : c < a) (hn2 : 2 ≤ n) (δ : ℝ) (hδ1 : δ < 1) :
     grimTriggerCalibrated n a b c hn hb hca δ ↔ criticalDiscount n ≤ δ := by
@@ -397,6 +389,6 @@ theorem grimTrigger_sustainability (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 
         _ = (cournotGame n a b c hn).payoff i
               (collusionProfile n a b c hb hca hn) := by rw [hC i]
   rw [hiff, ← criticalDiscount_eq n a b c hb hca hn2]
-  exact oneShotDeviation_iff (by linarith [hord.1, hord.2])
+  exact incentiveConstraint_iff (by linarith [hord.1, hord.2])
 
 end Leancollusion

@@ -1,15 +1,33 @@
 /-
-Cournot game model: n-firm linear Cournot competition with symmetric constant
-marginal costs.
-
-Textbook reference: Tirole (1988), *The Theory of Industrial Organization*,
-Chapter 7.1 (Cournot competition). Equilibrium notions are reused from
-Econlib (`Econlib.GameTheory.StrategicGame.IsNash`), not redefined here.
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
 -/
 import Econlib.GameTheory.Strategic.Basic
 import Mathlib.Tactic
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
+# The linear Cournot game
+
+`n` firms choose nonnegative quantities, inverse demand is `P(Q) = a - b * Q`, and every firm has
+the same constant marginal cost `c`. Prices are not truncated at zero. The equilibrium notion is
+Econlib's `Econlib.GameTheory.StrategicGame.IsNash`, not a new one.
+
+## Main definitions
+
+* `cournotGame`: the game.
+* `ownProfit`: a firm's profit as a function of its own quantity, with its rivals held fixed.
+
+## Main statements
+
+* `quad_max`, `quad_max_unique`: `K * x - b * x ^ 2` has a unique maximizer over `x ≥ 0`.
+
+## References
+
+* Jean Tirole (1988), *The Theory of Industrial Organization*, Ch. 5.
+-/
 
 open scoped BigOperators
 
@@ -17,7 +35,7 @@ namespace Leancollusion
 
 /-- The n-firm linear Cournot game: each firm chooses a nonnegative quantity,
 inverse demand is P(Q) = a − bQ, and every firm has constant marginal cost c.
-(Tirole 1988, Ch. 7.1.) -/
+(Tirole 1988, Ch. 5.) -/
 def cournotGame (n : ℕ) (a b c : ℝ) (hn : 0 < n) :
     Econlib.GameTheory.StrategicGame where
   Player := Fin n
@@ -26,6 +44,13 @@ def cournotGame (n : ℕ) (a b c : ℝ) (hn : 0 < n) :
   instInhabitedPlayer := ⟨⟨0, hn⟩⟩
   instDecidableEqPlayer := inferInstance
   instInhabitedAction := fun _ => ⟨⟨0, le_refl 0⟩⟩
+
+/-- A constant summed over a firm's rivals. -/
+theorem sum_erase_const {n : ℕ} (i : Fin n) (x : ℝ) :
+    ∑ _j ∈ Finset.univ.erase i, x = ((n : ℝ) - 1) * x := by
+  have hn : 1 ≤ n := Nat.one_le_of_lt i.isLt
+  rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub hn, Nat.cast_one]
 
 /-- Firm i's profit as a function of its own quantity `x`, holding rivals fixed. -/
 def ownProfit (n : ℕ) (a b c : ℝ) (q : Fin n → { q : ℝ // 0 ≤ q }) (i : Fin n)
@@ -63,7 +88,7 @@ theorem payoff_update_eq (n : ℕ) (a b c : ℝ) (hn : 0 < n)
   ring
 
 /-- The concave-quadratic profit `K·x − b·x²` is maximized over `x ≥ 0` at
-`max 0 (K/(2b))`. (Completing the square; cf. Tirole 1988, Ch. 7.1.) -/
+`max 0 (K/(2b))`. (Completing the square.) -/
 theorem quad_max (b : ℝ) (hb : 0 < b) (K x : ℝ) (hx : 0 ≤ x) :
     K * x - b * x ^ 2
       ≤ K * max 0 (K / (2 * b)) - b * (max 0 (K / (2 * b))) ^ 2 := by

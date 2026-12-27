@@ -1,48 +1,41 @@
 /-
-Numeric anchors: `#eval` cross-checks against the verified simulation outputs.
-
-These do not prove anything; they guard against vacuous formalization by
-pinning the closed forms to the numbers the oligopoly repository's benchmarks
-check to 1e-6 (see oligopoly/README.md, "Correctness").
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
 -/
 import Leancollusion.RepeatedCollusion
 
+/-!
+# Numeric checks
+
+The closed forms at the parameters that the simulations use, `a = 100`, `b = 1`, `c = 10`, and the
+textbook threshold for two firms. These are proved, so the build fails if a formula changes.
+-/
+
 namespace Leancollusion
 
-/-- Asymmetric Cournot-Nash formula (not proved here; included as a numeric
-anchor). For n firms with costs c_i and demand P = a − bQ:
-q_i* = (a − (n+1)·c_i + Σc_j) / (b·(n+1)).
-(oligopoly/src/sim/strategies/nash_strategies.py: `cournot_nash_equilibrium`.) -/
-def asymNashFloat (a b : Float) (costs : List Float) (i : Nat) : Float :=
-  let n := costs.length.toFloat
-  let csum := costs.foldl (· + ·) 0
-  (a - (n + 1) * costs[i]! + csum) / (b * (n + 1))
+/-- For two firms the critical discount factor is the textbook `9 / 17`. -/
+example : criticalDiscount 2 = 9 / 17 := by norm_num [criticalDiscount]
 
--- oligopoly README: fictitious-play quantities converge to ≈ Nash (30.7, 28.7)
--- for a=100, b=1, costs=[10,12].
-#eval asymNashFloat 100 1 [10, 12] 0  -- expected: 30.666666666666668
-#eval asymNashFloat 100 1 [10, 12] 1  -- expected: 28.666666666666668
+example : criticalDiscount 3 = 4 / 7 := by norm_num [criticalDiscount]
 
--- Exact rational anchors: 92/3 = 30.666…, 86/3 = 28.666….
-#eval (92 / 3 : ℚ)
-#eval (86 / 3 : ℚ)
+example : nashQuantity 2 100 1 10 = 30 := by norm_num [nashQuantity]
 
--- Symmetric special case pinned to Theorem 1's closed form:
--- n=2, a=100, b=1, c=10 gives (100−10)/(1·3) = 30.
-#eval ((100 - 10 : Float) / (1 * (2 + 1)))  -- expected: 30.0
+example : collusionQuantity 2 100 1 10 = 45 / 2 := by norm_num [collusionQuantity]
 
-/-- Critical discount factor as Float (mirror of `criticalDiscount`). -/
-def criticalDiscountFloat (n : Float) : Float := (n + 1)^2 / (n^2 + 6*n + 1)
+example : nashProfit 2 100 1 10 = 900 := by norm_num [nashProfit]
 
--- v2: δ* for duopoly is the textbook 9/17 ≈ 0.5294 (Tirole 1988, Ch. 6.3.2).
-#eval criticalDiscountFloat 2  -- expected: 0.5294117647058824
-#eval criticalDiscountFloat 3  -- expected: 0.5714285714285714
+example : collusionProfit 2 100 1 10 = 2025 / 2 := by norm_num [collusionProfit]
 
--- v2 payoff anchors at a=100, b=1, c=10, n=2 (mirrors of the closed forms):
--- π^C = (a−c)²/(4bn) = 1012.5, π^N = (a−c)²/(b(n+1)²) = 900.0,
--- π^D = (a−c)²(n+1)²/(16bn²) = 1139.0625.
-#eval ((100 - 10 : Float)^2 / (4 * 1 * 2))                -- expected: 1012.5
-#eval ((100 - 10 : Float)^2 / (1 * (2 + 1)^2))            -- expected: 900.0
-#eval ((100 - 10 : Float)^2 * (2 + 1)^2 / (16 * 1 * 2^2))  -- expected: 1139.0625
+example : deviationProfit 2 100 1 10 = 18225 / 16 := by norm_num [deviationProfit]
+
+/-- Two firms can meet the constraint at `δ = 3 / 5` but not at `δ = 1 / 2`. -/
+example : grimTriggerCalibrated 2 100 1 10 (by norm_num) (by norm_num) (by norm_num) (3 / 5) := by
+  rw [grimTrigger_sustainability _ _ _ _ _ _ _ le_rfl _ (by norm_num)]
+  norm_num [criticalDiscount]
+
+example : ¬ grimTriggerCalibrated 2 100 1 10 (by norm_num) (by norm_num) (by norm_num) (1 / 2) := by
+  rw [grimTrigger_sustainability _ _ _ _ _ _ _ le_rfl _ (by norm_num)]
+  norm_num [criticalDiscount]
 
 end Leancollusion

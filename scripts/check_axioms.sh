@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# check_axioms.sh — fail if a main theorem depends on sorryAx or on any axiom
-# outside Mathlib's standard set: propext, Classical.choice, Quot.sound.
+# Fail if a main theorem depends on sorryAx or on any axiom outside Lean's standard
+# three: propext, Classical.choice, Quot.sound.
 #
 # Usage: ./scripts/check_axioms.sh
 # Requires: `lake build` to have run first (uses the built olean files).
@@ -8,61 +8,50 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-ALLOWED="propext Classical.choice Quot.sound"
-
 THEOREMS="
-Leancollusion.cournotNash_symmetric
-Leancollusion.cournotNash_unique_symmetric
-Leancollusion.monopoly_gap
-Leancollusion.price_gap
-Leancollusion.screen_nash_zero
-Leancollusion.screen_monopoly_one
-Leancollusion.payoff_ordering
-Leancollusion.oneShotDeviation_iff
-Leancollusion.criticalDiscount_eq
-Leancollusion.grimTrigger_sustainability
+cournotNash_symmetric
+cournotNash_unique
+cournotNash_unique_symmetric
+monopoly_gap
+price_gap
+screen_nash_zero
+screen_monopoly_one
+payoff_ordering
+incentiveConstraint_iff
+criticalDiscount_eq
+grimTrigger_sustainability
 "
 
-fail=0
-for thm in $THEOREMS; do
-  tmpfile="./.check_axioms_tmp.lean"
-  printf 'import Leancollusion\n#print axioms %s\n' "$thm" > "$tmpfile"
-  out=$(lake env lean "$tmpfile" 2>&1) || {
-    echo "FAIL: could not run #print axioms on $thm"
-    echo "$out"
-    fail=1
-    rm -f "$tmpfile"
-    continue
-  }
-  rm -f "$tmpfile"
-  echo "$out"
-  if echo "$out" | grep -q "sorryAx"; then
-    echo "FAIL: $thm depends on sorryAx"
-    fail=1
-    continue
-  fi
-  # Extract the axiom list between [ and ] on the "depends on axioms" line.
-  axioms=$(echo "$out" | sed -n 's/.*depends on axioms: \[\(.*\)\].*/\1/p' | tr ',' '\n' | tr -d ' ' | grep -v '^$' || true)
-  for ax in $axioms; do
-    ok=0
-    for a in $ALLOWED; do
-      if [ "$ax" = "$a" ]; then ok=1; break; fi
-    done
-    if [ "$ok" = "0" ]; then
-      echo "FAIL: $thm depends on unexpected axiom: $ax"
-      fail=1
-    fi
-  done
-done
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+{
+  echo "import Leancollusion"
+  for thm in $THEOREMS; do echo "#print axioms Leancollusion.$thm"; done
+} > "$tmpdir/axioms.lean"
 
-# Belt and suspenders: no sorry/admit tokens in the library sources.
-if grep -rn --include='*.lean' -E '\bsorry\b|\badmit\b' Leancollusion.lean Leancollusion/; then
-  echo "FAIL: sorry/admit token found in sources"
-  fail=1
-fi
+out="$(lake env lean "$tmpdir/axioms.lean")" || { echo "$out"; echo "FAIL: could not check the axioms"; exit 1; }
+echo "$out"
 
-if [ "$fail" = "0" ]; then
-  echo "OK: all theorems depend only on the standard axioms."
-else
+# One report per theorem, so that none is skipped unnoticed.
+want="$(echo $THEOREMS | wc -w | tr -d ' ')"
+got="$(echo "$out" | grep -cE 'depends on axioms|does not depend on any axioms' || true)"
+if [ "$want" != "$got" ]; then
+  echo "FAIL: expected $want reports, got $got"
   exit 1
 fi
+
+# Lean may wrap a long list, so join the lines first.
+axioms="$(echo "$out" | tr '\n' ' ' | grep -oE '\[[^]]*\]' | tr -d '[] ' | tr ',' '\n' | sort -u)"
+extra=""
+for ax in $axioms; do
+  case "$ax" in
+    propext | Classical.choice | Quot.sound) ;;
+    *) extra="$extra $ax" ;;
+  esac
+done
+if [ -n "$extra" ]; then
+  echo "FAIL: unexpected axioms:$extra"
+  exit 1
+fi
+
+echo "OK: all $want theorems depend only on the standard axioms."

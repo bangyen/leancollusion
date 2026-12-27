@@ -14,23 +14,18 @@ benchmarks. Every number in those repos reproduces from seeded scripts.
 This repository formalizes the **static mathematics those screens are
 calibrated against**:
 
-- **Theorem 1** (`Leancollusion.CournotNash`): in the n-firm linear Cournot
-  game, the profile qᵢ = (a−c)/(b(n+1)) is the unique symmetric pure Nash
-  equilibrium.
-- **Theorem 2** (`Leancollusion.MonopolyGap`): joint-monopoly output is
-  strictly below Nash output for n ≥ 2, with an explicit price gap
-  Δp = (a−c)(n−1)/(2(n+1)) > 0 (the demand slope b cancels: Δp = b·ΔQ).
-  Hence the markup screen
-  S = (p̄ − pᴺ)/(pᴹ − pᴺ) is well-defined with S(Nash) = 0 and
-  S(monopoly) = 1.
+- **Theorem 1** (`Leancollusion.CournotNash`): the n-firm linear Cournot game has exactly one
+  pure Nash equilibrium, in which every firm produces qᵢ = (a−c)/(b(n+1)). Asymmetric
+  equilibria are ruled out too.
+- **Theorem 2** (`Leancollusion.MonopolyGap`): joint-monopoly output is strictly below Nash
+  output for n ≥ 2, with price gap Δp = (a−c)(n−1)/(2(n+1)) > 0. Hence the markup screen
+  S = (p̄ − pᴺ)/(pᴹ − pᴺ) is well-defined, with S(Nash) = 0 and S(monopoly) = 1.
+- **Theorem 3** (`Leancollusion.RepeatedCollusion`): for δ < 1, the incentive constraint for
+  sharing the joint-monopoly output under grim-trigger Nash reversion holds iff
+  δ ≥ δ* = (n+1)²/(n²+6n+1). For two firms this is the textbook 9/17.
 
-- **Theorem 3** (`Leancollusion.RepeatedCollusion`): the joint-monopoly
-  outcome is sustainable under grim-trigger Nash reversion iff the discount
-  factor δ clears the explicit critical threshold δ* = (n+1)²/(n²+6n+1) —
-  for duopoly, the textbook 9/17. This is the one-shot deviation principle
-  (Friedman 1971; Tirole 1988, Ch. 6.3.2) instantiated at the Cournot
-  payoffs, i.e. exactly the calibration hypothesis of Econlib's
-  grim-trigger subgame-perfection theorem.
+Theorem 3 is about stage-game payoffs. It does **not** prove that grim trigger is a
+subgame-perfect equilibrium of the repeated game: see the limitations below.
 
 Equilibrium definitions are reused from
 [danlyng/Econlib](https://github.com/danlyng/Econlib), not redefined here.
@@ -49,27 +44,21 @@ Please read this before citing anything in this repository.
    dynamics* in the regulator simulations. No formalization of those
    dynamics exists here, and none is planned. Do not read this repository
    as a "Lean-proven collusion detector."
-3. **What v2 adds — and its limits.** Theorem 3 proves the exact
-   discount-factor threshold for grim-trigger collusion sustainability in
-   the infinitely repeated Cournot game. It does **not** cover
-   finite-horizon games, imperfect monitoring, asymmetric costs, or the
-   logit-share Bertrand model. Note: Econlib's full
-   `IsSubgamePerfectEquilibrium` for grim trigger requires a *finite* stage
-   game; our Cournot stage game has continuous quantities, so v2 proves the
-   δ* threshold — the exact content of Econlib's calibration hypothesis —
-   directly. See `Leancollusion/RepeatedCollusion.lean`.
-4. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. Every
-   theorem traces to a textbook proposition (Tirole 1988 Ch. 7 or
-   Mas-Colell Ch. 12). CI runs `#print axioms` on the main theorems and
-   fails on anything beyond Mathlib's standard axioms
-   (`propext`, `Classical.choice`, `Quot.sound`).
+3. **Theorem 3 stops short of a repeated-game theorem.** It proves exactly when a one-period
+   deviation does not pay, but defines no histories, strategies or continuation values. Econlib
+   proves grim trigger subgame perfect from this kind of constraint, but only for stage games
+   with finitely many actions, and Cournot quantities are continuous. Finite horizons, imperfect
+   monitoring, asymmetric costs and Bertrand models are not covered either.
+4. **Prices are not truncated at zero**, so profits are unbounded below when rivals produce a lot.
+5. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
+   use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Building
 
 Requires [elan](https://github.com/leanprover/elan):
 
 ```sh
-lake update
+lake exe cache get   # prebuilt Mathlib, much faster than compiling it
 lake build
 ```
 
@@ -82,10 +71,17 @@ To check the axiom footprint of the main theorems:
 ## Layout
 
 - `Leancollusion/Basic.lean` — Cournot game model, profit functions,
-  best-response characterization.
+  the best response to a quadratic profit.
 - `Leancollusion/CournotNash.lean` — Theorem 1.
 - `Leancollusion/MonopolyGap.lean` — Theorem 2 and screen calibration.
-- `Leancollusion/RepeatedCollusion.lean` — Theorem 3 (grim-trigger
-  sustainability threshold).
-- `Leancollusion/Examples.lean` — `#eval` numeric anchors cross-checked
-  against the verified simulation outputs and textbook values (9/17).
+- `Leancollusion/RepeatedCollusion.lean` — Theorem 3 (the grim-trigger incentive
+  constraint and its threshold).
+- `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
+  the 9/17 threshold.
+
+## References
+
+- James W. Friedman (1971), "A Non-cooperative Equilibrium for Supergames", *Review of Economic
+  Studies* 38(1), 1–12.
+- Jean Tirole (1988), *The Theory of Industrial Organization*, MIT Press, Ch. 5 (Cournot) and
+  Ch. 6 (tacit collusion).

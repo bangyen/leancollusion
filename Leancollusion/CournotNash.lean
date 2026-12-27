@@ -1,20 +1,31 @@
 /-
-Theorem 1: the symmetric linear-Cournot Nash equilibrium.
-
-Textbook reference: Tirole (1988), *The Theory of Industrial Organization*,
-Chapter 7.1 (Cournot competition: equilibrium quantities and uniqueness via
-strict concavity of profits).
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
 -/
 import Leancollusion.Basic
-import Mathlib.Tactic
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
+# Theorem 1: the Cournot-Nash equilibrium
+
+The linear Cournot game has exactly one pure Nash equilibrium, in which every firm produces
+`(a - c) / (b * (n + 1))`.
+
+## Main statements
+
+* `cournotNash_symmetric`: that profile is a Nash equilibrium.
+* `cournotNash_unique`: it is the only one, among all profiles and not just symmetric ones.
+
+## References
+
+* Jean Tirole (1988), *The Theory of Industrial Organization*, Ch. 5.
+-/
 
 open scoped BigOperators
 
 namespace Leancollusion
 
-/-- The symmetric Cournot-Nash quantity (Tirole 1988, Ch. 7.1). -/
+/-- The symmetric Cournot-Nash quantity (Tirole 1988, Ch. 5). -/
 noncomputable def nashQuantity (n : ℕ) (a b c : ℝ) : ℝ :=
   (a - c) / (b * ((n : ℝ) + 1))
 
@@ -44,21 +55,11 @@ theorem nashProfile_val (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hca : c < a)
     ((nashProfile n a b c hb hca) i).val = nashQuantity n a b c := rfl
 
 /-- Rivals' total output at the symmetric candidate. -/
-theorem nashProfile_erase_sum (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
-    (hca : c < a) (i : Fin n) :
+theorem nashProfile_erase_sum (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hca : c < a) (i : Fin n) :
     ∑ j ∈ Finset.univ.erase i, ((nashProfile n a b c hb hca) j).val
       = ((n : ℝ) - 1) * nashQuantity n a b c := by
-  have h1 : ∑ j ∈ Finset.univ.erase i, ((nashProfile n a b c hb hca) j).val
-      = ∑ j ∈ Finset.univ.erase i, nashQuantity n a b c :=
-    Finset.sum_congr rfl (fun j _ => nashProfile_val n a b c hb hca j)
-  rw [h1, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i),
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    have h2 : ((n - 1 + 1 : ℕ) : ℝ) = (n : ℝ) := by
-      exact_mod_cast Nat.sub_add_cancel (show 1 ≤ n by omega)
-    rw [Nat.cast_add, Nat.cast_one] at h2
-    linarith
-  rw [hcast]
+  simp only [nashProfile_val]
+  exact sum_erase_const i _
 
 /-- At the candidate, each firm's best-response formula returns the candidate
 quantity (first-order condition of the concave profit). -/
@@ -78,13 +79,13 @@ theorem nashProfile_bestResponse (n : ℕ) (a b c : ℝ) (hb : 0 < b) :
   ring
 
 /-- Theorem 1 (existence): the symmetric profile is a Nash equilibrium.
-(Tirole 1988, Ch. 7.1, Cournot-Nash equilibrium.) -/
+(Tirole 1988, Ch. 5, Cournot-Nash equilibrium.) -/
 theorem cournotNash_symmetric (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
     (hca : c < a) :
     (cournotGame n a b c hn).IsNash (nashProfile n a b c hb hca) := by
   rw [Econlib.GameTheory.StrategicGame.isNash_iff]
   intro i xi
-  have hS := nashProfile_erase_sum n a b c hn hb hca i
+  have hS := nashProfile_erase_sum n a b c hb hca i
   have hKval := nashProfile_bestResponse n a b c hb
   have hqpos := nashQuantity_pos n a b c hb hca
   have hquad := quad_max b hb
@@ -110,83 +111,66 @@ theorem cournotNash_symmetric (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
   rw [e1, e2]
   exact hquad
 
-/-- Theorem 1 (uniqueness): every symmetric Nash profile equals the candidate.
-(Tirole 1988, Ch. 7.1: uniqueness via strict concavity of profits.) -/
-theorem cournotNash_unique_symmetric (n : ℕ) (a b c : ℝ) (hn : 0 < n)
-    (hb : 0 < b) (hca : c < a) (q : Fin n → { q : ℝ // 0 ≤ q })
-    (hsymm : ∀ i j : Fin n, (q i).val = (q j).val)
+/-- At any Nash equilibrium, firm `i` best-responds to its rivals' total output. -/
+theorem isNash_bestResponse (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
+    (q : Fin n → { q : ℝ // 0 ≤ q }) (hNash : (cournotGame n a b c hn).IsNash q) (i : Fin n) :
+    (q i).val = max 0 ((a - c - b * ∑ j ∈ Finset.univ.erase i, (q j).val) / (2 * b)) := by
+  rw [Econlib.GameTheory.StrategicGame.isNash_iff] at hNash
+  apply quad_max_unique b hb _ _ (q i).property
+  have h := hNash i
+    ⟨max 0 ((a - c - b * ∑ j ∈ Finset.univ.erase i, (q j).val) / (2 * b)), le_max_left _ _⟩
+  rw [payoff_eq_ownProfit, payoff_update_eq] at h
+  unfold ownProfit at h
+  dsimp only at h
+  linarith
+
+/-- At any Nash equilibrium, every firm's quantity is fixed by total output alone, in the same
+way for each. This is what rules out asymmetric equilibria. -/
+theorem isNash_quantity_of_total (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b)
+    (q : Fin n → { q : ℝ // 0 ≤ q }) (hNash : (cournotGame n a b c hn).IsNash q) (i : Fin n) :
+    b * (q i).val = max 0 (a - c - b * ∑ j, (q j).val) := by
+  have hBR := isNash_bestResponse n a b c hn hb q hNash i
+  have h2b : (0 : ℝ) < 2 * b := by linarith
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+  set S := ∑ j ∈ Finset.univ.erase i, (q j).val
+  rcases le_total ((a - c - b * S) / (2 * b)) 0 with h | h
+  · rw [max_eq_left h] at hBR
+    have hS : a - c - b * S ≤ 0 := by
+      rw [div_le_iff₀ h2b] at h
+      linarith
+    rw [hBR, max_eq_left (by linarith)]
+    ring
+  · rw [max_eq_right h, eq_div_iff h2b.ne'] at hBR
+    have hq : 0 ≤ b * (q i).val := mul_nonneg hb.le (q i).property
+    rw [max_eq_right (by linarith)]
+    linarith
+
+/-- Theorem 1 (uniqueness): the symmetric profile is the only pure Nash equilibrium.
+(Tirole 1988, Ch. 5.) -/
+theorem cournotNash_unique (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b) (hca : c < a)
+    (q : Fin n → { q : ℝ // 0 ≤ q }) (hNash : (cournotGame n a b c hn).IsNash q) :
+    q = nashProfile n a b c hb hca := by
+  have hq := isNash_quantity_of_total n a b c hn hb q hNash
+  have hsum : b * ∑ j, (q j).val = n * max 0 (a - c - b * ∑ j, (q j).val) := by
+    have h := Finset.sum_congr (rfl : Finset.univ = Finset.univ) fun j _ => hq j
+    rwa [← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul] at h
+  have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  funext i
+  apply Subtype.ext
+  rw [nashProfile_val, nashQuantity, eq_div_iff (mul_pos hb hn1).ne']
+  have hi := hq i
+  rcases le_total (a - c - b * ∑ j, (q j).val) 0 with h | h
+  · rw [max_eq_left h] at hsum
+    linarith
+  · rw [max_eq_right h] at hsum hi
+    linear_combination ((n : ℝ) + 1) * hi - hsum
+
+/-- Every symmetric Nash profile equals the candidate: a special case of `cournotNash_unique`. -/
+theorem cournotNash_unique_symmetric (n : ℕ) (a b c : ℝ) (hn : 0 < n) (hb : 0 < b) (hca : c < a)
+    (q : Fin n → { q : ℝ // 0 ≤ q }) (_hsymm : ∀ i j : Fin n, (q i).val = (q j).val)
     (hNash : (cournotGame n a b c hn).IsNash q) (i : Fin n) :
     (q i).val = nashQuantity n a b c := by
-  rw [Econlib.GameTheory.StrategicGame.isNash_iff] at hNash
-  have hS : ∑ j ∈ Finset.univ.erase i, (q j).val
-      = ((n : ℝ) - 1) * (q i).val := by
-    have h1 : ∑ j ∈ Finset.univ.erase i, (q j).val
-        = ∑ j ∈ Finset.univ.erase i, (q i).val :=
-      Finset.sum_congr rfl (fun j _ => hsymm j i)
-    rw [h1, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i),
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-      have h2 : ((n - 1 + 1 : ℕ) : ℝ) = (n : ℝ) := by
-        exact_mod_cast Nat.sub_add_cancel (show 1 ≤ n by omega)
-      rw [Nat.cast_add, Nat.cast_one] at h2
-      linarith
-    rw [hcast]
-  -- (q i).val is the unique maximizer, hence the best-response formula.
-  have h1 : ∀ y : ℝ, 0 ≤ y →
-      (a - c - b * (((n : ℝ) - 1) * (q i).val)) * y - b * y ^ 2
-        ≤ (a - c - b * (((n : ℝ) - 1) * (q i).val)) * (q i).val
-          - b * ((q i).val) ^ 2 := by
-    intro y hy
-    have hN := hNash i ⟨y, hy⟩
-    rw [payoff_eq_ownProfit, payoff_update_eq] at hN
-    dsimp only at hN
-    have e1 : ownProfit n a b c q i y
-        = (a - c - b * (((n : ℝ) - 1) * (q i).val)) * y - b * y ^ 2 := by
-      unfold ownProfit
-      rw [hS]
-      ring
-    have e2 : ownProfit n a b c q i (q i).val
-        = (a - c - b * (((n : ℝ) - 1) * (q i).val)) * (q i).val
-          - b * ((q i).val) ^ 2 := by
-      unfold ownProfit
-      rw [hS]
-      ring
-    rw [e1, e2] at hN
-    exact hN
-  have hval : (q i).val
-      = max 0 ((a - c - b * (((n : ℝ) - 1) * (q i).val)) / (2 * b)) :=
-    quad_max_unique b hb _ _ (q i).property (h1 _ (le_max_left 0 _))
-  -- Solve v = max 0 ((a − c − b(n−1)v)/(2b)): the zero branch contradicts a > c.
-  by_cases hle : (a - c - b * (((n : ℝ) - 1) * (q i).val)) / (2 * b) ≤ 0
-  · rw [max_eq_left hle] at hval
-    have hcon : (0 : ℝ)
-        < (a - c - b * (((n : ℝ) - 1) * (q i).val)) / (2 * b) := by
-      have h2b : (0 : ℝ) < 2 * b := by linarith
-      rw [hval]
-      simp only [mul_zero, sub_zero]
-      exact div_pos (by linarith) h2b
-    linarith
-  · rw [not_le] at hle
-    rw [max_eq_right (le_of_lt hle)] at hval
-    have h2b : (2 : ℝ) * b ≠ 0 := ne_of_gt (by linarith)
-    have h2 : (q i).val * (2 * b)
-        = a - c - b * (((n : ℝ) - 1) * (q i).val) := by
-      have hdm := div_mul_cancel₀
-        (a - c - b * (((n : ℝ) - 1) * (q i).val) : ℝ) h2b
-      rw [← hval] at hdm
-      exact hdm
-    have hring : b * (q i).val * ((n : ℝ) + 1)
-        = 2 * b * (q i).val + b * (((n : ℝ) - 1) * (q i).val) := by ring
-    have h3 : (q i).val * (b * ((n : ℝ) + 1)) = a - c := by
-      linear_combination h2 + hring
-    have hbN : b * ((n : ℝ) + 1) ≠ 0 := ne_of_gt (by
-      have h1b : (0 : ℝ) < b := hb
-      have h2n : (0 : ℝ) < (n : ℝ) + 1 := by
-        have hN : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-        linarith
-      exact mul_pos h1b h2n)
-    unfold nashQuantity
-    rw [eq_div_iff hbN]
-    exact h3
+  rw [cournotNash_unique n a b c hn hb hca q hNash, nashProfile_val]
 
 end Leancollusion

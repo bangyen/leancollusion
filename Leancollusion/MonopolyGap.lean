@@ -1,20 +1,31 @@
 /-
-Theorem 2: the monopoly gap and the markup screen's calibration.
-
-The joint-monopoly outcome is the benchmark the regulator's detection screens
-are calibrated against (regulator/screens.py). Here we prove the screen's
-[0,1] scale is mathematically well-defined with genuinely separated endpoints.
-
-Textbook reference: Tirole (1988), *The Theory of Industrial Organization*,
-Chapter 7 (monopoly vs. oligopoly output).
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
 -/
 import Leancollusion.CournotNash
-import Mathlib.Tactic
-import Mathlib.Data.Real.Basic
+
+/-!
+# Theorem 2: the monopoly gap and the markup screen
+
+Joint-monopoly output is strictly below Nash output when there are at least two firms, so the
+markup screen in `regulator/screens.py` has a `[0, 1]` scale with separated endpoints. This says
+nothing about how well the screen detects collusion.
+
+## Main statements
+
+* `monopoly_gap`: monopoly output is below total Nash output.
+* `price_gap`: the price gap is positive, with its closed form.
+* `screen_nash_zero`, `screen_monopoly_one`: the screen is 0 at Nash and 1 at monopoly.
+
+## References
+
+* Jean Tirole (1988), *The Theory of Industrial Organization*, Ch. 1 and 5.
+-/
 
 namespace Leancollusion
 
-/-- Joint-monopoly output (Tirole 1988, Ch. 7: monopoly solution). -/
+/-- Joint-monopoly output (Tirole 1988, Ch. 1). -/
 noncomputable def monopolyQuantity (a b c : ℝ) : ℝ := (a - c) / (2 * b)
 
 /-- Total Nash output across all firms. -/
@@ -22,7 +33,7 @@ noncomputable def nashTotalQuantity (n : ℕ) (a b c : ℝ) : ℝ :=
   (n : ℝ) * nashQuantity n a b c
 
 /-- Theorem 2: joint-monopoly output is strictly below Nash output for n ≥ 2.
-(Tirole 1988, Ch. 7: monopoly restricts output relative to oligopoly.) -/
+(Tirole 1988, Ch. 5.) -/
 theorem monopoly_gap (n : ℕ) (a b c : ℝ) (hb : 0 < b) (hca : c < a)
     (hn2 : 2 ≤ n) :
     monopolyQuantity a b c < nashTotalQuantity n a b c := by
