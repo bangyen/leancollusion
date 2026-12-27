@@ -18,6 +18,8 @@ public import Leancollusion.PartialCollusion
 public import Leancollusion.PunishmentPayoffs
 public import Leancollusion.RepeatedCollusion
 public import Leancollusion.RepeatedGame
+public import Leancollusion.ScreenCap
+public import Leancollusion.ScreenCapAttained
 public import Leancollusion.SmallCartels
 public import Leancollusion.StickAndCarrot
 public import Leancollusion.SubgamePerfect

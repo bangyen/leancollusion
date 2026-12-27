@@ -7,6 +7,7 @@ module
 
 import Leancollusion.CournotNash
 import Leancollusion.FiveFirms
+import Leancollusion.ScreenCapAttained
 import Leancollusion.TargetedDuopoly
 import Mathlib.Tactic
 
@@ -105,5 +106,16 @@ example : (cheaterQuantity 100 1 10 (by norm_num) (by norm_num)).val = 15 / 2 �
 /-- With five firms the limit is `4 / 9`, just below the `9 / 20` that symmetric strategies need. -/
 example : leastDiscount 5 = 4 / 9 ∧ stickDiscount 5 = 9 / 20 := by
   norm_num [leastDiscount, stickDiscount]
+
+/-- For ten firms at `δ = 4 / 9`, no strategies let the screen read above `16 / 27`. -/
+example : screenCap 10 (4 / 9) = 16 / 27 := by
+  have h : √(4 / 9 : ℝ) = 2 / 3 := by
+    rw [show (4 / 9 : ℝ) = (2 / 3) ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)
+  rw [screenCap, h]
+  norm_num
+
+/-- Under grim trigger it reads at most `64 / 153`. -/
+example : maxScreen 10 (4 / 9) = 64 / 153 := by norm_num [maxScreen]
 
 end Leancollusion

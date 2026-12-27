@@ -61,6 +61,11 @@ targeted_isSubgamePerfect
 targeted_beats_symmetric
 five_isSubgamePerfect
 collusion_sustainable_iff_of_five_le
+security_bound
+leastQuantityAny_le
+screen_le_screenCap
+one_le_screenCap_iff
+leastQuantityAny_isSubgamePerfect
 "
 
 tmpdir="$(mktemp -d)"
