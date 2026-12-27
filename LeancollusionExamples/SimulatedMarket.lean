@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # The market of the regulator simulations
 
-Theorems 39 to 42 for two firms and `a = 100`. The default cost there is 10.
+Theorems 39 to 43 for two firms and `a = 100`. The default cost there is 10.
 
 ## Theorems
 
@@ -57,5 +57,12 @@ example : ¬ IsSustainable (powerGame 2 100 10) (3 / 100) (samePrice 2 ⟨55, by
   have := departureCap_of_isSustainable two_pos (by norm_num) (by norm_num) (by norm_num) _
     (by norm_num) (by norm_num) h
   norm_num [departureCap, marketGain] at this
+
+/-- Theorem 43: with the power `4 / 5`, any common Nash price is at least the best common price of
+55, even at the default cost. -/
+example (P : {p : ℝ // 0 < p}) (h10 : 10 < P.val) (h100 : P.val < 100)
+    (hP : (intensityGame 2 (4 / 5) 100 10).IsNash (samePrice 2 P)) : 55 ≤ P.val := by
+  have := best_le_nash_of_intensity_le_one le_rfl (by norm_num) (by norm_num) P h10 h100 hP
+  linarith
 
 end LeancollusionExamples
