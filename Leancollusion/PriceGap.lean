@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # The function whose root is the Nash price in the simulations' market
 
-Theorems 39 to 42 use `priceGap`. It is quadratic in the price, positive at cost and negative at
+Theorems 39 to 43 use `priceGap`. It is quadratic in the price, positive at cost and negative at
 `a`. So it has one root in between, and its sign tells on which side of the root a price is.
 
 ## Definitions
@@ -23,6 +23,7 @@ Theorems 39 to 42 use `priceGap`. It is quadratic in the price, positive at cost
 * `exists_priceGap_eq_mul`: how the sign of `priceGap` depends on its root.
 * `priceGap_pos_iff`: `priceGap` is positive exactly below its root.
 * `priceGap_neg_iff`: it is negative exactly above its root.
+* `exists_priceGap_eq_zero`: there is a root between cost and `a`.
 -/
 
 @[expose] public section
@@ -89,5 +90,22 @@ theorem priceGap_neg_iff (hn : 0 < n) (hk : 0 < k) (hkP : k < P) (hPa : P < a)
   obtain ⟨c, hc, h⟩ := exists_priceGap_eq_mul hn hk hkP hPa hP hkx hxa
   rw [h, ← sub_pos (a := x)]
   exact ⟨fun h => pos_of_mul_neg_left h hc.le, fun h => mul_neg_of_pos_of_neg h hc⟩
+
+/-- There is a root between cost and `a`. -/
+theorem exists_priceGap_eq_zero (hn : 0 < n) (hk : 0 < k) (hka : k < a) :
+    ∃ P, 0 < P ∧ k < P ∧ P < a ∧ priceGap n γ a k P = 0 := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hlow : 0 < priceGap n γ a k k := by
+    rw [priceGap, sub_self, zero_mul, sub_zero]
+    exact mul_pos (mul_pos hn0 hk) (sub_pos.2 hka)
+  have hhigh : priceGap n γ a k a < 0 := by
+    have := mul_pos (sub_pos.2 hka) (hk.trans hka)
+    rw [priceGap, sub_self, mul_zero, mul_zero]
+    linarith
+  have hcont : Continuous (priceGap n γ a k) := by
+    unfold priceGap
+    fun_prop
+  obtain ⟨P, ⟨hkP, hPa⟩, hP⟩ := intermediate_value_Ioo' hka.le hcont.continuousOn ⟨hhigh, hlow⟩
+  exact ⟨P, hk.trans hkP, hkP, hPa, hP⟩
 
 end Leancollusion

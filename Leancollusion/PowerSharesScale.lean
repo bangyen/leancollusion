@@ -18,7 +18,7 @@ charge at least the best common price, so a cartel would not raise prices.
 
 With the default power `γ = 2` the condition is `3 * k < a`. For `γ ≤ 1` it never holds. That case
 can occur: `use_enhanced_market_shares` multiplies the power by `0.4`, so the default becomes `0.8`.
-The code also gives firms different qualities there, which the model leaves out.
+The code also gives firms different qualities there. Theorem 43 covers that.
 
 This differs from the Cournot model, where the Nash price is always the lower one (Theorem 2). For
 two firms and `γ = 2` the two Nash prices agree iff `a = 10 * k`, as in the default settings.

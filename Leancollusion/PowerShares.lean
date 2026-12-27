@@ -15,24 +15,26 @@ import Mathlib.Tactic
 
 This is the one-period market of `CartelEnv` in the regulator repository. Firms set prices. Demand
 is `a` minus the average price, and a firm's share of it is proportional to one over its price to
-the power `γ`. The code calls `γ` `competition_intensity`, and its default is `2`.
+the power `γ`. The code calls `γ` `competition_intensity`, and its default is `2`. Firms can also
+differ in quality `w i`, which multiplies that number.
 
-The model leaves out demand shocks, the limits on prices, the differences in quality that some
-settings add, and the small constant that the code adds to prices. Theorems 39 to 42 use it.
+The model leaves out demand shocks, the limits on prices and the small constant that the
+code adds to prices. Theorems 39 to 43 use it.
 
 ## Definitions
 
-* `intensityGame`: the game with any power.
+* `qualityGame`: the game with any power and any qualities.
+* `intensityGame`: the game with any power and equal qualities.
 * `powerGame`: the game with the default power.
 * `samePrice`: every firm names the same price.
 
 ## Theorems
 
+* `qualityGame_one`: with equal qualities, `qualityGame` is `intensityGame`.
 * `intensityGame_two`: with the power `2`, `intensityGame` is `powerGame`.
 * `sum_update_price`: sums over firms when one of them changes its price.
 * `sum_erase_samePrice`: sums over a firm's rivals when they name the same price.
-* `intensityGame_update`: what a firm earns when it alone changes its price.
-* `powerGame_deviation`: the same from a common price, with the default power.
+* `powerGame_deviation`: what a firm earns when it alone leaves a common price.
 * `samePrice_payoff`: what firms earn at a common price.
 * `samePrice_payoff_le`: `(a + k) / 2` is the best common price.
 -/
@@ -45,8 +47,14 @@ open MathEconLib.GameTheory
 
 variable {n : ℕ} {a k γ : ℝ}
 
-/-- Firms set prices, and each gets a share of demand proportional to one over its price to the
-power `γ`. -/
+/-- Firms set prices, and each gets a share of demand proportional to its quality `w i` over its
+price to the power `γ`. -/
+noncomputable def qualityGame (n : ℕ) (w : Fin n → ℝ) (γ a k : ℝ) :
+    StrategicGame (Fin n) (fun _ => {p : ℝ // 0 < p}) ℝ where
+  payoff i p := ((p i).val - k) * (w i * (p i).val ^ (-γ) / ∑ j, w j * (p j).val ^ (-γ)) *
+    max 0 (a - (∑ j, (p j).val) / n)
+
+/-- The game when firms have the same quality. -/
 noncomputable def intensityGame (n : ℕ) (γ a k : ℝ) :
     StrategicGame (Fin n) (fun _ => {p : ℝ // 0 < p}) ℝ where
   payoff i p := ((p i).val - k) * ((p i).val ^ (-γ) / ∑ j, (p j).val ^ (-γ)) *
@@ -61,6 +69,10 @@ noncomputable def powerGame (n : ℕ) (a k : ℝ) :
 /-- Every firm names the price `P`. -/
 def samePrice (n : ℕ) (P : {p : ℝ // 0 < p}) : Fin n → {p : ℝ // 0 < p} := fun _ => P
 
+/-- Equal qualities do not matter. -/
+theorem qualityGame_one : qualityGame n (fun _ => 1) γ a k = intensityGame n γ a k := by
+  simp only [qualityGame, intensityGame, one_mul]
+
 /-- With the default power this is `powerGame`. -/
 theorem intensityGame_two : intensityGame n 2 a k = powerGame n a k := by
   have h : ∀ p : {p : ℝ // 0 < p}, p.val ^ (-2 : ℝ) = (p.val ^ 2)⁻¹ := fun p => by
@@ -69,8 +81,8 @@ theorem intensityGame_two : intensityGame n 2 a k = powerGame n a k := by
 
 /-- A sum over firms when one of them alone names `x`. -/
 theorem sum_update_price (p : Fin n → {p : ℝ // 0 < p}) (x : {p : ℝ // 0 < p}) (i : Fin n)
-    (f : {p : ℝ // 0 < p} → ℝ) :
-    ∑ j, f (Function.update p i x j) = f x + ∑ j ∈ Finset.univ.erase i, f (p j) := by
+    (f : Fin n → {p : ℝ // 0 < p} → ℝ) :
+    ∑ j, f j (Function.update p i x j) = f i x + ∑ j ∈ Finset.univ.erase i, f j (p j) := by
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self]
   refine congrArg _ (Finset.sum_congr rfl fun j hj => ?_)
   rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
@@ -83,24 +95,15 @@ theorem sum_erase_samePrice (hn : 0 < n) (P : {p : ℝ // 0 < p}) (i : Fin n)
   rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub hn, Nat.cast_one]
 
-/-- What a firm earns when it alone changes its price to `x`. -/
-theorem intensityGame_update (p : Fin n → {p : ℝ // 0 < p}) (x : {p : ℝ // 0 < p}) (i : Fin n) :
-    (intensityGame n γ a k).payoff i (Function.update p i x) =
-      (x.val - k) * (x.val ^ (-γ) / (x.val ^ (-γ) + ∑ j ∈ Finset.univ.erase i,
-        (p j).val ^ (-γ))) * max 0 (a - (x.val + ∑ j ∈ Finset.univ.erase i, (p j).val) / n) := by
-  change ((Function.update p i x i).val - k) * _ * _ = _
-  rw [sum_update_price p x i fun p => p.val ^ (-γ), sum_update_price p x i fun p => p.val,
-    Function.update_self]
-
 /-- What a firm earns when it alone names `x`, with the default power. -/
 theorem powerGame_deviation (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n) :
     (powerGame n a k).payoff i (Function.update (samePrice n P) i x) =
       (x.val - k) * (P.val ^ 2 / (P.val ^ 2 + ((n : ℝ) - 1) * x.val ^ 2)) *
         max 0 (a - (x.val + ((n : ℝ) - 1) * P.val) / n) := by
   change ((Function.update (samePrice n P) i x i).val - k) * _ * _ = _
-  rw [sum_update_price _ x i fun p => (p.val ^ 2)⁻¹,
+  rw [sum_update_price _ x i fun _ p => (p.val ^ 2)⁻¹,
     sum_erase_samePrice hn P i fun p => (p.val ^ 2)⁻¹,
-    sum_update_price _ x i fun p => p.val,
+    sum_update_price _ x i fun _ p => p.val,
     sum_erase_samePrice hn P i fun p => p.val, Function.update_self]
   have hx := x.2
   have hP := P.2

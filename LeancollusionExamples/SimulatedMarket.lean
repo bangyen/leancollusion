@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # The market of the regulator simulations
 
-Theorems 39 to 42 for two firms and `a = 100`. The default cost there is 10.
+Theorems 39 to 43 for two firms and `a = 100`. The default cost there is 10.
 
 ## Theorems
 
@@ -76,5 +76,12 @@ example : ¬ IsSustainable (powerGame 2 100 10) (3 / 100) (samePrice 2 ⟨55, by
   have := departureCap_of_isSustainable two_pos (by norm_num) (by norm_num) (by norm_num) _
     (by norm_num) (by norm_num) h
   norm_num [departureCap, marketGain] at this
+
+/-- Theorem 43: at the default settings, if one firm's quality is twice the other's, the average
+price of competing firms is still at least 40. -/
+example (p : Fin 2 → {p : ℝ // 0 < p}) (hdem : ∑ j, (p j).val < (2 : ℕ) * 100)
+    (hp : (qualityGame 2 ![1, 2] 2 100 10).IsNash p) : 40 ≤ (∑ j, (p j).val) / (2 : ℕ) :=
+  nash_le_average two_pos (by norm_num) two_pos.le (fun i => by fin_cases i <;> norm_num) hdem hp
+    ⟨40, by norm_num⟩ (by norm_num) (by norm_num) (intensityGame_two ▸ default_isNash)
 
 end LeancollusionExamples
