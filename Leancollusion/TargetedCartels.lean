@@ -72,18 +72,18 @@ theorem targeted_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 2 ≤ n) (hn5 : n
   all_goals have h1 := mul_nonneg hδ'.le (sub_nonneg.mpr hδ)
   all_goals have h2 := mul_nonneg h1 hδ0
   all_goals have h3 := mul_nonneg hδ'.le hδ0
-  · refine ⟨_, twoPeriod_isSubgamePerfect hb hk hδ0 hδ1 ⟨1 / 12, by norm_num⟩ ⟨7 / 12, by norm_num⟩
-      ⟨1 / 4, by norm_num⟩ ⟨1 / 4, by norm_num⟩ rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_,
-      play_simpleStrategy _⟩ <;> norm_num <;> nlinarith
-  · refine ⟨_, twoPeriod_isSubgamePerfect hb hk hδ0 hδ1 ⟨0, by norm_num⟩ ⟨3 / 7, by norm_num⟩
-      ⟨0, by norm_num⟩ ⟨3 / 7, by norm_num⟩ rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_,
-      play_simpleStrategy _⟩ <;> norm_num <;> nlinarith
-  · refine ⟨_, twoPeriod_isSubgamePerfect hb hk hδ0 hδ1 ⟨1 / 8, by norm_num⟩ ⟨5 / 16, by norm_num⟩
-      ⟨0, by norm_num⟩ ⟨1 / 4, by norm_num⟩ rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_,
-      play_simpleStrategy _⟩ <;> norm_num <;> nlinarith
-  · refine ⟨_, twoPeriod_isSubgamePerfect hb hk hδ0 hδ1 ⟨2 / 15, by norm_num⟩ ⟨1 / 4, by norm_num⟩
-      ⟨0, by norm_num⟩ ⟨1 / 6, by norm_num⟩ rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_,
-      play_simpleStrategy _⟩ <;> norm_num <;> nlinarith
+  · refine twoPeriod_sustainable (l₀ := 1 / 12) (h₀ := 7 / 12) (l₁ := 1 / 4) (h₁ := 1 / 4) hb hk
+      (by norm_num) hδ0 hδ1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl rfl rfl rfl
+      ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> nlinarith
+  · refine twoPeriod_sustainable (l₀ := 0) (h₀ := 3 / 7) (l₁ := 0) (h₁ := 3 / 7) hb hk
+      (by norm_num) hδ0 hδ1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl rfl rfl rfl
+      ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> nlinarith
+  · refine twoPeriod_sustainable (l₀ := 1 / 8) (h₀ := 5 / 16) (l₁ := 0) (h₁ := 1 / 4) hb hk
+      (by norm_num) hδ0 hδ1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl rfl rfl rfl
+      ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> nlinarith
+  · refine twoPeriod_sustainable (l₀ := 2 / 15) (h₀ := 1 / 4) (l₁ := 0) (h₁ := 1 / 6) hb hk
+      (by norm_num) hδ0 hδ1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl rfl rfl rfl
+      ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> nlinarith
 
 /-- A longer punishment does better for two firms: with two periods they can start from `3 / 19`,
 below the `9 / 56` of Theorem 9. -/
@@ -96,9 +96,9 @@ theorem two_firms_longer_punishment (hb : 0 < b) (hk : k ≤ a) (hδ : 3 / 19 �
   have h1 := mul_nonneg hδ'.le (sub_nonneg.mpr hδ)
   have h2 := mul_nonneg h1 hδ0
   have h3 := mul_nonneg hδ'.le hδ0
-  refine ⟨_, twoPeriod_isSubgamePerfect hb hk hδ0 hδ1 ⟨1 / 9, by norm_num⟩ ⟨16 / 27, by norm_num⟩
-    ⟨5 / 27, by norm_num⟩ ⟨41 / 108, by norm_num⟩ rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_,
-    play_simpleStrategy _⟩ <;> norm_num <;> nlinarith
+  refine twoPeriod_sustainable (l₀ := 1 / 9) (h₀ := 16 / 27) (l₁ := 5 / 27) (h₁ := 41 / 108) hb hk
+      (by norm_num) hδ0 hδ1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl rfl rfl rfl
+      ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> nlinarith
 
 /-- Punishing the cheater needs strictly less patience than any strategies that treat all firms
 alike. -/

@@ -100,6 +100,11 @@ not apply to them directly: see the limitations below.
 - **Theorem 26** (`Leancollusion.PriceWars`): with noisy detection and price wars of T periods, no
   firm gains by cheating iff (n+1)²(1 − δ(1 − α(1−δᵀ))) ≤ 4nδ(β−α)(1−δᵀ). A longer price war
   lowers the value of colluding, since false alarms cost more.
+- **Theorem 27** (`Leancollusion.PathReduction`): nothing is gained by punishments that differ
+  between firms or that treat the punishers differently. Any subgame-perfect equilibrium that
+  shares the monopoly output gives punishment paths, the same for every cheater and with all
+  punishers alike, that do as well up to any ε. So the threshold for two to four firms is the
+  answer to a problem about one pair of sequences of outputs.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -137,10 +142,10 @@ Please read this before citing anything in this repository.
    3/8 for four. Numerically it is about 0.156944, 0.25583 and 0.36065. Those values come from two
    searches that agree. One looks for the best punishment of a given length, up to 26, 14 and 13
    periods. The other gives a lower limit for every pure punishment, by letting anything feasible
-   follow the first 10, 8 and 8 periods. It uses two reductions that are argued on paper and not
-   formalized: punishing any firm as harshly as the one with the lowest worst value, and averaging
-   the outputs of the punishers. Longer punishments always did better, and the limits matched no
-   polynomial of low degree with small coefficients, so a simple closed form looks unlikely.
+   follow the first 10, 8 and 8 periods. Theorem 27 proves that such punishments are the only ones
+   that need to be searched. The searches themselves are numerical and not proved. Longer
+   punishments always did better, and the limits matched no polynomial of low degree with small
+   coefficients, so a simple closed form looks unlikely.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22, 24
@@ -194,8 +199,9 @@ git submodule update --init
 - `Leancollusion/SymmetricPunishment.lean` — Theorem 8.
 - `Leancollusion/TargetedPunishment.lean` — punishments that depend on who cheated, in any
   repeated game.
-- `Leancollusion/TwoPeriodPunishment.lean` — two-period punishments of the cheater, as five
-  inequalities in numbers.
+- `Leancollusion/PunishmentPath.lean` — punishments of the cheater, given by sequences of numbers.
+- `Leancollusion/PathReduction.lean` — Theorem 27.
+- `Leancollusion/TwoPeriodPunishment.lean` — two-period punishments, as five inequalities.
 - `Leancollusion/TargetedCartels.lean` — Theorems 9 and 10.
 - `Leancollusion/ScreenCap.lean` — Theorem 11.
 - `Leancollusion/ScreenCapAttained.lean` — when firms attain the cap in Theorem 11.
@@ -207,8 +213,7 @@ git submodule update --init
 - `Leancollusion/Bertrand.lean` — Theorem 16.
 - `Leancollusion/EmptyThreats.lean` — Theorem 17.
 - `Leancollusion/FiniteHorizon.lean` — Theorem 18.
-- `Leancollusion/CredibleThreats.lean` — Theorem 19 for three firms.
-- `Leancollusion/TwoFirms.lean` — Theorem 19 for two firms.
+- `Leancollusion/CredibleThreats.lean` — Theorem 19.
 - `Leancollusion/LimitAttained.lean` — Theorem 20.
 - `Leancollusion/SustainableOutputs.lean` — Theorem 21.
 - `Leancollusion/SlowDetection.lean` — Theorem 22.

@@ -5,29 +5,31 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.TargetedCartels
-public import Leancollusion.TotalOutput
+public import Leancollusion.PathReduction
 import Mathlib.Tactic
 
 /-!
 # Theorem 19: credible threats need more patience
 
 Theorem 17 says that two or three firms could share the monopoly output from the limit of Theorem 6
-up, if they could threaten what they would not carry out. Here that is shown to matter: with
-credible threats three firms need `251 / 1000 ≤ δ`, and not just `1 / 4`. `Leancollusion.TwoFirms`
-shows that two firms need `5 / 32 ≤ δ`, and not just `1 / 9`.
+up, if they could threaten what they would not carry out. Here that is shown to matter. With
+credible threats two firms need `5 / 32 ≤ δ`, and not just `1 / 9`, and three firms need
+`251 / 1000 ≤ δ`, and not just `1 / 4`.
 
-Close to the limit, the threat must leave a cheater with almost nothing. Then its rivals must nearly
-flood the market, and each of them would rather cut back, since collusion cannot repay the loss.
+By Theorem 27 it is enough to look at punishment paths. Close to the limit, the threat must leave a
+cheater with almost nothing. Then its rivals must nearly flood the market, and each of them would
+rather cut back, since collusion cannot repay the loss.
 
-The bound is not exact. For three firms the threshold is between `251 / 1000` and the `4 / 15` of
-Theorem 9. `Leancollusion.LimitAttained` has four firms, which need a longer argument.
+Two firms can share the monopoly output from `3 / 19` up, so their threshold is known to within
+about one percent. For three firms it is between `251 / 1000` and the `4 / 15` of Theorem 9.
+`Leancollusion.LimitAttained` has four firms, which need a longer argument.
 
 ## Theorems
 
-* `exists_harsh_history`: a history where a firm's rivals leave it with little to gain.
-* `punishers_bound`: what the rivals would gain by cutting back is limited by total value.
-* `threat_bound`: a cheater's worst value is small if `δ` is.
+* `total_eq`: total value from today's total output and tomorrow's total value.
+* `exists_harsh_path`: a punishment path that leaves the cheater little.
+* `two_firms_arithmetic`: two inequalities with no solution below `5 / 32`.
+* `two_firms_bound`: two firms need `5 / 32 ≤ δ`.
 * `three_firms_bound`: three firms need `251 / 1000 ≤ δ`.
 -/
 
@@ -37,134 +39,110 @@ namespace Leancollusion
 
 open MathEconLib.Competition.Cournot
 
-variable {n : ℕ} {a b k δ : ℝ}
+variable {n : ℕ} {a b k δ v : ℝ}
 
-/-- If firm `i`'s worst value is below `(a - k) ^ 2 / b * c`, then after some history its value is
-too, and its rivals produce so much that no quantity earns it that. Here `z` is the
-rivals' output in units of `(a - k) / b`. -/
-theorem exists_harsh_history (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ) (i : Fin n) {c : ℝ}
-    (hc : (⨅ h, value (game n a b k) δ σ h i) < ((a - k) ^ 2 / b * c : ℝ)) :
-    ∃ h, value (game n a b k) δ σ h i < ((a - k) ^ 2 / b * c : ℝ) ∧ ∀ y : ℝ, 0 ≤ y →
-      y * (1 - (totalOutput σ h - (σ i h).val) * b / (a - k) - y) < c := by
-  have hm : 0 < a - k := sub_pos.mpr hk
-  have hu : 0 < (a - k) ^ 2 / b := by positivity
-  obtain ⟨w, hw⟩ := exists_real_value hb hδ0 hδ1 hσ [] i
-  obtain ⟨v, hv⟩ : ∃ v : ℝ, (v : EReal) = ⨅ h, value (game n a b k) δ σ h i :=
-    ⟨_, EReal.coe_toReal (ne_top_of_le_ne_top (hw ▸ EReal.coe_ne_top w) (iInf_le _ []))
-      (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0)
-        (le_iInf fun h => value_nonneg hδ0 hδ1 hσ h i))⟩
-  rw [← hv] at hc
-  have hc := EReal.coe_lt_coe_iff.mp hc
-  have hlt : (⨅ h, value (game n a b k) δ σ h i) <
-      ((1 - δ) * ((a - k) ^ 2 / b * c) + δ * v : ℝ) := by
-    rw [← hv]
-    exact EReal.coe_lt_coe_iff.mpr
-      (by linarith [mul_lt_mul_of_pos_left hc (sub_pos.mpr hδ1)])
-  obtain ⟨h, hh⟩ := iInf_lt_iff.mp hlt
-  refine ⟨h, hh.trans_le (EReal.coe_le_coe_iff.mpr ?_), fun y hy => ?_⟩
-  · linarith [mul_le_mul_of_nonneg_left hc.le hδ0]
-  have hle := (oneShot_le_value _ hδ0 hσ (fun h => hv ▸ iInf_le _ h) h
-    (scaled a b k hb hk.le y hy)).trans_lt hh
-  have hle := EReal.coe_lt_coe_iff.mp hle
-  have hpay : (game n a b k).payoff i (Function.update (fun j => σ j h) i
-      (scaled a b k hb hk.le y hy)) = (a - k) ^ 2 / b *
-        (y * (1 - (totalOutput σ h - (σ i h).val) * b / (a - k) - y)) := by
-    have hm' := hm.ne'
-    rw [game_payoff_update, profit_update]
-    change y * ((a - k) / b) * (a - b * (totalOutput σ h - (σ i h).val + y * ((a - k) / b)) - k) = _
-    field_simp
-    ring
-  rw [hpay] at hle
-  exact lt_of_mul_lt_mul_left
-    (lt_of_mul_lt_mul_left (lt_of_add_lt_add_right hle) (sub_pos.mpr hδ1).le) hu.le
+/-- Total value is today's total profit and tomorrow's total value, weighted by `1 - δ` and `δ`. -/
+theorem PunishmentPath.total_eq (P : PunishmentPath n δ v) (t : ℕ) :
+    P.A t + (n - 1) * P.B t =
+      (1 - δ) * ((P.l t + (n - 1) * P.h t) * (1 - (P.l t + (n - 1) * P.h t))) +
+        δ * (P.A (t + 1) + (n - 1) * P.B (t + 1)) := by
+  rw [P.A_eq t, P.B_eq t]
+  ring
 
-/-- After any history, let `l` be firm `i`'s output and `z` its rivals' output, in units of
-`(a - k) / b`. What the rivals would earn if each switched to `y` in turn is limited by any bound
-on total value. -/
-theorem punishers_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ) (i : Fin n)
-    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) {l z y B : ℝ} (hy : 0 ≤ y)
-    (hB : ∀ w : Fin n → ℝ, (∀ j, value (game n a b k) δ σ h j = w j) →
-      ∑ j, w j ≤ (a - k) ^ 2 / b * B)
-    (hl : l = (σ i h).val * b / (a - k))
-    (hz : z = (totalOutput σ h - (σ i h).val) * b / (a - k)) :
-    (1 - δ) * (y * ((n - 1) * (1 - l) - (n - 2) * z - (n - 1) * y)) ≤ B := by
-  have hm : 0 < a - k := sub_pos.mpr hk
-  have hm' := hm.ne'
-  have hu : 0 < (a - k) ^ 2 / b := by positivity
-  choose w hw using fun j => exists_real_value hb hδ0 hδ1 hσ h j
-  have hsum := hB w hw
-  have hw0 : ∀ j, 0 ≤ w j := fun j =>
-    EReal.coe_le_coe_iff.mp (hw j ▸ value_nonneg hδ0 hδ1 hσ h j)
-  set s := scaled a b k hb hk.le y hy with hs
-  have hdev : ∀ j, (1 - δ) * (game n a b k).payoff j (Function.update (fun j => σ j h) j s) ≤
-      w j := by
-    intro j
-    have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0 hδ1 hσ h j) h s
-    rw [hw j, mul_zero, add_zero] at hle
-    exact EReal.coe_le_coe_iff.mp hle
-  have hrest : ∑ j ∈ Finset.univ.erase i,
-      (1 - δ) * (game n a b k).payoff j (Function.update (fun j => σ j h) j s) ≤ ∑ j, w j :=
-    (Finset.sum_le_sum fun j _ => hdev j).trans
-      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) fun j _ _ => hw0 j)
-  -- Add up the rivals' profits from the switch.
-  have hall := sum_deviation_payoff (a := a) (b := b) (k := k) i.pos (fun j => σ j h) s
-  have hone : (game n a b k).payoff i (Function.update (fun j => σ j h) i s) =
-      s.val * (a - b * (totalOutput σ h - (σ i h).val + s.val) - k) := by
-    rw [game_payoff_update, profit_update]
-    rfl
-  rw [← Finset.mul_sum] at hrest
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), hone] at hall
-  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast i.pos.ne'
-  have hQ : totalOutput σ h = (l + z) * ((a - k) / b) := by
-    rw [hl, hz]
-    field_simp
-    ring
-  have hq : (σ i h).val = l * ((a - k) / b) := by
-    rw [hl]
-    field_simp
-  have hs' : s.val = y * ((a - k) / b) := rfl
-  have hrivals : ∑ j ∈ Finset.univ.erase i,
-      (game n a b k).payoff j (Function.update (fun j => σ j h) j s) =
-        (a - k) ^ 2 / b * (y * ((n - 1) * (1 - l) - (n - 2) * z - (n - 1) * y)) := by
-    rw [eq_sub_of_add_eq' hall]
-    change n * (s.val * (a - k - ((n : ℝ) - 1) * b * (totalOutput σ h / n) - b * s.val)) - _ = _
-    rw [hQ, hq, hs']
-    field_simp
-    ring
-  rw [hrivals] at hrest
-  refine le_of_mul_le_mul_left ?_ hu
-  linarith
-
-/-- If collusion is sustained, a cheater's worst value is at most what makes cheating break even. -/
-theorem threat_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+/-- If a worst value of `c` would not deter cheating, some punishment path leaves the cheater less
+than `c`, both as its value and as what it could earn in the first period. -/
+theorem exists_harsh_path (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
-    (hplay : ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) (i : Fin n) {c : ℝ}
+    (hplay : ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) {c : ℝ}
     (hc : 1 / (4 * n) < (1 - δ) * ((n + 1) ^ 2 / (16 * n ^ 2)) + δ * c) :
-    (⨅ h, value (game n a b k) δ σ h i) < ((a - k) ^ 2 / b * c : ℝ) := by
-  by_contra hle
-  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast i.pos.ne'
-  have hu : 0 < (a - k) ^ 2 / b := div_pos (pow_pos (sub_pos.mpr hk) 2) hb
-  have hdev := oneShot_le_value _ hδ0.le hσ (fun h => (not_lt.mp hle).trans (iInf_le _ h)) []
-    ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
-  have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
-  rw [hstart, deviationProfit_eq, value_of_constant hδ0.le hδ1 hplay, collusiveProfit_eq] at hdev
-  have hdev := EReal.coe_le_coe_iff.mp hdev
-  have hD : deviationProfit n a b k = (a - k) ^ 2 / b * ((n + 1) ^ 2 / (16 * n ^ 2)) := by
-    unfold deviationProfit
-    field_simp
-  have hC : collusiveProfit n a b k = (a - k) ^ 2 / b * (1 / (4 * n)) := by
-    unfold collusiveProfit
-    field_simp
-  rw [hD, hC] at hdev
-  linarith [mul_lt_mul_of_pos_left hc hu]
+    ∃ v, 0 ≤ v ∧ ∃ P : PunishmentPath n δ v, 0 ≤ P.A 0 ∧ P.A 0 < c ∧
+      (∀ y, 0 ≤ y → y * (1 - (n - 1) * P.h 0 - y) < c) ∧
+        ∀ t, P.A t + (n - 1) * P.B t ≤ 1 / 4 := by
+  obtain ⟨v, hv0, hv, hpath⟩ := exists_punishmentPath hb hk hn hδ0.le hδ1 hσ hplay
+  have hvc : v < c := lt_of_mul_lt_mul_left (by linarith : δ * v < δ * c) hδ0.le
+  have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
+  obtain ⟨P, hP0, hP, htotal⟩ := hpath ((1 - δ) * (c - v)) (mul_pos hδ' (sub_pos.mpr hvc))
+  refine ⟨v, hv0, P, hv0.trans hP0, ?_, fun y hy => ?_, htotal⟩
+  · linarith [mul_pos hδ0 (sub_pos.mpr hvc)]
+  · have := P.A_dev 0 y hy
+    exact lt_of_mul_lt_mul_left (by linarith) hδ'.le
 
-/-- **Theorem 19, three firms:** sharing the monopoly output in a subgame-perfect equilibrium needs
-`251 / 1000 ≤ δ`. -/
+/-- Suppose that for every `c` above a worst value `V`, some outputs `l` and `z` of the cheater and
+its rival leave the cheater less than `c` to gain and pay both firms enough. This is not possible
+when `δ < 5 / 32`. -/
+theorem two_firms_arithmetic {V : ℝ} (hδ : 1 / 9 ≤ δ) (hδ' : δ < 5 / 32) (hV : V < 13 / 320)
+    (h : ∀ c, V < c → ∃ l z : ℝ, 0 ≤ l ∧ 0 ≤ z ∧ (∀ y, 0 ≤ y → y * (1 - z - y) < c) ∧ ∀ y, 0 ≤ y →
+      (1 - δ) * (y * (1 - l - y)) + (1 + δ) * V ≤
+        (1 - δ) * ((l + z) * (1 - (l + z))) + δ * (1 / 4)) : False := by
+  have hδ1 : 0 < 1 - δ := by linarith
+  -- Bound the rival's output, and then its profit, by expressions that are linear in `c`.
+  have hlinear : ∀ c, V < c → 0 ≤ c → (1 - δ) * (1 / 5 * (2194 / 1000 *
+      (1 - (4 * c / (403 / 1000) + 403 / 1000) / 2) - (597 / 1000) ^ 2 - 1)) + (1 + δ) * V ≤
+        δ * (1 / 4) := by
+    intro c hc hc0
+    obtain ⟨l, z, hl, hz, h1, h2⟩ := h c hc
+    have hz1 : 1 - z ≤ (4 * c / (403 / 1000) + 403 / 1000) / 2 := by
+      rcases le_total z 1 with hz1 | hz1
+      · have := h1 ((1 - z) / 2) (by linarith)
+        linarith [sq_nonneg (1 - z - 403 / 1000)]
+      · linarith
+    have hprofit : (1 - δ) * (1 / 5 * (z ^ 2 + z - 1)) + (1 + δ) * V ≤ δ * (1 / 4) := by
+      rcases le_total l 1 with hl1 | hl1
+      · have := h2 ((1 - l) / 2) (by linarith)
+        linarith [mul_nonneg hδ1.le (sq_nonneg (l - (3 / 5 - 4 / 5 * z)))]
+      · have := h2 0 le_rfl
+        have hgap : 1 / 5 * (z ^ 2 + z - 1) ≤ (l + z) * (l + z - 1) := by
+          nlinarith [mul_nonneg hl hz, mul_nonneg (sub_nonneg.mpr hl1) hl]
+        linarith [mul_le_mul_of_nonneg_left hgap hδ1.le]
+    have htangent : 2194 / 1000 * (1 - (4 * c / (403 / 1000) + 403 / 1000) / 2) -
+        (597 / 1000) ^ 2 - 1 ≤ z ^ 2 + z - 1 := by
+      linarith [sq_nonneg (z - 597 / 1000)]
+    linarith [mul_le_mul_of_nonneg_left htangent hδ1.le]
+  -- What is left holds for every `c` above `V`, so also at `V` itself.
+  have hV0 : 0 ≤ V := by
+    by_contra hneg
+    obtain ⟨_, _, _, _, h1, _⟩ := h (V / 2) (by linarith)
+    have := h1 0 le_rfl
+    linarith
+  have hlimit : (1 - δ) * (1 / 5 * (2194 / 1000 *
+      (1 - (4 * V / (403 / 1000) + 403 / 1000) / 2) - (597 / 1000) ^ 2 - 1)) + (1 + δ) * V ≤
+        δ * (1 / 4) := by
+    refine le_of_forall_pos_le_add fun ε hε => ?_
+    have := hlinear (V + ε / 3) (by linarith) (by linarith)
+    linarith [mul_pos hδ1 hε, mul_pos (by linarith : 0 < δ) hε]
+  have hcoef : 0 < 4388 / 2015 * (1 - δ) - (1 + δ) := by linarith
+  linarith [mul_pos (sub_pos.mpr hV) hcoef]
+
+/-- **Theorem 19, two firms:** two firms need `5 / 32 ≤ δ` to share the monopoly output in a
+subgame-perfect equilibrium. -/
+theorem two_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
+    (hσ : IsSubgamePerfect (game 2 a b k) δ σ)
+    (hplay : ∀ t, play σ [] t = collusiveProfile 2 a b k hb hk.le) : 5 / 32 ≤ δ := by
+  by_contra hlt
+  have hlt := not_le.mp hlt
+  have hlim := leastDiscount_le_of_isRepeatedNash hb hk two_pos hδ0 hδ1 hσ.isRepeatedNash hplay
+  norm_num [leastDiscount] at hlim
+  obtain ⟨v, -, hv, hpath⟩ := exists_punishmentPath hb hk le_rfl hδ0 hδ1 hσ hplay
+  push_cast at hv
+  have hsmall : v < 13 / 320 :=
+    lt_of_mul_lt_mul_left (by linarith : δ * v < δ * (13 / 320)) hδ0
+  refine two_firms_arithmetic hlim hlt hsmall fun c hc => ?_
+  obtain ⟨P, hP0, hP, htotal⟩ := hpath ((1 - δ) * (c - v))
+    (mul_pos (sub_pos.mpr hδ1) (sub_pos.mpr hc))
+  refine ⟨P.l 0, P.h 0, P.l_nonneg 0, P.h_nonneg 0, fun y hy => ?_, fun y hy => ?_⟩
+  · have := P.A_dev 0 y hy
+    push_cast at this
+    exact lt_of_mul_lt_mul_left (by linarith) (sub_pos.mpr hδ1).le
+  · have h1 := P.B_dev 0 y hy
+    have h2 := P.total_eq 0
+    have h3 := mul_le_mul_of_nonneg_left (htotal 1) hδ0
+    push_cast at h1 h2 h3
+    linarith
+
+/-- **Theorem 19, three firms:** three firms need `251 / 1000 ≤ δ` to share the monopoly output in a
+subgame-perfect equilibrium. -/
 theorem three_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game 3 a b k) δ σ)
@@ -173,22 +151,25 @@ theorem three_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ
   have hlt := not_le.mp hlt
   have hlim := leastDiscount_le_of_isRepeatedNash hb hk three_pos hδ0 hδ1 hσ.isRepeatedNash hplay
   norm_num [leastDiscount] at hlim
-  obtain ⟨h, -, hh⟩ := exists_harsh_history (c := 1 / 1600) hb hk hδ0 hδ1 hσ 0
-    (threat_bound hb hk (by linarith) hδ1 hσ hplay 0 (by push_cast; linarith))
-  obtain ⟨l, hl⟩ : ∃ l, l = (σ 0 h).val * b / (a - k) := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = (totalOutput σ h - (σ 0 h).val) * b / (a - k) := ⟨_, rfl⟩
-  have hl0 : 0 ≤ l := hl ▸ div_nonneg (mul_nonneg (σ 0 h).property hb.le) (sub_pos.mpr hk).le
-  rw [← hz] at hh
+  obtain ⟨v, hv0, P, hA0, -, hh, htotal⟩ := exists_harsh_path (c := 1 / 1600) hb hk (by norm_num)
+    (by linarith) hδ1 hσ hplay (by push_cast; linarith)
+  obtain ⟨l, hl⟩ : ∃ l, l = P.l 0 := ⟨_, rfl⟩
+  obtain ⟨z, hz⟩ : ∃ z, z = 2 * P.h 0 := ⟨_, rfl⟩
+  have hl0 : 0 ≤ l := hl ▸ P.l_nonneg 0
   have hz95 : 19 / 20 < z := by
     by_contra hz'
     have := hh ((1 - z) / 2) (by linarith)
+    push_cast at this
     nlinarith
-  have hx : l + z = totalOutput σ h * b / (a - k) := by
+  have hbound : ∀ y, 0 ≤ y → (1 - δ) * (y * (2 * (1 - l) - z - 2 * y)) ≤
+      (1 - δ) * ((l + z) * (1 - (l + z))) + δ * (1 / 4) := by
+    intro y hy
+    have h1 := P.B_dev 0 y hy
+    have h2 := P.total_eq 0
+    have h3 := mul_le_mul_of_nonneg_left (htotal 1) hδ0
+    push_cast at h1 h2 h3
     rw [hl, hz]
-    ring
-  have hbound := fun y hy => punishers_bound (y := y) hb hk hδ0 hδ1 hσ 0 h hy
-    (fun _ hw => total_value_le hb hk hδ0 hδ1 h hx hw) hl hz
-  push_cast at hbound
+    linarith [mul_nonneg hδ0 hv0]
   rcases le_total (l + z / 2) 1 with hl1 | hl1
   · have := hbound ((1 - l - z / 2) / 2) (by linarith)
     have hgap : 9 / 100 ≤ (1 - l - z / 2) ^ 2 / 2 - (l + z) * (1 - (l + z)) := by

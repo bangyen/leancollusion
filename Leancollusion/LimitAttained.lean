@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.CredibleThreats
-public import Leancollusion.TwoFirms
+public import Leancollusion.TargetedCartels
 import Mathlib.Tactic
 
 /-!
@@ -23,7 +23,6 @@ then collusion is too far away to repay them.
 
 ## Theorems
 
-* `next_period_bound`: a firm's value limits what it can earn by cheating next period.
 * `profit_le_of_small_gain`: a bound on total profit from what a cheater could earn.
 * `four_firms_arithmetic`: the numeric inequality behind the four-firm bound.
 * `four_firms_bound`: four firms need `3601 / 10000 ≤ δ`, and not just `9 / 25`.
@@ -37,45 +36,6 @@ namespace Leancollusion
 open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k δ : ℝ}
-
-/-- Let `l` and `z` be the output of firm `i` and of its rivals after `h`, and `z'` that of its
-rivals one period later, in units of `(a - k) / b`. If firm `i`'s value is below `c`, in units of
-`(a - k) ^ 2 / b`, it cannot earn much by any choice `y` one period later. -/
-theorem next_period_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ) (i : Fin n)
-    {h g : History fun _ : Fin n => {q : ℝ // 0 ≤ q}} (hg : g = (fun j => σ j h) :: h)
-    {l z z' y c : ℝ} (hy : 0 ≤ y) (hl : l = (σ i h).val * b / (a - k))
-    (hz : z = (totalOutput σ h - (σ i h).val) * b / (a - k))
-    (hz' : z' = (totalOutput σ g - (σ i g).val) * b / (a - k))
-    (hc : value (game n a b k) δ σ h i < ((a - k) ^ 2 / b * c : ℝ)) :
-    (1 - δ) * (l * (1 - (l + z))) + δ * ((1 - δ) * (y * (1 - z' - y))) < c := by
-  have hm : 0 < a - k := sub_pos.mpr hk
-  have hm' := hm.ne'
-  have hu : 0 < (a - k) ^ 2 / b := by positivity
-  obtain ⟨w, hw⟩ := exists_real_value hb hδ0 hδ1 hσ g i
-  have hdev := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0 hδ1 hσ h i) g
-    (scaled a b k hb hk.le y hy)
-  rw [hw, mul_zero, add_zero] at hdev
-  have hdev := EReal.coe_le_coe_iff.mp hdev
-  rw [value_succ _ hδ0 σ h i (hg ▸ hw)] at hc
-  have hc := EReal.coe_lt_coe_iff.mp hc
-  have h1 : (game n a b k).payoff i (Function.update (fun j => σ j g) i
-      (scaled a b k hb hk.le y hy)) = (a - k) ^ 2 / b * (y * (1 - z' - y)) := by
-    rw [game_payoff_update, profit_update, hz']
-    change y * ((a - k) / b) * (a - b * (totalOutput σ g - (σ i g).val + y * ((a - k) / b)) - k) = _
-    field_simp
-    ring
-  have h2 : (game n a b k).payoff i (fun j => σ j h) =
-      (a - k) ^ 2 / b * (l * (1 - (l + z))) := by
-    change (σ i h).val * (a - b * totalOutput σ h - k) = _
-    rw [hl, hz]
-    field_simp
-    ring
-  rw [h1] at hdev
-  rw [h2] at hc
-  refine lt_of_mul_lt_mul_left ?_ hu.le
-  linarith [mul_le_mul_of_nonneg_left hdev hδ0]
 
 /-- If total output `x` is at least `1 - t`, total profit is at most a quadratic in `t`. The bound
 is sharpest at `t = κ`. -/
@@ -151,55 +111,43 @@ theorem four_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ 
   have hlt := not_le.mp hlt
   have hlim := leastDiscount_le_of_isRepeatedNash hb hk four_pos hδ0 hδ1 hσ.isRepeatedNash hplay
   norm_num [leastDiscount] at hlim
-  have hm : 0 < a - k := sub_pos.mpr hk
-  obtain ⟨h, hval, hh⟩ := exists_harsh_history (c := 1 / 35344) hb hk hδ0 hδ1 hσ 0
-    (threat_bound hb hk (by linarith) hδ1 hσ hplay 0 (by push_cast; linarith))
-  obtain ⟨g, hg⟩ : ∃ g, g = (fun j => σ j h) :: h := ⟨_, rfl⟩
-  obtain ⟨l, hl⟩ : ∃ l, l = (σ 0 h).val * b / (a - k) := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = (totalOutput σ h - (σ 0 h).val) * b / (a - k) := ⟨_, rfl⟩
-  obtain ⟨z', hz'⟩ : ∃ z', z' = (totalOutput σ g - (σ 0 g).val) * b / (a - k) := ⟨_, rfl⟩
-  obtain ⟨x, hx⟩ : ∃ x, x = totalOutput σ g * b / (a - k) := ⟨_, rfl⟩
-  have hl0 : 0 ≤ l := hl ▸ div_nonneg (mul_nonneg (σ 0 h).property hb.le) hm.le
-  have hzx : z' ≤ x := by
-    rw [hz', hx]
-    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (sub_le_self _ (σ 0 g).property) hb.le) hm.le
-  rw [← hz] at hh
+  obtain ⟨v, hv0, P, hA0, hA, hh, htotal⟩ := exists_harsh_path (c := 1 / 35344) hb hk
+    (by norm_num) (by linarith) hδ1 hσ hplay (by push_cast; linarith)
+  have hδv := mul_nonneg hδ0 hv0
+  obtain ⟨l, hl⟩ : ∃ l, l = P.l 0 := ⟨_, rfl⟩
+  obtain ⟨z, hz⟩ : ∃ z, z = 3 * P.h 0 := ⟨_, rfl⟩
+  obtain ⟨z', hz'⟩ : ∃ z', z' = 3 * P.h 1 := ⟨_, rfl⟩
+  obtain ⟨x, hx⟩ : ∃ x, x = P.l 1 + 3 * P.h 1 := ⟨_, rfl⟩
+  have hl0 : 0 ≤ l := hl ▸ P.l_nonneg 0
+  have hzx : z' ≤ x := by linarith [P.l_nonneg 1]
   have hz94 : 93 / 94 < z := by
     by_contra hz''
     have := hh ((1 - z) / 2) (by linarith)
+    push_cast at this
     nlinarith
-  -- Total value, looking two periods ahead.
-  have hlz : l + z = totalOutput σ h * b / (a - k) := by
-    rw [hl, hz]
-    ring
-  have hB : ∀ w : Fin 4 → ℝ, (∀ j, value (game 4 a b k) δ σ h j = w j) → ∑ j, w j ≤
-      (a - k) ^ 2 / b * ((1 - δ) * ((l + z) * (1 - (l + z))) +
-        δ * ((1 - δ) * (x * (1 - x)) + δ * (1 / 4))) := by
-    intro w hw
-    choose w' hw' using fun j => exists_real_value hb hδ0 hδ1 hσ g j
-    have hrec : ∀ j, w j = (1 - δ) * (game 4 a b k).payoff j (fun j => σ j h) + δ * w' j :=
-      fun j => EReal.coe_eq_coe_iff.mp
-        ((hw j).symm.trans (value_succ _ hδ0 σ h j (hg ▸ hw' j)))
-    have htoday : ∑ j, (game 4 a b k).payoff j (fun j => σ j h) =
-        (a - k) ^ 2 / b * ((l + z) * (1 - (l + z))) := by
-      have hm' := hm.ne'
-      change ∑ j, (σ j h).val * (a - b * totalOutput σ h - k) = _
-      rw [← Finset.sum_mul, hlz]
-      change totalOutput σ h * _ = _
-      field_simp
-      ring
-    simp only [hrec, Finset.sum_add_distrib, ← Finset.mul_sum, htoday]
-    linarith [mul_le_mul_of_nonneg_left (total_value_le hb hk hδ0 hδ1 g hx hw') hδ0]
-  have hbound := fun y hy => punishers_bound (y := y) hb hk hδ0 hδ1 hσ 0 h hy hB hl hz
-  push_cast at hbound
+  -- What the rivals would gain by cutting back, looking two periods ahead.
+  have hbound : ∀ y, 0 ≤ y → (1 - δ) * (y * (3 * (1 - l) - 2 * z - 3 * y)) ≤
+      (1 - δ) * ((l + z) * (1 - (l + z))) + δ * ((1 - δ) * (x * (1 - x)) + δ * (1 / 4)) := by
+    intro y hy
+    have h1 := P.B_dev 0 y hy
+    have h2 := P.total_eq 0
+    have h3 := congrArg (δ * ·) (P.total_eq 1)
+    have h4 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (htotal 2) hδ0) hδ0
+    push_cast at h1 h2 h3 h4
+    rw [hl, hz, hx]
+    linarith
   -- The cheater has little to gain next period either, which limits total profit then.
   obtain ⟨t, htz, hgain⟩ : ∃ t, 1 - x ≤ t ∧
       (1 - δ) * (l * (1 - (l + z))) + δ * ((1 - δ) * (t ^ 2 / 4)) < 1 / 35344 := by
     refine ⟨max 0 (1 - z'), le_max_of_le_right (by linarith), ?_⟩
-    have hnext := next_period_bound (y := max 0 (1 - z') / 2) hb hk hδ0 hδ1 hσ 0 hg
-      (div_nonneg (le_max_left _ _) two_pos.le) hl hz hz' hval
-    rcases max_cases 0 (1 - z') with ⟨h0, _⟩ | ⟨h0, _⟩ <;> rw [h0] at hnext ⊢ <;> linarith
+    have h1 := P.A_eq 0
+    have h2 := mul_le_mul_of_nonneg_left (P.A_dev 1 (max 0 (1 - z') / 2)
+      (div_nonneg (le_max_left _ _) two_pos.le)) hδ0
+    have h3 := mul_nonneg hδ0 hδv
+    push_cast at h1 h2
+    rw [hl, hz]
+    rcases max_cases 0 (1 - z') with ⟨h0, _⟩ | ⟨h0, _⟩ <;> rw [h0] at h2 ⊢ <;>
+      rw [hz'] at * <;> linarith
   -- Combine the two periods. What is left is an inequality in `l` and `z`.
   have hcombine : ∀ β κ y : ℝ, 0 < κ → κ ≤ 1 / 2 → β * (2 * κ) = 1 - 2 * κ → 0 ≤ β → 0 ≤ y →
       (1 - δ) * (y * (3 * (1 - l) - 2 * z - 3 * y) + (l + z) * (l + z - 1) -
@@ -210,7 +158,6 @@ theorem four_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ 
     have h2 := mul_le_mul_of_nonneg_left (profit_le_of_small_gain htz hκ hκ' hβ)
       (mul_nonneg hδ0 (sub_nonneg.mpr hδ1.le))
     have h3 := mul_le_mul_of_nonneg_left hgain.le (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) hβ0)
-    norm_num at h1
     linarith
   exact four_firms_arithmetic hl0 hz94 hlim hlt hcombine
 

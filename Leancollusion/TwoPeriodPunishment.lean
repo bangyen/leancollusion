@@ -5,32 +5,20 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.Payoffs
-public import Leancollusion.RepeatedCollusion
-public import Leancollusion.TargetedPunishment
+public import Leancollusion.PunishmentPath
 import Mathlib.Tactic
 
 /-!
 # Two-period punishments that single out the cheater
 
 After a firm cheats on collusion, it produces `l₀` and then `l₁`, while every other firm produces
-`h₀` and then `h₁`. After that everyone returns to collusion. Quantities are in units of
-`(a - k) / b` and profits in units of `(a - k) ^ 2 / b`, so whether this works comes down to five
-inequalities in numbers.
-
-## Definitions
-
-* `twoPeriodPath`: collusion, and the punishment of each firm.
-* `twoPeriodValue`: each firm's value along those paths.
+`h₀` and then `h₁`. After that everyone returns to collusion. This is a punishment path, so whether
+it works comes down to five inequalities in numbers.
 
 ## Theorems
 
-* `twoPeriod_isSubgamePerfect`: the five inequalities make the punishment subgame perfect.
-
-## References
-
-* Dilip Abreu (1988), *On the Theory of Infinitely Repeated Games with Discounting*, Econometrica
-  56(2), 383-396.
+* `best_reply_le`: a quadratic bound on the profit from any departure.
+* `twoPeriod_sustainable`: the five inequalities are enough to sustain the monopoly output.
 -/
 
 @[expose] public section
@@ -41,29 +29,15 @@ open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k δ : ℝ}
 
-/-- Collude, and after firm `i` departs, make it produce `l₀` and then `l₁` while the others produce
-`h₀` and then `h₁`. -/
-noncomputable def twoPeriodPath (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a)
-    (l₀ h₀ l₁ h₁ : {q : ℝ // 0 ≤ q}) : Option (Fin n) → ℕ → Fin n → {q : ℝ // 0 ≤ q}
-  | none, _ => collusiveProfile n a b k hb hk
-  | some i, 0 => Function.update (uniformProfile n (scaled a b k hb hk h₀ h₀.property)) i
-      (scaled a b k hb hk l₀ l₀.property)
-  | some i, 1 => Function.update (uniformProfile n (scaled a b k hb hk h₁ h₁.property)) i
-      (scaled a b k hb hk l₁ l₁.property)
-  | some _, _ + 2 => collusiveProfile n a b k hb hk
+/-- When a firm's rivals produce `s`, no quantity `y` earns it more than its best reply does. -/
+theorem best_reply_le (s y : ℝ) : y * (1 - s - y) ≤ (1 - s) ^ 2 / 4 := by
+  linarith [sq_nonneg (1 - s - 2 * y)]
 
-/-- Values along those paths. When a punishment starts, `vl` is the cheater's value and `vh` that of
-the others. One period later they are `wl` and `wh`. -/
-noncomputable def twoPeriodValue (n : ℕ) (u vl vh wl wh : ℝ) : Option (Fin n) → ℕ → Fin n → ℝ
-  | none, _, _ => u * (1 / (4 * n))
-  | some i, 0, j => u * if j = i then vl else vh
-  | some i, 1, j => u * if j = i then wl else wh
-  | some _, _ + 2, _ => u * (1 / (4 * n))
-
-/-- The punishment is subgame perfect if cheating does not pay on collusion, and does not pay the
-cheater or any other firm in either period of the punishment. -/
-theorem twoPeriod_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (l₀ h₀ l₁ h₁ : {q : ℝ // 0 ≤ q}) {vl vh wl wh : ℝ}
+/-- The punishment sustains the monopoly output if cheating does not pay on collusion, and does not
+pay the cheater or any other firm in either period of the punishment. When a punishment starts, `vl`
+is the cheater's value and `vh` that of the others. One period later they are `wl` and `wh`. -/
+theorem twoPeriod_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {l₀ h₀ l₁ h₁ vl vh wl wh : ℝ} (hl₀0 : 0 ≤ l₀) (hh₀0 : 0 ≤ h₀) (hl₁0 : 0 ≤ l₁) (hh₁0 : 0 ≤ h₁)
     (hwl : wl = (1 - δ) * (l₁ * (1 - l₁ - (n - 1) * h₁)) + δ * (1 / (4 * n)))
     (hwh : wh = (1 - δ) * (h₁ * (1 - l₁ - (n - 1) * h₁)) + δ * (1 / (4 * n)))
     (hvl : vl = (1 - δ) * (l₀ * (1 - l₀ - (n - 1) * h₀)) + δ * wl)
@@ -73,108 +47,64 @@ theorem twoPeriod_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ0 : 0 ≤ δ)
     (hh₀ : (1 - δ) * ((1 - ((n - 2) * h₀ + l₀)) ^ 2 / 4) + δ * vl ≤ vh)
     (hl₁ : (1 - δ) * ((1 - (n - 1) * h₁) ^ 2 / 4) + δ * vl ≤ wl)
     (hh₁ : (1 - δ) * ((1 - ((n - 2) * h₁ + l₁)) ^ 2 / 4) + δ * vl ≤ wh) :
-    IsSubgamePerfect (game n a b k) δ
-      (simpleStrategy (twoPeriodPath n a b k hb hk l₀ h₀ l₁ h₁)) := by
-  have hδ' : 0 ≤ 1 - δ := by linarith
-  set u := (a - k) ^ 2 / b with hu
-  have hu0 : 0 ≤ u := div_nonneg (sq_nonneg _) hb.le
-  have hcoll : ∀ j, (game n a b k).payoff j (collusiveProfile n a b k hb hk) =
-      u * (1 / (4 * n)) := by
-    intro j
-    have hn : (n : ℝ) ≠ 0 := by exact_mod_cast j.pos.ne'
-    rw [collusiveProfit_eq, collusiveProfit, hu]
-    field_simp
-  -- Profits along the punishment, and bounds on what a departure from it earns.
-  have hcheat : ∀ (l h : {q : ℝ // 0 ≤ q}) (i : Fin n), (game n a b k).payoff i
-      (Function.update (uniformProfile n (scaled a b k hb hk h h.property)) i
-        (scaled a b k hb hk l l.property)) = u * (l * (1 - l - (n - 1) * h)) := by
-    intro l h i
-    rw [cheater_payoff, hu]
-    simp only [scaled]
+    ∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
+      IsSubgamePerfect (game n a b k) δ σ ∧
+        ∀ t, play σ [] t = collusiveProfile n a b k hb hk := by
+  have hδ' : 0 ≤ 1 - δ := sub_nonneg.mpr hδ1.le
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hdev : ∀ {s w : ℝ}, (1 - δ) * ((1 - s) ^ 2 / 4) + δ * vl ≤ w → ∀ y, 0 ≤ y →
+      (1 - δ) * (y * (1 - s - y)) + δ * vl ≤ w := fun h y _ =>
+    (add_le_add_left (mul_le_mul_of_nonneg_left (best_reply_le _ y) hδ') _).trans h
+  have hcollude : ∀ s : ℝ, s = (n - 1) / (2 * n) →
+      (1 - δ) * ((1 - s) ^ 2 / 4) + δ * vl ≤ 1 / (4 * n) := by
+    intro s hs
+    refine le_trans (le_of_eq ?_) hc
+    rw [hs]
     field_simp
     ring
-  have hother : ∀ (l h : {q : ℝ // 0 ≤ q}) {i j : Fin n}, j ≠ i → (game n a b k).payoff j
-      (Function.update (uniformProfile n (scaled a b k hb hk h h.property)) i
-        (scaled a b k hb hk l l.property)) = u * (h * (1 - l - (n - 1) * h)) := by
-    intro l h i j hij
-    rw [other_eq_update _ _ hij, other_payoff _ _ _ hij, hu]
-    simp only [scaled]
+  have hflat : 1 / (4 * (n : ℝ)) = (1 - δ) * (1 / (2 * n) * (1 - 1 / (2 * n) -
+      (n - 1) * (1 / (2 * n)))) + δ * (1 / (4 * n)) := by
     field_simp
     ring
-  have hcheatDev : ∀ (l h x : {q : ℝ // 0 ≤ q}) (i : Fin n), (game n a b k).payoff i
-      (Function.update (Function.update (uniformProfile n (scaled a b k hb hk h h.property)) i
-        (scaled a b k hb hk l l.property)) i x) ≤ u * ((1 - (n - 1) * h) ^ 2 / 4) := by
-    intro l h x i
-    rw [Function.update_idem, cheater_payoff]
-    refine le_trans (le_of_eq ?_) (reply_le hb _ x.val)
-    simp only [scaled]
-    ring
-  have hotherDev : ∀ (l h x : {q : ℝ // 0 ≤ q}) {i j : Fin n}, j ≠ i → (game n a b k).payoff j
-      (Function.update (Function.update (uniformProfile n (scaled a b k hb hk h h.property)) i
-        (scaled a b k hb hk l l.property)) j x) ≤
-          u * ((1 - ((n - 2) * h + l)) ^ 2 / 4) := by
-    intro l h x i j hij
-    rw [other_payoff _ _ _ hij]
-    refine le_trans (le_of_eq ?_) (reply_le hb _ x.val)
-    simp only [scaled]
-    ring
-  -- Each constraint is one of the five inequalities, multiplied by `u`.
-  have hscale : ∀ {x d v : ℝ}, x ≤ u * d → (1 - δ) * d + δ * vl ≤ v →
-      (1 - δ) * x + δ * (u * vl) ≤ u * v := by
-    intro x d v hx hd
-    linarith [mul_le_mul_of_nonneg_left hx hδ', mul_le_mul_of_nonneg_left hd hu0]
-  refine simpleStrategy_isSubgamePerfect _ hδ0 hδ1 (W := twoPeriodValue n u vl vh wl wh) ?_ ?_ ?_
-  · rintro (_ | i) (_ | _ | t) j <;> simp only [twoPeriodValue, twoPeriodPath, hcoll]
-    · ring
-    · ring
-    · ring
-    · by_cases hij : j = i
-      · subst hij
-        rw [hcheat, ite_eq_left rfl, ite_eq_left rfl, hvl]
-        ring
-      · rw [hother _ _ hij, ite_eq_right hij, ite_eq_right hij, hvh]
-        ring
-    · by_cases hij : j = i
-      · subst hij
-        rw [hcheat, ite_eq_left rfl, hwl]
-        ring
-      · rw [hother _ _ hij, ite_eq_right hij, hwh]
-        ring
-    · ring
-  · refine fun j => ⟨|u * (1 / (4 * n))| + |u * vl| + |u * vh| + |u * wl| + |u * wh|, ?_⟩
-    have h1 := abs_nonneg (u * (1 / (4 * n)))
-    have h2 := abs_nonneg (u * vl)
-    have h3 := abs_nonneg (u * vh)
-    have h4 := abs_nonneg (u * wl)
-    have h5 := abs_nonneg (u * wh)
-    rintro (_ | i) (_ | _ | t) <;> simp only [twoPeriodValue] <;> try split_ifs
-    all_goals linarith
-  · have hcollude : ∀ j x, (1 - δ) * (game n a b k).payoff j
-        (Function.update (collusiveProfile n a b k hb hk) j x) +
-          δ * twoPeriodValue n u vl vh wl wh (some j) 0 j ≤ u * (1 / (4 * n)) := by
-      intro j x
-      have hn : (n : ℝ) ≠ 0 := by exact_mod_cast j.pos.ne'
-      have hD : deviationProfit n a b k = u * ((n + 1) ^ 2 / (16 * n ^ 2)) := by
-        rw [deviationProfit, hu]
-        field_simp
-      simp only [twoPeriodValue, ite_true]
-      exact hscale (hD ▸ deviation_le hb hk j x) hc
-    rintro (_ | i) (_ | _ | t) j x
-    · exact hcollude j x
-    · exact hcollude j x
-    · exact hcollude j x
-    · by_cases hij : j = i
-      · subst hij
-        simp only [twoPeriodPath, twoPeriodValue, ite_true]
-        exact hscale (hcheatDev _ _ x _) hl₀
-      · simp only [twoPeriodPath, twoPeriodValue, ite_true, ite_eq_right hij]
-        exact hscale (hotherDev _ _ x hij) hh₀
-    · by_cases hij : j = i
-      · subst hij
-        simp only [twoPeriodPath, twoPeriodValue, ite_true]
-        exact hscale (hcheatDev _ _ x _) hl₁
-      · simp only [twoPeriodPath, twoPeriodValue, ite_true, ite_eq_right hij]
-        exact hscale (hotherDev _ _ x hij) hh₁
-    · exact hcollude j x
+  let P : PunishmentPath n δ vl := {
+    l := fun | 0 => l₀ | 1 => l₁ | _ + 2 => 1 / (2 * n)
+    h := fun | 0 => h₀ | 1 => h₁ | _ + 2 => 1 / (2 * n)
+    A := fun | 0 => vl | 1 => wl | _ + 2 => 1 / (4 * n)
+    B := fun | 0 => vh | 1 => wh | _ + 2 => 1 / (4 * n)
+    l_nonneg := by rintro (_ | _ | t) <;> first | assumption | positivity
+    h_nonneg := by rintro (_ | _ | t) <;> first | assumption | positivity
+    A_eq := by rintro (_ | _ | t) <;> assumption
+    B_eq := by rintro (_ | _ | t) <;> assumption
+    A_dev := by
+      rintro (_ | _ | t)
+      · exact hdev hl₀
+      · exact hdev hl₁
+      · exact hdev (hcollude _ (by ring))
+    B_dev := by
+      rintro (_ | _ | t)
+      · exact hdev hh₀
+      · exact hdev hh₁
+      · exact hdev (hcollude _ (by ring)) }
+  have h1 := abs_nonneg vl
+  have h2 := abs_nonneg vh
+  have h3 := abs_nonneg wl
+  have h4 := abs_nonneg wh
+  have h5 := abs_nonneg (1 / (4 * (n : ℝ)))
+  refine ⟨_, path_isSubgamePerfect hb hk hδ0 hδ1 P rfl
+    (M := |vl| + |vh| + |wl| + |wh| + |1 / (4 * (n : ℝ))|) ?_ ?_ hc, play_simpleStrategy _⟩
+  · rintro (_ | _ | t)
+    · change |vl| ≤ _
+      linarith
+    · change |wl| ≤ _
+      linarith
+    · change |1 / (4 * (n : ℝ))| ≤ _
+      linarith
+  · rintro (_ | _ | t)
+    · change |vh| ≤ _
+      linarith
+    · change |wh| ≤ _
+      linarith
+    · change |1 / (4 * (n : ℝ))| ≤ _
+      linarith
 
 end Leancollusion

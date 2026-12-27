@@ -57,7 +57,8 @@ averagePayoff_eq_of_recursion
 play_simpleStrategy
 value_simpleStrategy
 simpleStrategy_isSubgamePerfect
-twoPeriod_isSubgamePerfect
+path_isSubgamePerfect
+twoPeriod_sustainable
 targeted_sustainable
 targetedDiscount_lt_stickDiscount
 targeted_beats_symmetric
@@ -101,6 +102,7 @@ noisy_iff
 noisy_collusion_iff
 leastDiscount_le_of_isRandomNash
 random_collusion_iff
+exists_punishmentPath
 tendsto_horizonValue
 temporary_iff
 price_war_iff

@@ -26,7 +26,6 @@ departs, and when one firm is singled out for punishment.
 * `uniform_deviation_gap`: how far a deviation falls short of the best one.
 * `uniform_deviation_le`: so no deviation earns more than the best reply.
 * `uniform_bestReply`: and the best reply earns exactly that.
-* `reply_le`: a bound on a firm's profit, given its rivals' total output.
 * `cheater_payoff`: the profit of a firm whose rivals all produce the same quantity.
 * `other_payoff`: the profit of any other firm.
 * `other_eq_update`: a punishment, written as a choice by one of the other firms.
@@ -83,16 +82,6 @@ theorem uniform_bestReply (hb : 0 < b) (q : {q : ℝ // 0 ≤ q}) (i : Fin n)
   have hgap := uniform_deviation_gap (a := a) (k := k) hb q ⟨_, hR⟩ i
   rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hgap
   exact hgap.symm
-
-/-- When a firm's rivals produce `s * (a - k) / b` in total, no quantity earns it more than its best
-reply does. -/
-theorem reply_le (hb : 0 < b) (s x : ℝ) :
-    x * (a - b * (s * ((a - k) / b) + x) - k) ≤ (a - k) ^ 2 / b * ((1 - s) ^ 2 / 4) := by
-  have hgap : (a - k) ^ 2 / b * ((1 - s) ^ 2 / 4) - x * (a - b * (s * ((a - k) / b) + x) - k) =
-      b * (x - (1 - s) * (a - k) / (2 * b)) ^ 2 := by
-    field_simp
-    ring
-  exact sub_nonneg.mp (hgap ▸ mul_nonneg hb.le (sq_nonneg _))
 
 /-- Firm `i`'s profit when it produces `x` and every rival produces `r`. -/
 theorem cheater_payoff (r x : {q : ℝ // 0 ≤ q}) (i : Fin n) :
