@@ -19,8 +19,7 @@ the screen reads zero or more for them, although they do not collude.
 The two prices come from the same equations. Added up over firms, they give a bound on the average
 price in which the qualities no longer appear.
 
-This is about any equilibrium at which somebody buys. That one exists is only shown for equal
-qualities.
+This is about any equilibrium at which somebody buys. Theorem 44 shows that one exists.
 
 ## Theorems
 

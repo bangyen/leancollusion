@@ -19,7 +19,7 @@ the power `γ`. The code calls `γ` `competition_intensity`, and its default is 
 differ in quality `w i`, which multiplies that number.
 
 The model leaves out demand shocks, the limits on prices and the small constant that the
-code adds to prices. Theorems 39 to 43 use it.
+code adds to prices. Theorems 39 to 44 use it.
 
 ## Definitions
 

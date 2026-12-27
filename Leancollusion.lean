@@ -44,6 +44,7 @@ public import Leancollusion.PowerSharesScale
 public import Leancollusion.PriceGap
 public import Leancollusion.PriceNoise
 public import Leancollusion.QualityAverage
+public import Leancollusion.QualityExistence
 public import Leancollusion.QualityShares
 public import Leancollusion.PriceWars
 public import Leancollusion.PunishmentPath

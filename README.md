@@ -13,7 +13,7 @@ benchmarks. Every number in those repos reproduces from seeded scripts.
 
 This repository formalizes the **linear Cournot model**, one of the markets in oligopoly: its
 equilibrium, the markup screen's scale, and when collusion can be sustained. Theorem 16 covers price
-competition. The regulator simulations use a different market. Theorems 39 to 43 are about a
+competition. The regulator simulations use a different market. Theorems 39 to 44 are about a
 simplified version of it, and the others do not apply to it: see the limitations below.
 
 **Notation.** There are n firms with the same constant marginal cost k. At total output Q the price
@@ -196,8 +196,10 @@ stated otherwise there are at least two firms and all strategies are pure.
   proportional to wᵢ/price^γ, where wᵢ > 0 is firm i's quality. In any Nash equilibrium in which
   somebody buys, a firm of higher quality charges at least as much, and the average price is at
   least the Nash price for equal qualities. So the markup screen reads zero or more for competing
-  firms that differ in quality. For γ ≤ 1 the average is at least (a+k)/2. Whether such an
-  equilibrium exists is only shown for equal qualities.
+  firms that differ in quality. For γ ≤ 1 the average is at least (a+k)/2.
+- **Theorem 44** (`Leancollusion.QualityExistence`): such an equilibrium exists, whatever the
+  qualities. The proof uses MathEconLib's existence theorem for games with quasiconcave payoffs.
+  That there is only one is shown just for equal qualities.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -213,7 +215,7 @@ redefined here.
 Please read this before citing anything in this repository.
 
 1. **The regulator simulations are a different game.** Their firms set prices, and by default share
-   customers in proportion to 1/price². Only Theorems 39 to 43 are about that market. They leave out
+   customers in proportion to 1/price². Only Theorems 39 to 44 are about that market. They leave out
    demand shocks, and Theorems 41 and 42 are only about plans to charge a common price. Theorem 41
    covers one kind of punishment and Theorem 42 only rules collusion out. Both are about firms that
    plan ahead forever rather than learn. They also leave out the simulations' limits on prices and
@@ -360,7 +362,7 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/BuyerLoss.lean` — Theorem 36.
 - `Leancollusion/PriceNoise.lean` — Theorem 37.
 - `Leancollusion/ScreenDesign.lean` — Theorem 38.
-- `Leancollusion/PowerShares.lean` — the market in Theorems 39 to 43.
+- `Leancollusion/PowerShares.lean` — the market in Theorems 39 to 44.
 - `Leancollusion/PriceGap.lean` — the equation for the Nash price there.
 - `Leancollusion/DepartureProfit.lean` — the best price against given rivals there.
 - `Leancollusion/QualityShares.lean` — equilibria there when firms differ in quality.
@@ -368,6 +370,7 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/PowerSharesScale.lean` — Theorem 40.
 - `Leancollusion/PowerSharesCollusion.lean` — Theorems 41 and 42.
 - `Leancollusion/QualityAverage.lean` — Theorem 43.
+- `Leancollusion/QualityExistence.lean` — Theorem 44.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.

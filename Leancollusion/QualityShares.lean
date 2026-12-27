@@ -17,7 +17,7 @@ This is the market of the regulator simulations when firms differ in quality, as
 results of `DepartureProfit` apply. In equilibrium each firm's price solves an equation in that
 price and in totals that are the same for all firms.
 
-That an equilibrium exists is only shown for equal qualities, in Theorem 39.
+Theorem 44 shows that an equilibrium exists.
 
 ## Theorems
 
