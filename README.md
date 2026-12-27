@@ -13,7 +13,7 @@ benchmarks. Every number in those repos reproduces from seeded scripts.
 
 This repository formalizes the **linear Cournot model**, one of the markets in oligopoly: its
 equilibrium, the markup screen's scale, and when collusion can be sustained. Theorem 16 covers price
-competition. The regulator simulations use a different market. Theorems 39 to 41 are about a
+competition. The regulator simulations use a different market. Theorems 39 to 42 are about a
 simplified version of it, and the others do not apply to it: see the limitations below.
 
 **Notation.** There are n firms with the same constant marginal cost k. At total output Q the price
@@ -184,6 +184,10 @@ stated otherwise there are at least two firms and all strategies are pure.
   and A = na − (n−1)P. If g(N) ≤ g(P), this is a subgame-perfect equilibrium iff P²(A+k)² ≤ 4((n−1)D
   + P²)(D + kA). For two firms, a = 100 and k = 10, the price 55 needs δ of about 0.243, against
   9/17 for the same plan in Theorem 3.
+- **Theorem 42** (`Leancollusion.PowerSharesCollusion`): whatever the strategies, P can be sustained
+  in a subgame-perfect equilibrium only if the inequality of Theorem 41 holds with g(N) replaced by
+  0. In the same example this rules out δ below about 0.034. Between that and 0.243 the question is
+  open.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -199,15 +203,16 @@ redefined here.
 Please read this before citing anything in this repository.
 
 1. **The regulator simulations are a different game.** Their firms set prices, and by default share
-   customers in proportion to 1/price². Only Theorems 39 to 41 are about that market. They leave out
-   demand shocks and cover only common prices. Theorem 41 covers one kind of punishment, and firms
-   that plan ahead forever rather than learn. They also leave out the simulations' limits on prices
-   and their other rules for demand and shares, such as logit. At the default costs the Nash price
-   for two firms equals the Cournot one (40 for a = 100 and k = 10), but not in general: with k = 20
-   it is 54, against 46.67 for Cournot. No theorem here says what the learning firms in those
-   simulations do, or anything about detection rates there. Theorems 37 and 38 bound error rates
-   only for firms that keep one price in the Cournot model. In Theorem 31 the chance of detection is
-   given and does not come from a screen. In Theorem 33 the authority's threshold is given.
+   customers in proportion to 1/price². Only Theorems 39 to 42 are about that market. They leave out
+   demand shocks and cover only common prices. Theorem 41 covers one kind of punishment and Theorem
+   42 only rules collusion out. Both are about firms that plan ahead forever rather than learn. They
+   also leave out the simulations' limits on prices and their other rules for demand and shares,
+   such as logit. At the default costs the Nash price for two firms equals the Cournot one (40 for a
+   = 100 and k = 10), but not in general: with k = 20 it is 54, against 46.67 for Cournot. No
+   theorem here says what the learning firms in those simulations do, or anything about detection
+   rates there. Theorems 37 and 38 bound error rates only for firms that keep one price in the
+   Cournot model. In Theorem 31 the chance of detection is given and does not come from a screen. In
+   Theorem 33 the authority's threshold is given.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -347,7 +352,7 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/ScreenDesign.lean` — Theorem 38.
 - `Leancollusion/PowerShares.lean` — Theorem 39.
 - `Leancollusion/PowerSharesScale.lean` — Theorem 40.
-- `Leancollusion/PowerSharesCollusion.lean` — Theorem 41.
+- `Leancollusion/PowerSharesCollusion.lean` — Theorems 41 and 42.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.

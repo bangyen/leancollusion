@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # The market of the regulator simulations
 
-Theorems 39 to 41 for two firms and `a = 100`. The default cost there is 10.
+Theorems 39 to 42 for two firms and `a = 100`. The default cost there is 10.
 
 ## Theorems
 
@@ -50,5 +50,12 @@ example : ¬ IsSubgamePerfect (powerGame 2 100 10) (6 / 25)
   rw [power_grimTrigger_isSubgamePerfect_iff two_pos (by norm_num) (by norm_num) (by norm_num) _ _
     (by norm_num) (by norm_num) (by norm_num) default_isNash (by norm_num [marketGain])]
   norm_num [departureCap, marketGain]
+
+/-- Theorem 42: at `3 / 100` no strategies at all sustain the price of 55. -/
+example : ¬ IsSustainable (powerGame 2 100 10) (3 / 100) (samePrice 2 ⟨55, by norm_num⟩) := by
+  intro h
+  have := departureCap_of_isSustainable two_pos (by norm_num) (by norm_num) (by norm_num) _
+    (by norm_num) (by norm_num) h
+  norm_num [departureCap, marketGain] at this
 
 end LeancollusionExamples
