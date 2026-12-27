@@ -125,7 +125,7 @@ theorem exists_punishmentPath (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0
   · have h := oneShot_le_value _ hδ0 hσ (fun g => hlow g i) []
       ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
     have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
-    rw [hstart, deviationProfit_eq, value_of_constant hδ0 hδ1 hplay, collusiveProfit_eq] at h
+    rw [hstart, deviationProfit_eq, value_eq_of_play_eq hδ0 hδ1 hplay, collusiveProfit_eq] at h
     have h := EReal.coe_le_coe_iff.mp h
     have hD : deviationProfit n a b k = u * ((n + 1) ^ 2 / (16 * n ^ 2)) := by
       rw [deviationProfit, hudef]

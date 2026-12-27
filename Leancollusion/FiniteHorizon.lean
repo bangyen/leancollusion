@@ -31,9 +31,9 @@ The general statement is the well-known case of a single stage-game equilibrium.
 
 ## Theorems
 
-* `finite_isSubgamePerfect_iff`: the only subgame-perfect play, for any stage game with one Nash
+* `isFiniteSubgamePerfect_iff`: the only subgame-perfect play, for any stage game with one Nash
   equilibrium.
-* `finite_cournot`: in the Cournot game firms always play the Nash equilibrium.
+* `game_isFiniteSubgamePerfect_iff`: in the Cournot game firms always play the Nash equilibrium.
 
 ## References
 
@@ -66,7 +66,7 @@ def IsFiniteSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : �
 
 /-- If the stage game has a single Nash equilibrium `p`, strategies are subgame perfect over a known
 number of periods iff they play `p` after every history. -/
-theorem finite_isSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ} (hδ : 0 ≤ δ)
+theorem isFiniteSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ} (hδ : 0 ≤ δ)
     {p : ∀ i, A i} (hp : ∀ a, G.IsNash a ↔ a = p) {σ : ∀ i, RepeatedStrategy A i} :
     IsFiniteSubgamePerfect G δ T σ ↔ ∀ h : History A, h.length < T → (fun i => σ i h) = p := by
   classical
@@ -130,11 +130,11 @@ theorem finite_isSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ
 
 /-- **Theorem 18:** with a known last period, firms in the Cournot game play the Nash equilibrium in
 every period, whatever the discount factor. -/
-theorem finite_cournot {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k ≤ a) (hδ : 0 ≤ δ)
+theorem game_isFiniteSubgamePerfect_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k ≤ a) (hδ : 0 ≤ δ)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i} :
     IsFiniteSubgamePerfect (game n a b k) δ T σ ↔
       ∀ h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}, h.length < T →
         (fun i => σ i h) = symmetricProfile n a b k hb hk :=
-  finite_isSubgamePerfect_iff hδ (cournotNash_iff hb hk)
+  isFiniteSubgamePerfect_iff hδ (game_isNash_iff hb hk)
 
 end Leancollusion

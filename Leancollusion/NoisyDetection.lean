@@ -44,8 +44,8 @@ price that depends on a random shock, and their punishments end.
 * `noisyValue_eq`: the recursion that `noisyValue` solves.
 * `averagePayoff_conform`: keeping to the agreement after any first period.
 * `noisy_plan_le`: a condition under which no plan does better.
-* `noisy_iff`: that condition is also necessary.
-* `noisy_collusion_iff`: the threshold for the Cournot game.
+* `noisyPayoff_isBestPlan_iff`: that condition is also necessary.
+* `collusion_isBestPlan_iff`: the threshold for the Cournot game.
 * `one_le_noisyDiscount_iff`: how much noise rules out collusion at any `δ < 1`.
 * `noisyDiscount_perfect`: without noise it is the grim-trigger threshold.
 
@@ -166,9 +166,9 @@ theorem noisy_plan_le (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) (hα1 
 
 /-- Keeping to the agreement is optimal iff the gain `d - pc` from the best departure is at most
 what the likelier alarm costs. -/
-theorem noisy_iff (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hβ0 : 0 ≤ β)
-    (hβ1 : β ≤ 1) (hc : f c = pc) (hd : ∀ y, f y ≤ d) {y : X} (hy : f y = d) (hcd : pc < d) :
-    IsBestPlan δ (noisyPayoff α β pn f c) c ↔
+theorem noisyPayoff_isBestPlan_iff (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hc : f c = pc) (hd : ∀ y, f y ≤ d) {y : X} (hy : f y = d)
+    (hcd : pc < d) : IsBestPlan δ (noisyPayoff α β pn f c) c ↔
         d - pc ≤ δ * ((1 - α) * (d - pc) + (β - α) * (pc - pn)) := by
   classical
   have hpos : 0 < 1 - δ * (1 - α) := by nlinarith [mul_nonneg hδ0 hα0]
@@ -213,7 +213,7 @@ private theorem noisyDenominator_pos {n : ℕ} (hα1 : α < 1) (hαβ : α ≤ �
 
 /-- **Theorem 24:** with false alarms of probability `α` and detection of probability `β`, no firm
 gains by any plan of departures from the monopoly output iff `noisyDiscount n α β ≤ δ`. -/
-theorem noisy_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
+theorem collusion_isBestPlan_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) (hα1 : α < 1) (hαβ : α ≤ β) (hβ1 : β ≤ 1)
     (i : Fin n) :
     IsBestPlan δ (noisyPayoff α β (nashProfit n a b k) (fun y => (game n a b k).payoff i
@@ -221,8 +221,8 @@ theorem noisy_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (h
           (collusiveProfile n a b k hb hk.le i)) (collusiveProfile n a b k hb hk.le i) ↔
       noisyDiscount n α β ≤ δ := by
   have hord := payoff_ordering hb hk hn
-  rw [noisy_iff (d := deviationProfit n a b k) (pc := collusiveProfit n a b k) hδ0 hδ1 hα0 hα1.le
-    (hα0.trans hαβ) hβ1 (by rw [Function.update_eq_self, collusiveProfit_eq])
+  rw [noisyPayoff_isBestPlan_iff (d := deviationProfit n a b k) (pc := collusiveProfit n a b k)
+    hδ0 hδ1 hα0 hα1.le (hα0.trans hαβ) hβ1 (by rw [Function.update_eq_self, collusiveProfit_eq])
     (deviation_le hb hk.le i) (deviationProfit_eq hb hk.le i) hord.2]
   have hgain : 0 < deviationProfit n a b k - collusiveProfit n a b k := sub_pos.mpr hord.2
   have hloss := nash_loss_eq (a := a) (k := k) hb (by omega : 0 < n)

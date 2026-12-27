@@ -36,7 +36,7 @@ that depend on the history, which is what this file adds.
 * `isSubgamePerfect_iff`: subgame perfection as inequalities between values.
 * `isRepeatedNash_iff`: Nash equilibrium as inequalities between values.
 * `isRepeatedNash`: subgame-perfect equilibria are Nash equilibria.
-* `value_of_constant`: the value of playing the same profile in every period.
+* `value_eq_of_play_eq`: the value of playing the same profile in every period.
 -/
 
 @[expose] public section
@@ -127,7 +127,7 @@ theorem IsSubgamePerfect.isRepeatedNash [DecidableEq ι] {G : StrategicGame ι A
   hσ []
 
 /-- If the same profile is played in every period from `h` on, its payoffs are the values. -/
-theorem value_of_constant {G : StrategicGame ι A ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+theorem value_eq_of_play_eq {G : StrategicGame ι A ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i, RepeatedStrategy A i} {h : History A} {c : ∀ i, A i} (hplay : ∀ t, play σ h t = c)
     (i : ι) : value G δ σ h i = (G.payoff i c : ℝ) := by
   rw [value, averagePayoff_eq (u := fun t => G.payoff i (play σ h t)) hδ0 hδ1

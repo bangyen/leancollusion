@@ -31,9 +31,9 @@ some firm is too inefficient to produce, there is still an equilibrium, but no c
 * `slope_of_no_gain`: first-order conditions for a concave quadratic on a half-line.
 * `best_output_iff`: the best output for a given residual demand.
 * `unequal_payoff_update`: profit after a unilateral deviation.
-* `unequal_firstOrder`: equilibrium in terms of first-order conditions.
-* `unequal_unique`: two Nash equilibria are equal.
-* `unequal_existsUnique`: there is exactly one, for any costs.
+* `unequal_isNash_iff_firstOrder`: equilibrium in terms of first-order conditions.
+* `unequal_isNash_unique`: two Nash equilibria are equal.
+* `unequal_existsUnique_isNash`: there is exactly one, for any costs.
 * `sum_unequalQuantity`: total output, from the average cost.
 * `unequal_isNash`: the closed form is an equilibrium.
 * `unequal_isNash_iff`: and the only one.
@@ -123,7 +123,7 @@ theorem unequal_payoff_update (q : Fin n → {q : ℝ // 0 ≤ q}) (i : Fin n) (
   rw [h, profit_update]
 
 /-- A profile is a Nash equilibrium iff total output fixes each firm's quantity in this way. -/
-theorem unequal_firstOrder (hb : 0 < b) (q : Fin n → {q : ℝ // 0 ≤ q}) :
+theorem unequal_isNash_iff_firstOrder (hb : 0 < b) (q : Fin n → {q : ℝ // 0 ≤ q}) :
     (unequalGame n a b k).IsNash q ↔
       ∀ i, b * (q i).val = max 0 (a - k i - b * ∑ j, (q j).val) := by
   rw [StrategicGame.isNash_iff]
@@ -136,7 +136,7 @@ theorem unequal_firstOrder (hb : 0 < b) (q : Fin n → {q : ℝ // 0 ≤ q}) :
   constructor <;> intro h <;> linarith
 
 /-- The game has at most one pure Nash equilibrium, for any costs. -/
-theorem unequal_unique (hb : 0 < b) {q r : Fin n → {q : ℝ // 0 ≤ q}}
+theorem unequal_isNash_unique (hb : 0 < b) {q r : Fin n → {q : ℝ // 0 ≤ q}}
     (hq : (unequalGame n a b k).IsNash q) (hr : (unequalGame n a b k).IsNash r) : q = r := by
   -- Total output solves an equation with an increasing and a decreasing side.
   have key : ∀ {s t : Fin n → {q : ℝ // 0 ≤ q}}, (unequalGame n a b k).IsNash s →
@@ -147,18 +147,19 @@ theorem unequal_unique (hb : 0 < b) {q r : Fin n → {q : ℝ // 0 ≤ q}}
     have hle : b * ∑ j, (s j).val ≤ b * ∑ j, (t j).val := by
       rw [Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_le_sum fun j _ => ?_
-      rw [(unequal_firstOrder hb s).1 hs j, (unequal_firstOrder hb t).1 ht j]
+      rw [(unequal_isNash_iff_firstOrder hb s).1 hs j, (unequal_isNash_iff_firstOrder hb t).1 ht j]
       exact max_le_max le_rfl (by linarith [mul_lt_mul_of_pos_left hlt hb])
     exact not_le.mpr hlt (le_of_mul_le_mul_left hle hb)
   have hsum := le_antisymm (key hq hr) (key hr hq)
   funext i
   apply Subtype.ext
   refine mul_left_cancel₀ hb.ne' ?_
-  rw [(unequal_firstOrder hb q).1 hq i, (unequal_firstOrder hb r).1 hr i, hsum]
+  rw [(unequal_isNash_iff_firstOrder hb q).1 hq i, (unequal_isNash_iff_firstOrder hb r).1 hr i,
+    hsum]
 
 /-- **Theorem 15:** the game has exactly one pure Nash equilibrium, for any costs. Some firms may
 produce nothing in it. -/
-theorem unequal_existsUnique (hb : 0 < b) (k : Fin n → ℝ) :
+theorem unequal_existsUnique_isNash (hb : 0 < b) (k : Fin n → ℝ) :
     ∃! q : Fin n → {q : ℝ // 0 ≤ q}, (unequalGame n a b k).IsNash q := by
   -- Total output is where the firms' best replies add up to it.
   have hM : 0 ≤ (∑ i, max 0 (a - k i)) / b :=
@@ -173,11 +174,11 @@ theorem unequal_existsUnique (hb : 0 < b) (k : Fin n → ℝ) :
         max_le_max le_rfl (sub_le_self _ (Finset.sum_nonneg fun _ _ => le_max_left _ _))
   suffices h : (unequalGame n a b k).IsNash fun i =>
       ⟨max 0 (a - k i - b * Q) / b, div_nonneg (le_max_left _ _) hb.le⟩ from
-    ⟨_, h, fun r hr => unequal_unique hb hr h⟩
+    ⟨_, h, fun r hr => unequal_isNash_unique hb hr h⟩
   have htotal : ∑ j, max 0 (a - k j - b * Q) / b = Q := by
     rw [← Finset.sum_div, div_eq_iff hb.ne']
     linarith
-  refine (unequal_firstOrder hb _).2 fun i => ?_
+  refine (unequal_isNash_iff_firstOrder hb _).2 fun i => ?_
   change b * (max 0 (a - k i - b * Q) / b) =
     max 0 (a - k i - b * ∑ j, max 0 (a - k j - b * Q) / b)
   rw [htotal, mul_div_cancel₀ _ hb.ne']
@@ -196,7 +197,7 @@ theorem sum_unequalQuantity (hb : 0 < b) (hn : 0 < n) :
 /-- If the closed form is nonnegative for every firm, it is a Nash equilibrium. -/
 theorem unequal_isNash (hb : 0 < b) (h0 : ∀ i, 0 ≤ unequalQuantity n a b k i) :
     (unequalGame n a b k).IsNash fun i => ⟨unequalQuantity n a b k i, h0 i⟩ := by
-  refine (unequal_firstOrder hb _).2 fun i => ?_
+  refine (unequal_isNash_iff_firstOrder hb _).2 fun i => ?_
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast i.pos.ne'
   have hfoc : a - k i - b * ∑ j, unequalQuantity n a b k j = b * unequalQuantity n a b k i := by
     rw [sum_unequalQuantity hb i.pos]
@@ -210,6 +211,6 @@ theorem unequal_isNash (hb : 0 < b) (h0 : ∀ i, 0 ≤ unequalQuantity n a b k i
 theorem unequal_isNash_iff (hb : 0 < b) (h0 : ∀ i, 0 ≤ unequalQuantity n a b k i)
     (q : Fin n → {q : ℝ // 0 ≤ q}) :
     (unequalGame n a b k).IsNash q ↔ q = fun i => ⟨unequalQuantity n a b k i, h0 i⟩ :=
-  ⟨fun hq => unequal_unique hb hq (unequal_isNash hb h0), fun h => h ▸ unequal_isNash hb h0⟩
+  ⟨fun hq => unequal_isNash_unique hb hq (unequal_isNash hb h0), fun h => h ▸ unequal_isNash hb h0⟩
 
 end Leancollusion

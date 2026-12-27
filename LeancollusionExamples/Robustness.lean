@@ -21,13 +21,13 @@ open Filter Leancollusion MathEconLib.Competition.Cournot
 /-- Theorem 16: three firms that compete in prices can sustain the monopoly price of 55 at
 `δ = 7 / 10`. -/
 example : IsSustainable (bertrandGame 3 100 1 10) (7 / 10) (commonPrice 3 55) := by
-  rw [bertrand_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rw [bertrand_isSustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)]
   norm_num
 
 /-- Theorem 16: at `δ = 3 / 5` they cannot even sustain a price of 11. -/
 example : ¬ IsSustainable (bertrandGame 3 100 1 10) (3 / 5) (commonPrice 3 11) := by
-  rw [bertrand_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rw [bertrand_isSustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)]
   norm_num
 
@@ -35,7 +35,7 @@ example : ¬ IsSustainable (bertrandGame 3 100 1 10) (3 / 5) (commonPrice 3 11) 
 not be credible. -/
 example : IsNashSustainable (unequalGame 2 100 1 ![10, 16]) (9 / 10)
     (fun _ => ⟨20, by norm_num⟩) := by
-  rw [sustainable_iff (by norm_num) le_rfl (by norm_num) (by norm_num)]
+  rw [unequal_isNashSustainable_iff (by norm_num) le_rfl (by norm_num) (by norm_num)]
   intro i
   fin_cases i <;> norm_num [bestDeviationProfit, unequalGame, profit, Fin.sum_univ_two]
 
@@ -47,8 +47,10 @@ example : IsRepeatedNash (game 2 100 1 10) (3 / 5) (delayedTrigger 0
     ¬ IsRepeatedNash (game 2 100 1 10) (3 / 5) (delayedTrigger 1
       (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num))
       (symmetricProfile 2 100 1 10 (by norm_num) (by norm_num))) := by
-  rw [slow_detection_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num),
-    slow_detection_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)]
+  rw [delayedTrigger_isRepeatedNash_iff (by norm_num) (by norm_num) le_rfl (by norm_num)
+    (by norm_num),
+    delayedTrigger_isRepeatedNash_iff (by norm_num) (by norm_num) le_rfl (by norm_num)
+      (by norm_num)]
   norm_num [criticalDiscount]
 
 /-- Theorem 24: with false alarms and missed departures of one in ten, two firms need
@@ -66,7 +68,7 @@ example (x : ℕ → {q : ℝ // 0 ≤ q}) :
         (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num)) 0 y))
           (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) 0)
             fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) 0) :=
-  (noisy_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+  (collusion_isBestPlan_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) 0).2 (by norm_num [noisyDiscount]) x
 
 /-- Theorem 25: at `δ = 1 / 10` two firms cannot always earn the monopoly profit, even if one coin
@@ -76,7 +78,7 @@ example : ¬ ∃ σ : Bool → ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : �
       ∀ s : Bool, 0 < (1 / 2 : ℝ) → ∀ t,
       ∑ i, (game 2 100 1 10).payoff i (play (σ s) [] t) =
         (2 : ℕ) * collusiveProfit 2 100 1 10 := by
-  rw [random_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+  rw [exists_isRandomNash_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (fun _ => by norm_num) (by norm_num)]
   norm_num [leastDiscount]
 

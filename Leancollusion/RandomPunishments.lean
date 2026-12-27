@@ -38,7 +38,7 @@ punishments help two to four firms.
 
 * `isRandomNash_iff`: the equilibrium condition as inequalities.
 * `leastDiscount_le_of_isRandomNash`: the limit holds for random strategies.
-* `random_collusion_iff`: and it is exact.
+* `exists_isRandomNash_iff`: and it is exact.
 -/
 
 @[expose] public section
@@ -205,7 +205,7 @@ theorem leastDiscount_le_of_isRandomNash {n : ℕ} {a b k : ℝ} (hb : 0 < b) (h
 
 /-- **Theorem 25:** with at least two firms, some random strategies always earn the monopoly profit
 in a Nash equilibrium of the repeated game iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`. -/
-theorem random_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
+theorem exists_isRandomNash_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {w : Ω → ℝ} (hw0 : ∀ s, 0 ≤ w s) (hw : ∑ s, w s = 1) :
     (∃ σ : Ω → ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
       IsRandomNash (game n a b k) δ w σ ∧ ∀ s, 0 < w s → ∀ t,
@@ -213,7 +213,7 @@ theorem random_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (
           leastDiscount n ≤ δ := by
   refine ⟨fun ⟨_, hσ, hplay⟩ =>
     leastDiscount_le_of_isRandomNash hb hk (by omega) hδ0 hδ1 hw0 hw hσ hplay, fun h => ?_⟩
-  obtain ⟨σ, hσ, hplay⟩ := (collusion_isRepeatedNash_iff hb hk hn hδ0 hδ1).2 h
+  obtain ⟨σ, hσ, hplay⟩ := (collusion_isNashSustainable_iff hb hk hn hδ0 hδ1).2 h
   refine ⟨fun _ => σ, isRandomNash_iff.2 fun i τ => ?_, fun _ _ t => ?_⟩
   · have hsame : ∀ ρ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
         expectedStream (game n a b k) w (fun _ => ρ) i =

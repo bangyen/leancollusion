@@ -119,7 +119,7 @@ theorem value_grimTrigger (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 :
     (c p : ∀ i, A i) (h : History A) (i : ι) :
     value G δ (grimTrigger c p) h i =
       (G.payoff i (if IsCooperative c h then c else p) : ℝ) :=
-  value_of_constant hδ0 hδ1 (play_grimTrigger_eq c p h) i
+  value_eq_of_play_eq hδ0 hδ1 (play_grimTrigger_eq c p h) i
 
 open Classical in
 /-- What a player can get by departing from grim trigger, if the punishment holds the player to `v`

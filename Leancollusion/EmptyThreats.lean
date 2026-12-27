@@ -25,7 +25,7 @@ negative price, since prices are not truncated at zero.
 ## Theorems
 
 * `flood_payoff_le`: no firm earns anything in a flooded market.
-* `collusion_isRepeatedNash_iff`: the exact threshold for any number of firms.
+* `collusion_isNashSustainable_iff`: the exact threshold for any number of firms.
 -/
 
 @[expose] public section
@@ -46,7 +46,7 @@ theorem flood_payoff_le (hb : 0 < b) {x : {q : ℝ // 0 ≤ q}}
 
 /-- **Theorem 17:** with at least two firms, some Nash equilibrium of the repeated game shares the
 monopoly output in every period iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`. -/
-theorem collusion_isRepeatedNash_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
+theorem collusion_isNashSustainable_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     (IsNashSustainable (game n a b k) δ
         (collusiveProfile n a b k hb hk.le)) ↔ leastDiscount n ≤ δ := by

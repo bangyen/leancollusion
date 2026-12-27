@@ -32,8 +32,8 @@ Their model, where the cartel chooses its price with detection in mind, is not c
 
 ## Theorems
 
-* `enforced_collusion_iff`: when collusion survives an authority.
-* `enforced_collusion_no_fine`: detection without fines works like impatience.
+* `enforcedPayoff_isBestPlan_iff`: when collusion survives an authority.
+* `enforcedPayoff_isBestPlan_iff_of_no_fine`: detection without fines works like impatience.
 * `fine_deters`: an expected fine that no firm is patient enough to accept.
 * `enough_fine_deters`: any chance of detection deters with a high enough fine.
 
@@ -63,15 +63,15 @@ noncomputable def enforcedPayoff (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k �
 
 /-- **Theorem 31:** with detection of probability `ρ` and a fine `F`, no firm gains by any plan of
 departures from the monopoly output iff this holds. -/
-theorem enforced_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (i : Fin n) :
+theorem enforcedPayoff_isBestPlan_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
+    (hδ1 : δ < 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (i : Fin n) :
     IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) ↔
       criticalDiscount n ≤
         δ * (1 - ρ) * (1 - ρ * F / (deviationProfit n a b k - nashProfit n a b k)) := by
   have hord := payoff_ordering hb hk hn
   have hDN : 0 < deviationProfit n a b k - nashProfit n a b k :=
     sub_pos.2 (hord.1.trans hord.2)
-  have h := noisy_iff (δ := δ) (α := ρ) (β := 1) (pn := nashProfit n a b k)
+  have h := noisyPayoff_isBestPlan_iff (δ := δ) (α := ρ) (β := 1) (pn := nashProfit n a b k)
     (pc := collusiveProfit n a b k - ρ * F) (d := deviationProfit n a b k - ρ * F)
     (c := collusiveProfile n a b k hb hk.le i)
     (f := fun y => (game n a b k).payoff i
@@ -91,11 +91,11 @@ theorem enforced_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 
 
 /-- Without fines, a chance `ρ` of detection has the same effect as a discount factor of
 `δ * (1 - ρ)`. -/
-theorem enforced_collusion_no_fine (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
-    (hδ1 : δ < 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (i : Fin n) :
+theorem enforcedPayoff_isBestPlan_iff_of_no_fine (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (i : Fin n) :
     IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ 0 i) (collusiveProfile n a b k hb hk.le i) ↔
       criticalDiscount n ≤ δ * (1 - ρ) := by
-  rw [enforced_collusion_iff hb hk hn hδ0 hδ1 hρ0 hρ1, mul_zero, zero_div, sub_zero, mul_one]
+  rw [enforcedPayoff_isBestPlan_iff hb hk hn hδ0 hδ1 hρ0 hρ1, mul_zero, zero_div, sub_zero, mul_one]
 
 /-- If the expected fine is at least what a firm gains per period by colluding, collusion never
 lasts, however patient the firms are. -/
@@ -108,7 +108,8 @@ theorem fine_deters (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (
   have hDN : 0 < deviationProfit n a b k - nashProfit n a b k :=
     sub_pos.2 (hord.1.trans hord.2)
   have hDC := sub_pos.2 hord.2
-  rw [enforced_collusion_iff hb hk hn hδ0 hδ1 hρ0 hρ1, not_le, ← criticalDiscount_eq hb hk hn,
+  rw [enforcedPayoff_isBestPlan_iff hb hk hn hδ0 hδ1 hρ0 hρ1, not_le,
+    ← criticalDiscount_eq hb hk hn,
     lt_div_iff₀ hDN, mul_assoc, sub_mul, one_mul, div_mul_cancel₀ _ hDN.ne']
   have hw0 : 0 ≤ δ * (1 - ρ) := mul_nonneg hδ0 (sub_nonneg.2 hρ1)
   have hw1 : δ * (1 - ρ) < 1 := (mul_le_of_le_one_right hδ0 (by linarith)).trans_lt hδ1

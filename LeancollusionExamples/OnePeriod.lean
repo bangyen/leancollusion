@@ -27,7 +27,7 @@ open Leancollusion MathEconLib.Competition.Cournot
 /-- Theorem 1: two firms that produce 20 and 40 are not in equilibrium, although they produce the
 Nash total of 60. -/
 example : ¬ (game 2 100 1 10).IsNash ![⟨20, by norm_num⟩, ⟨40, by norm_num⟩] := by
-  rw [cournotNash_iff (by norm_num) (by norm_num)]
+  rw [game_isNash_iff (by norm_num) (by norm_num)]
   intro h
   have := congrArg Subtype.val (congrFun h 0)
   norm_num [symmetricProfile, symmetricQuantity] at this
@@ -35,7 +35,7 @@ example : ¬ (game 2 100 1 10).IsNash ![⟨20, by norm_num⟩, ⟨40, by norm_nu
 /-- Theorem 1: in any equilibrium each of them produces 30. -/
 example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (game 2 100 1 10).IsNash q) (i : Fin 2) :
     (q i).val = 30 := by
-  rw [(cournotNash_iff (by norm_num) (by norm_num) q).1 hq]
+  rw [(game_isNash_iff (by norm_num) (by norm_num) q).1 hq]
   norm_num [symmetricProfile, symmetricQuantity]
 
 /-- Theorem 2: a price of 55 is the monopoly price, and the screen reads 1. The Nash price is 40. -/
@@ -71,7 +71,8 @@ example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 16
 equilibrium it produces nothing, and the other firm produces the monopoly output of 45. -/
 example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 70]).IsNash q) :
     q = ![⟨45, by norm_num⟩, ⟨0, le_rfl⟩] := by
-  refine unequal_unique (by norm_num) hq ((unequal_firstOrder (by norm_num) _).2 fun i => ?_)
+  refine unequal_isNash_unique (by norm_num) hq ((unequal_isNash_iff_firstOrder
+    (by norm_num) _).2 fun i => ?_)
   fin_cases i <;> norm_num [Fin.sum_univ_two]
 
 /-- Theorem 15: a screen that uses the average cost of 13 reads 0 there. -/
@@ -84,7 +85,7 @@ example (q : Fin 2 → {q : ℝ // 0 ≤ q}) (hq : (unequalGame 2 100 1 ![10, 16
 however patient they are. -/
 example (δ : ℝ) (hδ : 0 ≤ δ) (σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i)
     (hσ : IsFiniteSubgamePerfect (game 2 100 1 10) δ 10 σ) (i : Fin 2) : (σ i []).val = 30 := by
-  have h := (finite_cournot (by norm_num) (by norm_num) hδ).1 hσ [] (by norm_num)
+  have h := (game_isFiniteSubgamePerfect_iff (by norm_num) (by norm_num) hδ).1 hσ [] (by norm_num)
   have := congrArg Subtype.val (congrFun h i)
   norm_num [symmetricProfile, symmetricQuantity] at this
   exact this

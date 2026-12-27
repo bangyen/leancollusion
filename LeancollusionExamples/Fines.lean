@@ -26,14 +26,14 @@ open Leancollusion MathEconLib.Competition.Cournot
 example (i : Fin 2) :
     IsBestPlan (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 0 i)
       (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
-  (enforced_collusion_no_fine (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) i).2 (by norm_num [criticalDiscount])
+  (enforcedPayoff_isBestPlan_iff_of_no_fine (by norm_num) (by norm_num) le_rfl (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) i).2 (by norm_num [criticalDiscount])
 
 /-- Theorem 31: a fine of 500 for each firm deters them. -/
 example (i : Fin 2) :
     ¬ IsBestPlan (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 500 i)
         (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) := by
-  rw [enforced_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+  rw [enforcedPayoff_isBestPlan_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)]
   norm_num [criticalDiscount, deviationProfit, nashProfit]
 
@@ -48,7 +48,7 @@ example (i : Fin 2) (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
 example (i : Fin 2) :
     IsBestPlan (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i)
       (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
-  (enforced_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+  (enforcedPayoff_isBestPlan_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) i).2
       (by norm_num [criticalDiscount, deviationProfit, nashProfit])
 
@@ -56,7 +56,7 @@ example (i : Fin 2) :
 example (i : Fin 2) :
     ¬ IsBestPlan (9 / 10) (lenientPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 250 i)
         (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) := by
-  rw [lenient_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+  rw [lenientPayoff_isBestPlan_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)]
   norm_num [criticalDiscount, deviationProfit, nashProfit]
 

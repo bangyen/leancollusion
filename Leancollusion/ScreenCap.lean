@@ -63,7 +63,7 @@ open MathEconLib.Competition.Cournot
 variable {n : ℕ} {a b k δ : ℝ}
 
 /-- A lower bound on the common quantities that pure strategies can sustain. It is exact for Nash
-equilibria of the repeated game, by `leastQuantityAny_isRepeatedNash_iff`. -/
+equilibria of the repeated game, by `uniform_isNashSustainable_iff`. -/
 noncomputable def leastQuantityAny (n : ℕ) (a b k δ : ℝ) : ℝ :=
   (a - k) * (1 - √δ) / (b * (((n : ℝ) + 1) - ((n : ℝ) - 1) * √δ))
 
@@ -89,7 +89,7 @@ theorem security_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 
   have hle := secure_le_value hδ0 hδ1 hσ (fun q hq => (shutdown_payoff q i hq).ge)
     ⟨bestReply n a b k q.val, hq⟩
   have hstart : (fun j => σ j []) = uniformProfile n q := hplay 0
-  rw [hstart, uniform_bestReply hb, value_of_constant hδ0 hδ1 hplay, uniform_payoff, mul_zero,
+  rw [hstart, uniform_bestReply hb, value_eq_of_play_eq hδ0 hδ1 hplay, uniform_payoff, mul_zero,
     add_zero] at hle
   exact EReal.coe_le_coe_iff.mp hle
 

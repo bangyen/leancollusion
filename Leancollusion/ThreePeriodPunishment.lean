@@ -18,7 +18,8 @@ where the last quantities are the collusive ones.
 
 ## Theorems
 
-* `threePeriod_sustainable`: the seven inequalities are enough to sustain the monopoly output.
+* `collusion_isSustainable_of_threePeriod`: the seven inequalities are enough to sustain the
+  monopoly output.
 -/
 
 @[expose] public section
@@ -36,7 +37,8 @@ private theorem best_reply_le (s y : ℝ) : y * (1 - s - y) ≤ (1 - s) ^ 2 / 4 
 /-- The punishment sustains the monopoly output if cheating does not pay on collusion, and does not
 pay the cheater or any other firm in any period of the punishment. In period `t` of the punishment
 `vₜ` is the cheater's value and `wₜ` that of the others. -/
-theorem threePeriod_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+theorem collusion_isSustainable_of_threePeriod (hb : 0 < b) (hk : k ≤ a) (hn : 0 < n) (hδ0 : 0 ≤ δ)
+    (hδ1 : δ < 1)
     {l₀ h₀ l₁ h₁ l₂ h₂ v₀ w₀ v₁ w₁ v₂ w₂ : ℝ} (hl₀ : 0 ≤ l₀) (hh₀ : 0 ≤ h₀) (hl₁ : 0 ≤ l₁)
     (hh₁ : 0 ≤ h₁) (hl₂ : 0 ≤ l₂) (hh₂ : 0 ≤ h₂)
     (hv₂ : v₂ = (1 - δ) * (l₂ * (1 - l₂ - (n - 1) * h₂)) + δ * (1 / (4 * n)))

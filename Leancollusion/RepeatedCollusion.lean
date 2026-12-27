@@ -47,7 +47,7 @@ the linear Cournot game.
 * `incentiveConstraint_iff`: the constraint as a bound on `δ`, for any payoffs.
 * `nash_loss_eq`: the loss from Nash reversion relative to the gain from cheating.
 * `criticalDiscount_eq`: the Cournot payoffs give the threshold.
-* `grimTrigger_sustainability`: the threshold for the Cournot game.
+* `grimTriggerConstraint_iff`: the threshold for the Cournot game.
 
 This file is only about stage-game payoffs. `Leancollusion.SubgamePerfect` shows that the same
 threshold decides whether grim trigger is a subgame-perfect equilibrium of the repeated game.
@@ -217,7 +217,7 @@ def GrimTriggerConstraint (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) (�
 /-- **Theorem 3:** for `δ ≤ 1`, the grim-trigger incentive constraint for sharing the
 joint-monopoly output holds iff `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. The repeated game is in
 `Leancollusion.SubgamePerfect`. -/
-theorem grimTrigger_sustainability (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ : δ ≤ 1) :
+theorem grimTriggerConstraint_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ : δ ≤ 1) :
     GrimTriggerConstraint n a b k hb hk.le δ ↔ criticalDiscount n ≤ δ := by
   have hord := payoff_ordering hb hk hn
   rw [← criticalDiscount_eq hb hk hn, ← incentiveConstraint_iff (hord.1.trans hord.2)]

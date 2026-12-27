@@ -106,7 +106,7 @@ theorem monopoly_output_iff (hb : 0 < b) (hk : k < a) (hn : 5 ≤ n) (hδ0 : 0 �
         ∃ h, totalOutput σ h ≤ monopolyQuantity a b k) ↔ leastDiscount n ≤ δ := by
   refine ⟨fun ⟨σ, hσ, h, hh⟩ =>
     leastDiscount_le_of_totalOutput_le hb hk (by omega) hδ0 hσ hh, fun hδ => ?_⟩
-  obtain ⟨σ, hσ, hplay⟩ := (collusion_sustainable_iff_of_five_le hb hk hn hδ0 hδ1).2 hδ
+  obtain ⟨σ, hσ, hplay⟩ := (collusion_isSustainable_iff_of_five_le hb hk hn hδ0 hδ1).2 hδ
   refine ⟨σ, hσ, [], le_of_eq ?_⟩
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
   have hq : ∀ j, (σ j []).val = collusiveQuantity n a b k := fun j =>

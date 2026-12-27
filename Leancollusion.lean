@@ -45,6 +45,7 @@ public import Leancollusion.RepeatedCollusion
 public import Leancollusion.RepeatedGame
 public import Leancollusion.ScreenCap
 public import Leancollusion.ScreenCapAttained
+public import Leancollusion.ScreenDesign
 public import Leancollusion.SlowDetection
 public import Leancollusion.SmallCartels
 public import Leancollusion.StickAndCarrot

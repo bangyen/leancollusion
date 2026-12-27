@@ -101,7 +101,7 @@ theorem lottery_isNash_iff (hb : 0 < b) (hk : k ≤ a) (L : Fin n → Lottery m)
       rw [hpure, hself]
       exact h
     intro i s hs
-    rw [← (cournotNash_iff hb hk _).1 hnash]
+    rw [← (game_isNash_iff hb hk _).1 hnash]
     exact Subtype.ext (hdraw i s hs)
   · intro h
     refine (StrategicGame.isNash_iff _ _).2 fun i M => ?_

@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # What a screen can and cannot do
 
-Theorems 33 and 35 to 37 for two firms. The Nash price is 40 and the monopoly price is 55.
+Theorems 33 and 35 to 38 for two firms. The Nash price is 40 and the monopoly price is 55.
 -/
 
 @[expose] public section
@@ -63,5 +63,18 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
       μ {ω | markupScreen (averagePrice Q 27 ω) 40 55 ≤ 1 / 2} ≤ ENNReal.ofReal (5 / 100) :=
   enough_periods hP hQ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [longRunVariance])
+
+/-- Theorem 38: if costs are only known to within 5, a threshold of `19 / 36` still works, but now
+it takes 24 periods of independent noise to keep false alarms below 5 percent. -/
+example {Ω : Type*} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+    [MeasureTheory.IsProbabilityMeasure μ] {P : ℕ → Ω → ℝ} {k : ℝ} (hk : |k - 10| ≤ 5)
+    (hP : IsNoisyPrice μ P ((100 + (2 : ℕ) * k) / (((2 : ℕ) : ℝ) + 1)) 25 0) :
+    μ {ω | 19 / 36 < estimatedScreen 2 100 10 (averagePrice P 24 ω)} ≤
+      ENNReal.ofReal (5 / 100) := by
+  have h := robust_false_alarm_le (a' := 100) (η := 0) (T := 24) le_rfl
+    (by norm_num)
+    (by norm_num [errorMargin]) (by norm_num) hk hP le_rfl (by norm_num) (by norm_num)
+  rw [show robustThreshold 2 100 10 0 5 = 19 / 36 by norm_num [robustThreshold]] at h
+  exact h.trans (ENNReal.ofReal_le_ofReal (by norm_num [longRunVariance, errorMargin]))
 
 end LeancollusionExamples

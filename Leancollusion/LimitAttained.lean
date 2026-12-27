@@ -19,7 +19,8 @@ firms.
 
 ## Theorems
 
-* `limit_attained_iff`: the limit is reached iff there are at least five firms.
+* `collusion_isSustainable_leastDiscount_iff`: the limit is reached iff there are at least five
+  firms.
 -/
 
 @[expose] public section
@@ -32,7 +33,7 @@ variable {n : ℕ} {a b k : ℝ}
 
 /-- **Theorem 20:** at the limit of Theorem 6 itself, some subgame-perfect equilibrium shares the
 monopoly output in every period iff there are at least five firms. -/
-theorem limit_attained_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
+theorem collusion_isSustainable_leastDiscount_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
     (IsSustainable (game n a b k) (leastDiscount n)
         (collusiveProfile n a b k hb hk.le)) ↔ 5 ≤ n := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -45,12 +46,12 @@ theorem limit_attained_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
     by_contra hlt
     have hlt := not_le.mp hlt
     interval_cases n
-    · have := two_firms_bound hb hk h0 h1 hσ hplay
+    · have := le_discount_of_two_firms hb hk h0 h1 hσ hplay
       norm_num [leastDiscount] at this
-    · have := three_firms_bound hb hk h0 h1 hσ hplay
+    · have := le_discount_of_three_firms hb hk h0 h1 hσ hplay
       norm_num [leastDiscount] at this
-    · have := four_firms_bound hb hk h0 h1 hσ hplay
+    · have := le_discount_of_four_firms hb hk h0 h1 hσ hplay
       norm_num [leastDiscount] at this
-  · exact fun h5 => (collusion_sustainable_iff_of_five_le hb hk h5 h0 h1).2 le_rfl
+  · exact fun h5 => (collusion_isSustainable_iff_of_five_le hb hk h5 h0 h1).2 le_rfl
 
 end Leancollusion

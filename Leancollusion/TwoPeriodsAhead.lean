@@ -24,8 +24,8 @@ collusion is too far away to repay them.
 ## Theorems
 
 * `two_periods_ahead`: an inequality that any credible punishment satisfies.
-* `three_firms_bound`: three firms need `127 / 500 ≤ δ`.
-* `four_firms_bound`: four firms need `3601 / 10000 ≤ δ`.
+* `le_discount_of_three_firms`: three firms need `127 / 500 ≤ δ`.
+* `le_discount_of_four_firms`: four firms need `3601 / 10000 ≤ δ`.
 -/
 
 @[expose] public section
@@ -130,7 +130,7 @@ private theorem three_firms_arithmetic {l z : ℝ} (hl0 : 0 ≤ l) (hz : 4577 / 
 
 /-- **Theorem 19, three firms:** three firms need `127 / 500 ≤ δ` to share the monopoly output in a
 subgame-perfect equilibrium. -/
-theorem three_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+theorem le_discount_of_three_firms (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game 3 a b k) δ σ)
     (hplay : ∀ t, play σ [] t = collusiveProfile 3 a b k hb hk.le) : 127 / 500 ≤ δ := by
@@ -194,7 +194,7 @@ private theorem four_firms_arithmetic {l z : ℝ} (hl0 : 0 ≤ l) (hz : 93 / 94 
 
 /-- **Theorem 19, four firms:** four firms need `3601 / 10000 ≤ δ` to share the monopoly output in a
 subgame-perfect equilibrium. -/
-theorem four_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+theorem le_discount_of_four_firms (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin 4, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game 4 a b k) δ σ)
     (hplay : ∀ t, play σ [] t = collusiveProfile 4 a b k hb hk.le) : 3601 / 10000 ≤ δ := by

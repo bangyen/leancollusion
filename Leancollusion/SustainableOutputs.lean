@@ -29,7 +29,8 @@ truncated at zero.
 ## Theorems
 
 * `unequal_deviation_le`: no deviation earns more.
-* `sustainable_iff`: the agreements that some Nash equilibrium of the repeated game sustains.
+* `unequal_isNashSustainable_iff`: the agreements that some Nash equilibrium of the repeated game
+  sustains.
 -/
 
 @[expose] public section
@@ -55,7 +56,7 @@ theorem unequal_deviation_le (hb : 0 < b) (q : Fin n → {q : ℝ // 0 ≤ q}) (
 /-- **Theorem 21:** with at least two firms, some Nash equilibrium of the repeated game has the
 firms produce `q` in every period iff no firm gains by its best deviation followed by zero
 forever. -/
-theorem sustainable_iff (hb : 0 < b) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+theorem unequal_isNashSustainable_iff (hb : 0 < b) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (q : Fin n → {q : ℝ // 0 ≤ q}) :
     (IsNashSustainable (unequalGame n a b k) δ q) ↔
         ∀ i, (1 - δ) * bestDeviationProfit a b k q i ≤ (unequalGame n a b k).payoff i q := by
@@ -70,7 +71,7 @@ theorem sustainable_iff (hb : 0 < b) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ
     have hle := secure_le_value hδ0 hδ1 hσ hzero
       ⟨max 0 M / (2 * b), div_nonneg (le_max_left _ _) (by linarith)⟩
     have hstart : (fun j => σ j []) = q := hplay 0
-    rw [hstart, value_of_constant hδ0 hδ1 hplay, mul_zero, add_zero, unequal_payoff_update] at hle
+    rw [hstart, value_eq_of_play_eq hδ0 hδ1 hplay, mul_zero, add_zero, unequal_payoff_update] at hle
     have hbest : max 0 M / (2 * b) * (a - b * (∑ j, (q j).val - (q i).val + max 0 M / (2 * b)) -
         k i) = bestDeviationProfit a b k q i := by
       have hmax : max 0 M * M = max 0 M ^ 2 := by

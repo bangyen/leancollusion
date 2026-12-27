@@ -41,8 +41,8 @@ out here for the linear Cournot game.
 * `leastDiscount_lt_one`: it is below 1.
 * `leastDiscount_le_of_isRepeatedNash`: no equilibrium does better, even with empty threats.
 * `exists_flood`: a punishment quantity that loses a given amount.
-* `exists_isSubgamePerfect`: a punishment that reaches the threshold.
-* `collusion_sustainable_iff`: the exact threshold with at least six firms.
+* `collusion_isSustainable`: a punishment that reaches the threshold.
+* `collusion_isSustainable_iff`: the exact threshold with at least six firms.
 * `leastDiscount_lt_criticalDiscount`: it is strictly below the grim-trigger threshold.
 
 ## References
@@ -96,7 +96,7 @@ theorem leastDiscount_le_of_isRepeatedNash (hb : 0 < b) (hk : k < a) (hn : 0 < n
   have hle := secure_le_value hδ0 hδ1 hσ (fun q hq => (shutdown_payoff q i hq).ge)
     ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
   have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
-  rw [hstart, deviationProfit_eq, value_of_constant hδ0 hδ1 hplay, collusiveProfit_eq, mul_zero,
+  rw [hstart, deviationProfit_eq, value_eq_of_play_eq hδ0 hδ1 hplay, collusiveProfit_eq, mul_zero,
     add_zero] at hle
   exact EReal.coe_le_coe_iff.mp hle
 
@@ -140,7 +140,7 @@ theorem exists_flood (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {L : ℝ}
 
 /-- **Theorem 6, existence:** if firms are patient enough for the punishment to work, some
 subgame-perfect equilibrium shares the monopoly output in every period. -/
-theorem exists_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
+theorem collusion_isSustainable (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
     (hδ : leastDiscount n ≤ δ) (hflood : 4 * n / ((n : ℝ) + 1) ^ 2 ≤ δ) :
     IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk.le) := by
   have hδ0 : 0 ≤ δ := (sq_nonneg _).trans hδ
@@ -179,13 +179,13 @@ theorem exists_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 :
 
 /-- **Theorem 6:** with at least six firms, some subgame-perfect equilibrium shares the monopoly
 output in every period iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`. -/
-theorem collusion_sustainable_iff (hb : 0 < b) (hk : k < a) (hn : 6 ≤ n)
+theorem collusion_isSustainable_iff (hb : 0 < b) (hk : k < a) (hn : 6 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     (IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk.le)) ↔ leastDiscount n ≤ δ := by
   refine ⟨fun ⟨σ, hσ, hplay⟩ =>
     leastDiscount_le_of_isRepeatedNash hb hk (by omega) hδ0 hδ1
       hσ.isRepeatedNash hplay, fun h => ?_⟩
-  refine exists_isSubgamePerfect hb hk (by omega) hδ1 h (le_trans ?_ h)
+  refine collusion_isSustainable hb hk (by omega) hδ1 h (le_trans ?_ h)
   have hn' : (6 : ℝ) ≤ n := by exact_mod_cast hn
   rw [leastDiscount, div_pow]
   refine div_le_div_of_nonneg_right ?_ (by positivity)

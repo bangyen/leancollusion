@@ -87,7 +87,7 @@ theorem collusion_isSubgamePerfect_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     rwa [← criticalDiscount_eq hb hk hn, ← incentiveConstraint_iff (hord.1.trans hord.2)]
   · intro h
     exact grimTrigger_isSubgamePerfect _ hδ0 hδ1 (symmetricProfile_isNash n a b k hb hk.le)
-      ((grimTrigger_sustainability hb hk hn hδ1.le).2 h)
+      ((grimTriggerConstraint_iff hb hk hn hδ1.le).2 h)
 
 /-- A firm that shuts down earns zero, whatever its rivals do. -/
 theorem shutdown_payoff (q : Fin n → {q : ℝ // 0 ≤ q}) (i : Fin n) (hq : q i = ⟨0, le_rfl⟩) :

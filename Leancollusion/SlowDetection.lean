@@ -33,7 +33,7 @@ game.
 * `play_delayedTrigger`: from the start of the game, the target is played.
 * `delayedTrigger_isRepeatedNash`: a sufficient condition in any repeated game.
 * `constraint_of_delayedTrigger`: the condition is also necessary.
-* `slow_detection_iff`: the threshold for the Cournot game.
+* `delayedTrigger_isRepeatedNash_iff`: the threshold for the Cournot game.
 -/
 
 @[expose] public section
@@ -95,7 +95,7 @@ theorem delayedTrigger_isRepeatedNash [DecidableEq ι] (G : StrategicGame ι A �
     (hc : ∀ i, (1 - δ ^ (m + 1)) * d i + δ ^ (m + 1) * v i ≤ G.payoff i c) :
     IsRepeatedNash G δ (delayedTrigger m c p) := by
   refine isRepeatedNash_iff.2 fun i τ => ?_
-  rw [value_of_constant hδ0 hδ1 (play_delayedTrigger c p)]
+  rw [value_eq_of_play_eq hδ0 hδ1 (play_delayedTrigger c p)]
   set σ := Function.update (delayedTrigger m c p) i τ with hσ
   have hδ' : 0 ≤ 1 - δ := sub_nonneg.mpr hδ1.le
   have hstart : delayedBound δ m c (G.payoff i c) (d i) (v i) (historyAfter σ [] 0) =
@@ -210,7 +210,7 @@ theorem constraint_of_delayedTrigger [DecidableEq ι] (G : StrategicGame ι A �
     rw [show t + 1 + m = m + 1 + t by omega] at hdrop
     rw [hplay, ite_eq_right hdrop, ite_eq_right (by omega), Function.update_eq_self]
   have hle := isRepeatedNash_iff.1 hσ i τ
-  rw [value_of_constant hδ0 hδ1 (play_delayedTrigger c p), value,
+  rw [value_eq_of_play_eq hδ0 hδ1 (play_delayedTrigger c p), value,
     averagePayoff_eq_of_switch hδ0 hδ1 (fun t ht => congrArg (G.payoff i) (hearly t ht))
       (fun t => congrArg (G.payoff i) (hlate t))] at hle
   exact EReal.coe_le_coe_iff.mp hle
@@ -218,7 +218,7 @@ theorem constraint_of_delayedTrigger [DecidableEq ι] (G : StrategicGame ι A �
 /-- **Theorem 22:** if departures are noticed `m` periods late, grim trigger with Nash reversion
 sustains the monopoly output in a Nash equilibrium of the repeated game iff `δ ^ (m + 1)` is at
 least the critical discount factor. -/
-theorem slow_detection_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
+theorem delayedTrigger_isRepeatedNash_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     IsRepeatedNash (game n a b k) δ (delayedTrigger m (collusiveProfile n a b k hb hk.le)
       (symmetricProfile n a b k hb hk.le)) ↔ criticalDiscount n ≤ δ ^ (m + 1) := by

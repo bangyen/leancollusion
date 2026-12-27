@@ -35,7 +35,7 @@ constant marginal cost, and only for sharing the monopoly output.
 * `stickAndCarrot_isStronglySymmetric`: the one-period punishments are symmetric in this sense.
 * `value_le_of_isStronglySymmetric`: a bound on a firm's value under symmetric strategies.
 * `exists_stick_of_isStronglySymmetric`: a one-period punishment does as well as any symmetric one.
-* `symmetric_sustainable_iff`: the exact threshold for two to five firms.
+* `exists_isStronglySymmetric_iff`: the exact threshold for two to five firms.
 
 ## References
 
@@ -114,7 +114,7 @@ theorem exists_stick_of_isStronglySymmetric (hb : 0 < b) (hk : k < a) (hn : 2 �
   -- Cheating on collusion must not pay when `v` follows.
   have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
   have hpathval : value (game n a b k) δ σ [] i = (collusiveProfit n a b k : ℝ) := by
-    rw [value_of_constant hδ0 hδ1 hplay, collusiveProfit_eq]
+    rw [value_eq_of_play_eq hδ0 hδ1 hplay, collusiveProfit_eq]
   have hcoll : ∀ y, (1 - δ) * (game n a b k).payoff i
       (Function.update (collusiveProfile n a b k hb hk.le) i y) + δ * v ≤
         collusiveProfit n a b k := by
@@ -189,12 +189,12 @@ theorem exists_stick_of_isStronglySymmetric (hb : 0 < b) (hk : k < a) (hn : 2 �
 
 /-- With two to five firms, some symmetric subgame-perfect equilibrium shares the monopoly output in
 every period iff `(n + 1) ^ 2 / (16 * n) ≤ δ`. -/
-theorem symmetric_sustainable_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hn5 : n ≤ 5)
+theorem exists_isStronglySymmetric_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hn5 : n ≤ 5)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
       IsSubgamePerfect (game n a b k) δ σ ∧ IsStronglySymmetric σ ∧
         ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ↔ stickDiscount n ≤ δ := by
-  rw [← stick_sustainable_iff hb hk hn hn5 hδ0 hδ1]
+  rw [← exists_stick_isSubgamePerfect_iff hb hk hn hn5 hδ0 hδ1]
   exact ⟨fun ⟨_, hσ, hsymm, hplay⟩ =>
       exists_stick_of_isStronglySymmetric hb hk hn hδ0 hδ1 hσ hsymm hplay,
     fun ⟨x, hx⟩ => ⟨_, hx, stickAndCarrot_isStronglySymmetric hb hk.le x,

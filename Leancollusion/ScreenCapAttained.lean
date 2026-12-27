@@ -22,8 +22,8 @@ The punishment has the form in Abreu (1986). The condition on `δ` is worked out
 
 ## Theorems
 
-* `leastQuantityAny_isSubgamePerfect`: patient enough firms attain the cap.
-* `leastQuantityAny_isRepeatedNash_iff`: with empty threats, any firms do.
+* `leastQuantityAny_isSustainable`: patient enough firms attain the cap.
+* `uniform_isNashSustainable_iff`: with empty threats, any firms do.
 
 ## References
 
@@ -40,7 +40,7 @@ open MathEconLib.Competition.Cournot
 variable {n : ℕ} {a b k δ : ℝ}
 
 /-- Patient enough firms attain the cap, by flooding the market for one period after a departure. -/
-theorem leastQuantityAny_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
+theorem leastQuantityAny_isSustainable (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
     (hδ : (((n : ℝ) + 1) / (2 * ((n : ℝ) - 1))) ^ 2 ≤ δ) (q : {q : ℝ // 0 ≤ q})
     (hq : q.val = leastQuantityAny n a b k δ) :
     IsSustainable (game n a b k) δ (uniformProfile n q) := by
@@ -95,13 +95,13 @@ theorem leastQuantityAny_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ 
 
 /-- If threats need not be credible, `leastQuantityAny` is exactly the lowest common quantity below
 Nash that some equilibrium sustains. -/
-theorem leastQuantityAny_isRepeatedNash_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
+theorem uniform_isNashSustainable_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
     (hδ1 : δ < 1) (q : {q : ℝ // 0 ≤ q}) (hq : q.val < symmetricQuantity n a b k) :
-    (IsNashSustainable (game n a b k) δ (uniformProfile n q)) ↔
+    IsNashSustainable (game n a b k) δ (uniformProfile n q) ↔
         leastQuantityAny n a b k δ ≤ q.val := by
   refine ⟨fun ⟨_, hσ, hplay⟩ => leastQuantityAny_le hb hk hn hδ0 hδ1 hσ q hplay, fun h => ?_⟩
   rw [← unequalGame_const]
-  refine (sustainable_iff hb hn hδ0 hδ1 (uniformProfile n q)).2 fun i => ?_
+  refine (unequal_isNashSustainable_iff hb hn hδ0 hδ1 (uniformProfile n q)).2 fun i => ?_
   have hr := bestReply_pos hb hk hn hq
   have hmargin : a - k - b * (∑ j, (uniformProfile n q j).val - (uniformProfile n q i).val) =
       2 * b * bestReply n a b k q.val := by

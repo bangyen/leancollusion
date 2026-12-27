@@ -37,10 +37,10 @@ punishments themselves were found by numerical search and are proved to work her
 
 ## Theorems
 
-* `targeted_sustainable`: the punishments above work.
+* `collusion_isSustainable_of_targetedDiscount_le`: the punishments above work.
 * `targetedDiscount_lt_stickDiscount`: they need less patience than any symmetric strategies.
 * `targeted_beats_symmetric`: so they work where no symmetric strategies do.
-* `collusion_sustainable_iff_of_five_le`: the exact threshold with at least five firms.
+* `collusion_isSustainable_iff_of_five_le`: the exact threshold with at least five firms.
 
 ## References
 
@@ -65,8 +65,8 @@ noncomputable def targetedDiscount : ℕ → ℝ
 
 /-- **Theorem 9:** two to five firms can share the monopoly output in a subgame-perfect equilibrium
 from `targetedDiscount` up, by punishing the cheater. -/
-theorem targeted_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 2 ≤ n) (hn5 : n ≤ 5)
-    (hδ : targetedDiscount n ≤ δ) (hδ1 : δ < 1) :
+theorem collusion_isSustainable_of_targetedDiscount_le (hb : 0 < b) (hk : k ≤ a) (hn : 2 ≤ n)
+    (hn5 : n ≤ 5) (hδ : targetedDiscount n ≤ δ) (hδ1 : δ < 1) :
     IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk) := by
   have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
   interval_cases n <;> simp only [targetedDiscount] at hδ
@@ -75,22 +75,23 @@ theorem targeted_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 2 ≤ n) (hn5 : n
   all_goals have h2 := mul_nonneg h1 hδ0
   all_goals have h3 := mul_nonneg hδ'.le hδ0
   all_goals have h4 := mul_nonneg h2 hδ0
-  · refine threePeriod_sustainable (l₀ := 71 / 625) (h₀ := 2971 / 5000) (l₁ := 3831 / 25000)
+  · refine collusion_isSustainable_of_threePeriod (l₀ := 71 / 625) (h₀ := 2971 / 5000)
+      (l₁ := 3831 / 25000)
       (h₁ := 19679 / 50000) (l₂ := 19709 / 50000) (h₂ := 556 / 3125) hb hk (by norm_num) hδ0 hδ1
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       rfl rfl rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;>
         nlinarith only [h1, h2, h3, h4, hδ', hδ0, hδ]
-  · refine threePeriod_sustainable (l₀ := 0) (h₀ := 102 / 227) (l₁ := 0)
+  · refine collusion_isSustainable_of_threePeriod (l₀ := 0) (h₀ := 102 / 227) (l₁ := 0)
       (h₁ := 88 / 227) (l₂ := 14 / 227) (h₂ := 62 / 227) hb hk (by norm_num) hδ0 hδ1
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       rfl rfl rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;>
         nlinarith only [h1, h2, h3, h4, hδ', hδ0, hδ]
-  · refine threePeriod_sustainable (l₀ := 13 / 153) (h₀ := 11 / 34) (l₁ := 0)
+  · refine collusion_isSustainable_of_threePeriod (l₀ := 13 / 153) (h₀ := 11 / 34) (l₁ := 0)
       (h₁ := 13 / 51) (l₂ := 1 / 102) (h₂ := 31 / 153) hb hk (by norm_num) hδ0 hδ1
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       rfl rfl rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;>
         nlinarith only [h1, h2, h3, h4, hδ', hδ0, hδ]
-  · refine threePeriod_sustainable (l₀ := 2 / 15) (h₀ := 1 / 4) (l₁ := 0)
+  · refine collusion_isSustainable_of_threePeriod (l₀ := 2 / 15) (h₀ := 1 / 4) (l₁ := 0)
       (h₁ := 1 / 6) (l₂ := 1 / 10) (h₂ := 1 / 10) hb hk (by norm_num) hδ0 hδ1
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       rfl rfl rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;>
@@ -110,19 +111,20 @@ theorem targeted_beats_symmetric (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hn5 :
     ¬ ∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
       IsSubgamePerfect (game n a b k) δ σ ∧ IsStronglySymmetric σ ∧
         ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le :=
-  ⟨targeted_sustainable hb hk.le hn hn5 hδ hδ1, fun h => not_le.mpr hδs
-    ((symmetric_sustainable_iff hb hk hn hn5 hδ0 hδ1).1 h)⟩
+  ⟨collusion_isSustainable_of_targetedDiscount_le hb hk.le hn hn5 hδ hδ1, fun h => not_le.mpr hδs
+    ((exists_isStronglySymmetric_iff hb hk hn hn5 hδ0 hδ1).1 h)⟩
 
 /-- **Theorem 10:** with at least five firms, some subgame-perfect equilibrium shares the monopoly
 output in every period iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`. -/
-theorem collusion_sustainable_iff_of_five_le (hb : 0 < b) (hk : k < a) (hn : 5 ≤ n)
+theorem collusion_isSustainable_iff_of_five_le (hb : 0 < b) (hk : k < a) (hn : 5 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     (IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk.le)) ↔ leastDiscount n ≤ δ := by
   rcases hn.eq_or_lt with rfl | hn
   · refine ⟨fun ⟨σ, hσ, hplay⟩ => leastDiscount_le_of_isRepeatedNash hb hk (by omega) hδ0 hδ1
       hσ.isRepeatedNash hplay, fun h => ?_⟩
-    refine targeted_sustainable hb hk.le (by norm_num) le_rfl (le_trans (le_of_eq ?_) h) hδ1
+    refine collusion_isSustainable_of_targetedDiscount_le hb hk.le (by norm_num) le_rfl
+      (le_trans (le_of_eq ?_) h) hδ1
     norm_num [targetedDiscount, leastDiscount]
-  · exact collusion_sustainable_iff hb hk hn hδ0 hδ1
+  · exact collusion_isSustainable_iff hb hk hn hδ0 hδ1
 
 end Leancollusion

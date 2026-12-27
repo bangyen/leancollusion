@@ -28,7 +28,7 @@ percent.
 
 * `total_eq`: total value from today's total output and tomorrow's total value.
 * `exists_harsh_path`: a punishment path that leaves the cheater little.
-* `two_firms_bound`: two firms need `5 / 32 ≤ δ`.
+* `le_discount_of_two_firms`: two firms need `5 / 32 ≤ δ`.
 -/
 
 @[expose] public section
@@ -114,7 +114,7 @@ private theorem two_firms_arithmetic {V : ℝ} (hδ : 1 / 9 ≤ δ) (hδ' : δ <
 
 /-- **Theorem 19, two firms:** two firms need `5 / 32 ≤ δ` to share the monopoly output in a
 subgame-perfect equilibrium. -/
-theorem two_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+theorem le_discount_of_two_firms (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game 2 a b k) δ σ)
     (hplay : ∀ t, play σ [] t = collusiveProfile 2 a b k hb hk.le) : 5 / 32 ≤ δ := by

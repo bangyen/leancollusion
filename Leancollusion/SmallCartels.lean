@@ -26,7 +26,7 @@ the linear Cournot game.
 ## Theorems
 
 * `stickDiscount_le_of_isSubgamePerfect`: with two to five firms, no common quantity does better.
-* `stick_sustainable_iff`: the exact threshold for two to five firms.
+* `exists_stick_isSubgamePerfect_iff`: the exact threshold for two to five firms.
 * `stickDiscount_lt_criticalDiscount`: it is strictly below the grim-trigger threshold.
 
 ## References
@@ -170,7 +170,7 @@ theorem stickDiscount_le_of_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 �
 
 /-- **Theorem 7:** with two to five firms, some one-period punishment at a common quantity sustains
 the monopoly output iff `(n + 1) ^ 2 / (16 * n) ≤ δ`. -/
-theorem stick_sustainable_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hn5 : n ≤ 5)
+theorem exists_stick_isSubgamePerfect_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hn5 : n ≤ 5)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     (∃ x : {q : ℝ // 0 ≤ q}, IsSubgamePerfect (game n a b k) δ
       (stickAndCarrot (collusiveProfile n a b k hb hk.le) (uniformProfile n x))) ↔

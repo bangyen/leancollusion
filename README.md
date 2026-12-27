@@ -165,6 +165,10 @@ stated otherwise there are at least two firms and all strategies are pure.
   So random noise averages out, unlike the errors in Theorem 35, but more slowly if it lasts.
   Independent noise is the case ρ = 0. The firms' true price is taken to be the same in every
   period.
+- **Theorem 38** (`Leancollusion.ScreenDesign`): this joins Theorems 35 and 37. Let M = (n−1)(a′−k′)
+  − (n+3)η − (3n+1)ε be what the errors in the estimates leave of the margin. If M > 0, one
+  threshold works for all true values within those errors. Each kind of mistake then has a chance of
+  at most 16(n+1)²v(1+ρ)/((1−ρ)TM²). So worse estimates mean that more periods are needed.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -184,10 +188,10 @@ Please read this before citing anything in this repository.
    Cournot one (40 for two firms, a = 100 and k = 10), but not in general: with k = 20 it is 54,
    against 46.67 for Cournot. The markup screen's formula is the same, so Theorem 2 shows what its
    scale means in the Cournot model. No theorem here bounds what it reads in those simulations, or
-   says anything about detection rates there. Theorem 37 bounds error rates only for firms that keep
-   one price in the Cournot model. In Theorem 31 the chance of detection is given and does not come
-   from a screen. In Theorem 33 the authority's threshold is given. Theorem 16 has firms that set
-   prices, but there all customers go to the cheapest, so it does not apply either.
+   says anything about detection rates there. Theorems 37 and 38 bound error rates only for firms
+   that keep one price in the Cournot model. In Theorem 31 the chance of detection is given and does
+   not come from a screen. In Theorem 33 the authority's threshold is given. Theorem 16 has firms
+   that set prices, but there all customers go to the cheapest, so it does not apply either.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -324,6 +328,7 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/ThresholdErrors.lean` — Theorem 35.
 - `Leancollusion/BuyerLoss.lean` — Theorem 36.
 - `Leancollusion/PriceNoise.lean` — Theorem 37.
+- `Leancollusion/ScreenDesign.lean` — Theorem 38.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.

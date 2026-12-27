@@ -30,7 +30,7 @@ leniency can also make collusion easier, is not covered.
 
 ## Theorems
 
-* `lenient_collusion_iff`: when collusion survives leniency.
+* `lenientPayoff_isBestPlan_iff`: when collusion survives leniency.
 * `lenient_iff_higher_fine`: leniency works like a fine `1 / (δ * (1 - ρ))` times as high.
 * `enforced_of_lenient`: collusion that survives leniency also survives without it.
 
@@ -61,8 +61,8 @@ noncomputable def lenientPayoff (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k ≤
 
 /-- **Theorem 34:** when a departing firm is spared the fine, no firm gains by any plan of
 departures from the monopoly output iff this holds. -/
-theorem lenient_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hF : 0 ≤ F) (i : Fin n) :
+theorem lenientPayoff_isBestPlan_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
+    (hδ1 : δ < 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hF : 0 ≤ F) (i : Fin n) :
     IsBestPlan δ (lenientPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) ↔
       criticalDiscount n + ρ * F / (deviationProfit n a b k - nashProfit n a b k) ≤
         δ * (1 - ρ) := by
@@ -76,7 +76,7 @@ theorem lenient_collusion_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0
       collusiveProfile n a b k hb hk.le i := fun heq => by
     rw [heq, Function.update_eq_self, collusiveProfit_eq] at hbest
     exact hord.2.ne hbest
-  have h := noisy_iff (δ := δ) (α := ρ) (β := 1) (pn := nashProfit n a b k)
+  have h := noisyPayoff_isBestPlan_iff (δ := δ) (α := ρ) (β := 1) (pn := nashProfit n a b k)
     (pc := collusiveProfit n a b k - ρ * F) (d := deviationProfit n a b k)
     (c := collusiveProfile n a b k hb hk.le i)
     (f := fun y => (game n a b k).payoff i
@@ -96,8 +96,8 @@ theorem lenient_iff_higher_fine (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 :
     IsBestPlan δ (lenientPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) ↔
       IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ (F / (δ * (1 - ρ))) i)
         (collusiveProfile n a b k hb hk.le i) := by
-  rw [lenient_collusion_iff hb hk hn hδ0.le hδ1 hρ0 hρ1.le hF,
-    enforced_collusion_iff hb hk hn hδ0.le hδ1 hρ0 hρ1.le]
+  rw [lenientPayoff_isBestPlan_iff hb hk hn hδ0.le hδ1 hρ0 hρ1.le hF,
+    enforcedPayoff_isBestPlan_iff hb hk hn hδ0.le hδ1 hρ0 hρ1.le]
   have h1 : 1 - ρ ≠ 0 := (sub_pos.2 hρ1).ne'
   have hid : δ * (1 - ρ) * (1 - ρ * (F / (δ * (1 - ρ))) /
       (deviationProfit n a b k - nashProfit n a b k)) =
@@ -113,8 +113,8 @@ theorem enforced_of_lenient (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 �
       (collusiveProfile n a b k hb hk.le i)) :
     IsBestPlan δ (enforcedPayoff n a b k hb hk.le ρ F i) (collusiveProfile n a b k hb hk.le i) := by
   have hord := payoff_ordering hb hk hn
-  rw [enforced_collusion_iff hb hk hn hδ0 hδ1 hρ0 hρ1]
-  rw [lenient_collusion_iff hb hk hn hδ0 hδ1 hρ0 hρ1 hF] at h
+  rw [enforcedPayoff_isBestPlan_iff hb hk hn hδ0 hδ1 hρ0 hρ1]
+  rw [lenientPayoff_isBestPlan_iff hb hk hn hδ0 hδ1 hρ0 hρ1 hF] at h
   have hfine : 0 ≤ ρ * F / (deviationProfit n a b k - nashProfit n a b k) :=
     div_nonneg (mul_nonneg hρ0 hF) (sub_pos.2 (hord.1.trans hord.2)).le
   have hw1 : δ * (1 - ρ) ≤ 1 := (mul_le_of_le_one_right hδ0 (by linarith)).trans hδ1.le
