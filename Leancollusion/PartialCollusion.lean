@@ -20,7 +20,8 @@ In terms of the markup screen, the agreement is sustainable exactly when the scr
 `8 * n * δ / ((n + 1) ^ 2 - δ * (n - 1) ^ 2)`. This bound reaches 1, the monopoly reading, exactly
 at the critical discount factor of Theorem 4.
 
-The punishment is always Nash reversion. A harsher one may sustain more.
+The punishment is always Nash reversion. A harsher one may sustain more: see
+`Leancollusion.OptimalPunishment`.
 
 ## Definitions
 

@@ -17,7 +17,8 @@ subgame perfect exactly when firms are patient enough: `(n + 1) ^ 2 / (n ^ 2 + 6
 Firms may choose any nonnegative quantity, and may deviate in any way and as often as they like.
 
 This is about sharing the monopoly output. `Leancollusion.PartialCollusion` shows what less patient
-firms can sustain. The punishment is always Nash reversion, and a harsher one may sustain more.
+firms can sustain. The punishment is always Nash reversion.
+`Leancollusion.OptimalPunishment` finds what the harshest one can do.
 
 ## Theorems
 

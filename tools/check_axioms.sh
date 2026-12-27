@@ -39,6 +39,12 @@ leastQuantity_lt
 exists_profitable_collusion
 uniform_isSubgamePerfect_iff_screen
 one_le_maxScreen_iff
+value_stickAndCarrot
+stickAndCarrot_isSubgamePerfect
+leastDiscount_le_of_isSubgamePerfect
+exists_isSubgamePerfect
+collusion_sustainable_iff
+leastDiscount_lt_criticalDiscount
 "
 
 tmpdir="$(mktemp -d)"

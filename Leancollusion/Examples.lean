@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 import Leancollusion.CournotNash
-import Leancollusion.PartialCollusion
+import Leancollusion.OptimalPunishment
 import Mathlib.Tactic
 
 /-!
@@ -77,5 +77,11 @@ example : maxScreen 2 (1 / 2) = 16 / 17 := by norm_num [maxScreen]
 
 /-- Ten firms at the same `δ` can only reach `80 / 161`, about half way. -/
 example : maxScreen 10 (1 / 2) = 80 / 161 := by norm_num [maxScreen]
+
+/-- With ten firms, the best punishment needs `δ` of only `81 / 121`, about 0.67. -/
+example : leastDiscount 10 = 81 / 121 := by norm_num [leastDiscount]
+
+/-- Grim trigger needs `121 / 161`, about 0.75. -/
+example : criticalDiscount 10 = 121 / 161 := by norm_num [criticalDiscount]
 
 end Leancollusion

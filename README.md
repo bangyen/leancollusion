@@ -23,20 +23,23 @@ against**, and when the collusion they look for can be sustained:
 - **Theorem 3** (`Leancollusion.RepeatedCollusion`): for δ ≤ 1, the incentive constraint for
   sharing the joint-monopoly output under grim-trigger Nash reversion holds iff
   δ ≥ δ* = (n+1)²/(n²+6n+1). For two firms this is the textbook 9/17.
-
 - **Theorem 4** (`Leancollusion.SubgamePerfect`): in the infinitely repeated game, sharing the
   joint-monopoly output under grim trigger is a **subgame-perfect equilibrium iff δ ≥ δ\***, for
   0 ≤ δ < 1 and n ≥ 2. Firms may choose any nonnegative quantity and deviate in any way, as often
   as they like.
-
 - **Theorem 5** (`Leancollusion.PartialCollusion`): less patient firms can still collude in part.
   Grim trigger sustains a common quantity below Nash iff the markup screen, at the price it gives,
   reads at most 8nδ/((n+1)² − δ(n−1)²). For any δ > 0, some such agreement gives every firm more
   than the Nash profit. The bound reaches 1, full collusion, exactly at δ = δ\*.
+- **Theorem 6** (`Leancollusion.OptimalPunishment`): with any pure strategies, not just grim
+  trigger, no subgame-perfect equilibrium shares the monopoly output equally in every period
+  unless δ ≥ ((n−1)/(n+1))². With at least six firms this is exact: one period of flooding the market,
+  then a return to collusion, reaches it. It is strictly below δ\*.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
 deviation pays. It allows infinitely many actions and unbounded payoffs.
+`Leancollusion.StickAndCarrot` does the same for one-period punishments.
 
 The Cournot game and the definition of Nash equilibrium come from
 [MathEconLib](https://github.com/matheconlib/matheconlib), pinned to one commit. They are not
@@ -56,11 +59,13 @@ Please read this before citing anything in this repository.
    dynamics* in the regulator simulations. No formalization of those
    dynamics exists here, and none is planned. Do not read this repository
    as a "Lean-proven collusion detector."
-3. **Theorems 4 and 5 only consider grim trigger with Nash reversion**, and Theorem 5 only
-   agreements where every firm produces the same quantity. A harsher punishment may sustain more.
+3. **The repeated-game results have limits.** Theorems 4 and 5 only consider grim trigger with
+   Nash reversion, and Theorem 5 only agreements where every firm produces the same quantity.
    Theorem 5 bounds what the screen can read under such an agreement. It does **not** say that a
-   low reading means no collusion, or that a high one proves it. Mixed strategies, finite
-   horizons, imperfect monitoring, asymmetric costs and Bertrand models are not covered either.
+   low reading means no collusion, or that a high one proves it. Theorem 6 does not find the exact
+   threshold for two to five firms, and its punishment sells below cost, possibly at a negative
+   price. Mixed strategies, finite horizons, imperfect monitoring, asymmetric costs and Bertrand
+   models are not covered either.
 4. **Prices are not truncated at zero**, so profits are unbounded below when rivals produce a lot.
    A firm's value in the repeated game can therefore be −∞, and values are extended reals.
 5. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
@@ -100,6 +105,8 @@ git submodule update --init
 - `Leancollusion/GrimTrigger.lean` — grim trigger in any repeated game.
 - `Leancollusion/SubgamePerfect.lean` — Theorem 4.
 - `Leancollusion/PartialCollusion.lean` — Theorem 5.
+- `Leancollusion/StickAndCarrot.lean` — one-period punishments in any repeated game.
+- `Leancollusion/OptimalPunishment.lean` — Theorem 6.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 
@@ -107,5 +114,7 @@ git submodule update --init
 
 - James W. Friedman (1971), "A Non-cooperative Equilibrium for Supergames", *Review of Economic
   Studies* 38(1), 1–12.
+- Dilip Abreu (1986), "Extremal Equilibria of Oligopolistic Supergames", *Journal of Economic
+  Theory* 39(1), 191–225.
 - Jean Tirole (1988), *The Theory of Industrial Organization*, MIT Press, Ch. 5 (Cournot) and
   Ch. 6 (tacit collusion).
