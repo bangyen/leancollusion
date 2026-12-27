@@ -26,6 +26,7 @@ firms can sustain. The punishment is always Nash reversion.
 * `payoff_le`: a firm's profit is bounded above, whatever its rivals do.
 * `tendsto_value`: so every value in the repeated Cournot game is a limit.
 * `collusion_isSubgamePerfect_iff`: the threshold for subgame perfection.
+* `shutdown_payoff`: a firm that shuts down earns zero.
 * `value_nonneg`: in equilibrium no firm's value is ever negative.
 
 ## References
@@ -85,14 +86,18 @@ theorem collusion_isSubgamePerfect_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     exact grimTrigger_isSubgamePerfect _ hδ0 hδ1 (symmetricProfile_isNash n a b k hb hk.le)
       ((grimTrigger_sustainability hb hk hn hδ1.le).2 h)
 
+/-- A firm that shuts down earns zero, whatever its rivals do. -/
+theorem shutdown_payoff (q : Fin n → {q : ℝ // 0 ≤ q}) (i : Fin n) (hq : q i = ⟨0, le_rfl⟩) :
+    (game n a b k).payoff i q = 0 := by
+  change (q i).val * _ = 0
+  rw [hq, zero_mul]
+
 /-- A firm can always shut down, so in equilibrium its value is never negative. -/
 theorem value_nonneg (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
     (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) (i : Fin n) :
-    ((0 : ℝ) : EReal) ≤ value (game n a b k) δ σ h i := by
-  refine le_value_of_secure hδ0 hδ1 hσ (x := ⟨0, le_rfl⟩) (fun q hq => ?_) h
-  change (q i).val * _ = 0
-  rw [hq, zero_mul]
+    ((0 : ℝ) : EReal) ≤ value (game n a b k) δ σ h i :=
+  le_value_of_secure hδ0 hδ1 hσ (fun q => shutdown_payoff q i) h
 
 end Leancollusion

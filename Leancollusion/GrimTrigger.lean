@@ -31,6 +31,8 @@ and `p`'s payoff after one, and no action can beat it.
 * `play_grimTrigger_eq`: what is played by everyone who follows grim trigger.
 * `play_grimTrigger`: from the start of the game, `c` is played.
 * `value_grimTrigger`: the value of following grim trigger, after any history.
+* `deviation_value_le`: what a player can get by departing from grim trigger.
+* `grimTrigger_isRepeatedNash`: grim trigger with a punishment that need not be credible.
 * `grimTrigger_isSubgamePerfect`: grim trigger is subgame perfect under the incentive constraint.
 * `constraint_of_isSubgamePerfect`: the constraint is also necessary.
 -/
@@ -107,19 +109,18 @@ theorem value_grimTrigger (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 :
   congr 1
   ring
 
-/-- Grim trigger is subgame perfect if `p` is a stage-game Nash equilibrium and no player gains from
-one period of deviating from `c` followed by `p` forever. Actions may be infinite and payoffs
-unbounded. (Friedman 1971.) -/
-theorem grimTrigger_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {c p : ∀ i, A i} (hp : G.IsNash p)
-    (hc : ∀ i x, (1 - δ) * G.payoff i (Function.update c i x) + δ * G.payoff i p ≤ G.payoff i c) :
-    IsSubgamePerfect G δ (grimTrigger c p) := by
-  classical
-  intro h i τ
-  rw [value_grimTrigger G hδ0 hδ1]
+open Classical in
+/-- What a player can get by departing from grim trigger, if the punishment holds the player to `v`
+in every period. The punishment `p` need not be an equilibrium. -/
+theorem deviation_value_le [DecidableEq ι] (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {c p : ∀ i, A i} {i : ι} {v : ℝ} (hp : ∀ x, G.payoff i (Function.update p i x) ≤ v)
+    (hc : ∀ x, (1 - δ) * G.payoff i (Function.update c i x) + δ * v ≤ G.payoff i c)
+    (h : History A) (τ : RepeatedStrategy A i) :
+    value G δ (Function.update (grimTrigger c p) i τ) h i ≤
+      (if IsCooperative c h then G.payoff i c else v : ℝ) := by
   set σ := Function.update (grimTrigger c p) i τ with hσ
-  refine averagePayoff_le (m := min (G.payoff i c) (G.payoff i p))
-    (w := fun t => G.payoff i (if IsCooperative c (historyAfter σ h t) then c else p))
+  refine averagePayoff_le (m := min (G.payoff i c) v)
+    (w := fun t => if IsCooperative c (historyAfter σ h t) then G.payoff i c else v)
     hδ0 hδ1 (fun t => ?_) (fun t => ?_)
   · have hplay : play σ h t = Function.update
         (if IsCooperative c (historyAfter σ h t) then c else p) i (τ (historyAfter σ h t)) :=
@@ -131,14 +132,38 @@ theorem grimTrigger_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A �
     · by_cases heq : play σ h t = c
       · rw [ite_eq_left ⟨heq, hcoop⟩, ite_eq_left hcoop, heq]
         linarith
-      · rw [ite_eq_right fun h => heq h.1, hplay, ite_eq_left hcoop]
-        exact hc i _
-    · rw [ite_eq_right fun h => hcoop h.2, hplay, ite_eq_right hcoop]
-      have hdev := (StrategicGame.isNash_iff G p).1 hp i (τ (historyAfter σ h t))
-      linarith [mul_le_mul_of_nonneg_left hdev (sub_nonneg.mpr hδ1.le)]
+      · rw [ite_eq_right fun h => heq h.1, hplay, ite_eq_left hcoop, ite_eq_left hcoop]
+        exact hc _
+    · rw [ite_eq_right fun h => hcoop h.2, hplay, ite_eq_right hcoop, ite_eq_right hcoop]
+      linarith [mul_le_mul_of_nonneg_left (hp (τ (historyAfter σ h t))) (sub_nonneg.mpr hδ1.le)]
   · split_ifs
     · exact min_le_left _ _
     · exact min_le_right _ _
+
+/-- Grim trigger is subgame perfect if `p` is a stage-game Nash equilibrium and no player gains from
+one period of deviating from `c` followed by `p` forever. Actions may be infinite and payoffs
+unbounded. (Friedman 1971.) -/
+theorem grimTrigger_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {c p : ∀ i, A i} (hp : G.IsNash p)
+    (hc : ∀ i x, (1 - δ) * G.payoff i (Function.update c i x) + δ * G.payoff i p ≤ G.payoff i c) :
+    IsSubgamePerfect G δ (grimTrigger c p) := by
+  classical
+  intro h i τ
+  rw [value_grimTrigger G hδ0 hδ1, apply_ite (G.payoff i)]
+  exact deviation_value_le G hδ0 hδ1 ((StrategicGame.isNash_iff G p).1 hp i) (hc i) h τ
+
+/-- Grim trigger is a Nash equilibrium of the repeated game if the punishment holds each player to
+`v i` and that is enough to deter a departure. The punishment need not be credible. -/
+theorem grimTrigger_isRepeatedNash [DecidableEq ι] (G : StrategicGame ι A ℝ)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {c p : ∀ i, A i} {v : ι → ℝ}
+    (hp : ∀ i x, G.payoff i (Function.update p i x) ≤ v i)
+    (hc : ∀ i x, (1 - δ) * G.payoff i (Function.update c i x) + δ * v i ≤ G.payoff i c) :
+    IsRepeatedNash G δ (grimTrigger c p) := by
+  classical
+  intro i τ
+  rw [value_grimTrigger G hδ0 hδ1, ite_eq_left (isCooperative_nil c)]
+  exact (deviation_value_le G hδ0 hδ1 (hp i) (hc i) [] τ).trans
+    (EReal.coe_le_coe_iff.mpr (ite_eq_left (isCooperative_nil c)).le)
 
 /-- If grim trigger is subgame perfect, no actual departure from `c` pays when `p` follows. -/
 theorem constraint_of_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ)

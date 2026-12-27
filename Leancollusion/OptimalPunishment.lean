@@ -33,7 +33,7 @@ zero.
 ## Theorems
 
 * `leastDiscount_le_iff`: the threshold as an inequality in profits.
-* `leastDiscount_le_of_isSubgamePerfect`: no subgame-perfect equilibrium does better.
+* `leastDiscount_le_of_isRepeatedNash`: no equilibrium does better, even with empty threats.
 * `exists_flood`: a punishment quantity that loses a given amount.
 * `exists_isSubgamePerfect`: a punishment that reaches the threshold.
 * `collusion_sustainable_iff`: the exact threshold with at least six firms.
@@ -69,18 +69,18 @@ theorem leastDiscount_le_iff (hb : 0 < b) (hk : k < a) (hn : 0 < n) :
     ring
   rw [hfactor, mul_nonneg_iff_of_pos_left (by positivity)]
 
-/-- **Theorem 6, lower bound:** below `leastDiscount`, no subgame-perfect equilibrium of any kind
-shares the monopoly output in every period. -/
-theorem leastDiscount_le_of_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 0 < n)
+/-- **Theorem 6, lower bound:** below `leastDiscount`, no Nash equilibrium of the repeated game, and
+so no subgame-perfect one, shares the monopoly output in every period. -/
+theorem leastDiscount_le_of_isRepeatedNash (hb : 0 < b) (hk : k < a) (hn : 0 < n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ)
+    (hσ : IsRepeatedNash (game n a b k) δ σ)
     (hplay : ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) :
     leastDiscount n ≤ δ := by
   rw [leastDiscount_le_iff hb hk hn]
   let i : Fin n := ⟨0, hn⟩
   -- Deviate as well as possible once, then shut down.
-  have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0 hδ1 hσ h i) []
+  have hle := secure_le_value hδ0 hδ1 hσ (fun q => shutdown_payoff q i)
     ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
   have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
   rw [hstart, deviationProfit_eq, value_of_constant hδ0 hδ1 hplay, collusiveProfit_eq, mul_zero,
@@ -174,7 +174,8 @@ theorem collusion_sustainable_iff (hb : 0 < b) (hk : k < a) (hn : 6 ≤ n)
       IsSubgamePerfect (game n a b k) δ σ ∧
         ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ↔ leastDiscount n ≤ δ := by
   refine ⟨fun ⟨σ, hσ, hplay⟩ =>
-    leastDiscount_le_of_isSubgamePerfect hb hk (by omega) hδ0 hδ1 hσ hplay, fun h => ?_⟩
+    leastDiscount_le_of_isRepeatedNash hb hk (by omega) hδ0 hδ1
+      hσ.isRepeatedNash hplay, fun h => ?_⟩
   refine exists_isSubgamePerfect hb hk (by omega) hδ1 h (le_trans ?_ h)
   have hn' : (6 : ℝ) ≤ n := by exact_mod_cast hn
   rw [leastDiscount, div_pow]

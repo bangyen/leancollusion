@@ -163,11 +163,6 @@ theorem constraint_of_stickAndCarrot [DecidableEq ι] (G : StrategicGame ι A �
   -- Deviate to `x` once, right after `h`, and follow the strategies from then on.
   set τ : RepeatedStrategy A i := fun h' => if h' = h then x else stickAndCarrot c s i h' with hτ
   set σ := Function.update (stickAndCarrot c s) i τ
-  have hlen : ∀ t, (historyAfter σ h t).length = h.length + t := by
-    intro t
-    induction t with
-    | zero => rfl
-    | succ t ih => rw [historyAfter, List.length_cons, ih, Nat.add_assoc]
   have hfirst : play σ h 0 = Function.update (prescribed c s h) i x := by
     refine (update_stickAndCarrot c s i τ h).trans ?_
     rw [hτ]
@@ -177,7 +172,7 @@ theorem constraint_of_stickAndCarrot [DecidableEq ι] (G : StrategicGame ι A �
     refine (update_stickAndCarrot c s i τ _).trans ?_
     have hne : historyAfter σ h (t + 1) ≠ h := by
       intro heq
-      have hl := hlen (t + 1)
+      have hl := length_historyAfter σ h (t + 1)
       rw [heq] at hl
       omega
     have hτt : τ (historyAfter σ h (t + 1)) = prescribed c s (historyAfter σ h (t + 1)) i :=

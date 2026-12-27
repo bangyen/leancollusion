@@ -40,7 +40,7 @@ uniform_isSubgamePerfect_iff_screen
 one_le_maxScreen_iff
 value_stickAndCarrot
 stickAndCarrot_isSubgamePerfect
-leastDiscount_le_of_isSubgamePerfect
+leastDiscount_le_of_isRepeatedNash
 exists_isSubgamePerfect
 collusion_sustainable_iff
 leastDiscount_lt_criticalDiscount
@@ -82,6 +82,10 @@ unequal_isNash_iff
 unequal_screen_nash
 bertrand_grimTrigger
 bertrand_sustainable_iff
+grimTrigger_isRepeatedNash
+collusion_isRepeatedNash_iff
+finite_isSubgamePerfect_iff
+finite_cournot
 "
 
 tmpdir="$(mktemp -d)"

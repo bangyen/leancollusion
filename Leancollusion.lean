@@ -8,8 +8,10 @@ module
 public import Leancollusion.Basic
 public import Leancollusion.Bertrand
 public import Leancollusion.CournotNash
+public import Leancollusion.EmptyThreats
 public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples
+public import Leancollusion.FiniteHorizon
 public import Leancollusion.FiveFirms
 public import Leancollusion.GrimTrigger
 public import Leancollusion.MeasurementError

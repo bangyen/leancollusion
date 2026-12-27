@@ -199,7 +199,8 @@ theorem collusion_sustainable_iff_of_five_le (hb : 0 < b) (hk : k < a) (hn : 5 �
         ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ↔ leastDiscount n ≤ δ := by
   rcases hn.eq_or_lt with rfl | hn
   · refine ⟨fun ⟨σ, hσ, hplay⟩ =>
-      leastDiscount_le_of_isSubgamePerfect hb hk (by omega) hδ0 hδ1 hσ hplay, fun h => ?_⟩
+      leastDiscount_le_of_isRepeatedNash hb hk (by omega) hδ0 hδ1
+        hσ.isRepeatedNash hplay, fun h => ?_⟩
     have h49 : leastDiscount 5 = 4 / 9 := by norm_num [leastDiscount]
     exact ⟨_, five_isSubgamePerfect hb hk.le (h49 ▸ h) hδ1, play_simpleStrategy _⟩
   · exact collusion_sustainable_iff hb hk hn hδ0 hδ1

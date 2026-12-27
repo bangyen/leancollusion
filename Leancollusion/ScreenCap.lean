@@ -13,8 +13,8 @@ import Mathlib.Tactic
 # Theorem 11: the highest the markup screen can read
 
 Theorem 5 caps the markup screen when firms use grim trigger. This cap holds for any pure
-strategies. If every firm produces the same quantity in every period of a subgame-perfect
-equilibrium, then the screen reads at most
+strategies. If every firm produces the same quantity in every period of a Nash equilibrium of the
+repeated game, then the screen reads at most
 
   `4 * n * √δ / ((n - 1) * ((n + 1) - (n - 1) * √δ))`.
 
@@ -72,15 +72,15 @@ theorem capDenominator_pos (hn : 2 ≤ n) (hδ1 : δ < 1) :
   have hr : √δ ≤ 1 := Real.sqrt_le_one.mpr hδ1.le
   linarith [mul_le_mul_of_nonneg_left hr (by linarith : (0 : ℝ) ≤ n - 1)]
 
-/-- In any subgame-perfect equilibrium where every firm always produces `q`, one period of the best
-deviation followed by shutting down does not pay. -/
+/-- In any Nash equilibrium of the repeated game where every firm always produces `q`, one period of
+the best deviation followed by shutting down does not pay. -/
 theorem security_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
+    (hσ : IsRepeatedNash (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
     (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : 0 ≤ bestReply n a b k q.val) :
     (1 - δ) * (b * bestReply n a b k q.val ^ 2) ≤ q.val * (a - b * (n * q.val) - k) := by
   let i : Fin n := ⟨0, hn⟩
-  have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0 hδ1 hσ h i) []
+  have hle := secure_le_value hδ0 hδ1 hσ (fun q => shutdown_payoff q i)
     ⟨bestReply n a b k q.val, hq⟩
   have hstart : (fun j => σ j []) = uniformProfile n q := hplay 0
   rw [hstart, uniform_bestReply hb, value_of_constant hδ0 hδ1 hplay, uniform_payoff, mul_zero,
@@ -144,7 +144,7 @@ theorem bestReply_pos (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {q : ℝ}
 /-- No strategies sustain a common quantity below `leastQuantityAny`. -/
 theorem leastQuantityAny_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
+    (hσ : IsRepeatedNash (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
     (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :
     leastQuantityAny n a b k δ ≤ q.val :=
   leastQuantityAny_le_of_bound hb hk hn hδ0 hδ1 hq
@@ -168,11 +168,11 @@ theorem screenCap_sub (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1) (
   rw [hwr]
   ring
 
-/-- **Theorem 11:** if every firm always produces the same quantity in a subgame-perfect equilibrium
-of any kind, the markup screen reads at most `screenCap`. -/
+/-- **Theorem 11:** if every firm always produces the same quantity in a Nash equilibrium of the
+repeated game, the markup screen reads at most `screenCap`. -/
 theorem screen_le_screenCap (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
+    (hσ : IsRepeatedNash (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
     (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :
     markupScreen (a - b * (n * q.val)) (a - b * nashTotalQuantity n a b k)
       (a - b * monopolyQuantity a b k) ≤ screenCap n δ := by

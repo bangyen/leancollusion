@@ -28,9 +28,12 @@ the limit superior is the reading that most favours a deviator.
 * `averagePayoff`: the normalized discounted value of a stream of payoffs.
 * `value`: a player's value in the subgame after a history.
 * `IsSubgamePerfect`: no player gains by changing strategy in any subgame.
+* `IsRepeatedNash`: no player gains by changing strategy at the start.
 
 ## Theorems
 
+* `length_historyAfter`: how long a history is after `t` more periods.
+* `isRepeatedNash`: subgame-perfect equilibria are Nash equilibria.
 * `averagePayoff_le`: a bound on a stream's value from one-period inequalities.
 * `averagePayoff_eq`: the value of a stream that is constant after the first period.
 * `averagePayoff_eq_of_two`: the same when the first two periods differ.
@@ -57,6 +60,13 @@ def historyAfter (σ : ∀ i, RepeatedStrategy A i) (h : History A) : ℕ → Hi
   | 0 => h
   | t + 1 => (fun i => σ i (historyAfter σ h t)) :: historyAfter σ h t
 
+/-- Each period adds one profile to the history. -/
+theorem length_historyAfter (σ : ∀ i, RepeatedStrategy A i) (h : History A) (t : ℕ) :
+    (historyAfter σ h t).length = h.length + t := by
+  induction t with
+  | zero => rfl
+  | succ t ih => rw [historyAfter, List.length_cons, ih, Nat.add_assoc]
+
 /-- The profile played `t` periods after `h`, when play follows `σ`. -/
 def play (σ : ∀ i, RepeatedStrategy A i) (h : History A) (t : ℕ) : ∀ i, A i :=
   fun i => σ i (historyAfter σ h t)
@@ -75,6 +85,18 @@ def IsSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ)
     (σ : ∀ i, RepeatedStrategy A i) : Prop :=
   ∀ (h : History A) (i : ι) (τ : RepeatedStrategy A i),
     value G δ (Function.update σ i τ) h i ≤ value G δ σ h i
+
+/-- At the start of the game, no player gains by switching to any other strategy. Threats need not
+be credible: play after a departure may be irrational. -/
+def IsRepeatedNash [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ)
+    (σ : ∀ i, RepeatedStrategy A i) : Prop :=
+  ∀ (i : ι) (τ : RepeatedStrategy A i),
+    value G δ (Function.update σ i τ) [] i ≤ value G δ σ [] i
+
+/-- Subgame-perfect equilibria are Nash equilibria. -/
+theorem IsSubgamePerfect.isRepeatedNash [DecidableEq ι] {G : StrategicGame ι A ℝ}
+    {σ : ∀ i, RepeatedStrategy A i} (hσ : IsSubgamePerfect G δ σ) : IsRepeatedNash G δ σ :=
+  hσ []
 
 /-- If `w` is bounded below, and one period of `u` followed by next period's `w` is never worth more
 than `w` today, then the whole stream `u` is worth at most `w` at the start. -/
