@@ -35,6 +35,7 @@ the limit superior is the reading that most favours a deviator.
 * `averagePayoff_eq`: the value of a stream that is constant after the first period.
 * `averagePayoff_eq_of_two`: the same when the first two periods differ.
 * `tendsto_averagePayoff`: with payoffs bounded above, the value is a limit.
+* `value_of_constant`: the value of playing the same profile in every period.
 -/
 
 @[expose] public section
@@ -172,5 +173,14 @@ theorem tendsto_averagePayoff {u : ℕ → ℝ} {M : ℝ} (hδ0 : 0 ≤ δ) (hδ
     rw [← EReal.coe_add, add_neg_cancel_right]
   have heq : averagePayoff δ u = _ := hlim.limsup_eq
   rwa [heq]
+
+/-- If the same profile is played in every period, its payoffs are the values. -/
+theorem value_of_constant {G : StrategicGame ι A ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {σ : ∀ i, RepeatedStrategy A i} {c : ∀ i, A i} (hplay : ∀ t, play σ [] t = c) (i : ι) :
+    value G δ σ [] i = (G.payoff i c : ℝ) := by
+  rw [value, averagePayoff_eq (u := fun t => G.payoff i (play σ [] t)) hδ0 hδ1
+    (congrArg _ (hplay 0)) fun t => congrArg _ (hplay (t + 1))]
+  congr 1
+  ring
 
 end Leancollusion

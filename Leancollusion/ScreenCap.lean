@@ -5,7 +5,7 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.SymmetricPunishment
+public import Leancollusion.OptimalPunishment
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
@@ -74,24 +74,17 @@ theorem capDenominator_pos (hn : 2 ≤ n) (hδ1 : δ < 1) :
 
 /-- In any subgame-perfect equilibrium where every firm always produces `q`, one period of the best
 deviation followed by shutting down does not pay. -/
-theorem security_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+theorem security_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
     (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : 0 ≤ bestReply n a b k q.val) :
     (1 - δ) * (b * bestReply n a b k q.val ^ 2) ≤ q.val * (a - b * (n * q.val) - k) := by
   let i : Fin n := ⟨0, hn⟩
-  have hgap := uniform_deviation_gap (a := a) (k := k) hb q ⟨_, hq⟩ i
-  rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hgap
-  have hpath : value (game n a b k) δ σ [] i = (q.val * (a - b * (n * q.val) - k) : ℝ) := by
-    have hval := averagePayoff_eq (u := fun t => (game n a b k).payoff i (play σ [] t)) hδ0.le hδ1
-      (congrArg _ (hplay 0)) fun t => congrArg _ (hplay (t + 1))
-    rw [value, hval, uniform_payoff]
-    congr 1
-    ring
-  have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0.le hδ1 hσ h i) []
+  have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0 hδ1 hσ h i) []
     ⟨bestReply n a b k q.val, hq⟩
   have hstart : (fun j => σ j []) = uniformProfile n q := hplay 0
-  rw [hstart, ← hgap, hpath, mul_zero, add_zero] at hle
+  rw [hstart, uniform_bestReply hb, value_of_constant hδ0 hδ1 hplay, uniform_payoff, mul_zero,
+    add_zero] at hle
   exact EReal.coe_le_coe_iff.mp hle
 
 /-- The slack in `security_bound` is zero at `leastQuantityAny` and at one higher quantity. -/
@@ -149,12 +142,12 @@ theorem bestReply_pos (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {q : ℝ}
   · linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ n - 1) (mul_nonneg hb.le (neg_nonneg.mpr h))]
 
 /-- No strategies sustain a common quantity below `leastQuantityAny`. -/
-theorem leastQuantityAny_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+theorem leastQuantityAny_le (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
     (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :
     leastQuantityAny n a b k δ ≤ q.val :=
-  leastQuantityAny_le_of_bound hb hk hn hδ0.le hδ1 hq
+  leastQuantityAny_le_of_bound hb hk hn hδ0 hδ1 hq
     (security_bound hb (by omega) hδ0 hδ1 hσ q hplay (bestReply_pos hb hk hn hq).le)
 
 /-- The gap between the cap and the screen is a positive multiple of the gap in quantities. -/
@@ -177,7 +170,7 @@ theorem screenCap_sub (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1) (
 
 /-- **Theorem 11:** if every firm always produces the same quantity in a subgame-perfect equilibrium
 of any kind, the markup screen reads at most `screenCap`. -/
-theorem screen_le_screenCap (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+theorem screen_le_screenCap (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ) (q : {q : ℝ // 0 ≤ q})
     (hplay : ∀ t, play σ [] t = uniformProfile n q) (hq : q.val < symmetricQuantity n a b k) :

@@ -5,6 +5,7 @@ Authors: Bangyen Pham
 -/
 module
 
+public import Leancollusion.Payoffs
 public import Leancollusion.SymmetricPunishment
 public import Leancollusion.TargetedPunishment
 import Mathlib.Tactic
@@ -32,9 +33,6 @@ limit of `1 / 9` from Theorem 6.
 
 ## Theorems
 
-* `duopoly_payoff`: a firm's profit given its own quantity and its rival's.
-* `duopoly_payoff_le`: a bound on that profit, whatever the firm produces.
-* `targetedProfile_eq`: the punishment, seen from the other firm.
 * `targeted_isSubgamePerfect`: the targeted punishment works from `9 / 56` up.
 * `targeted_beats_symmetric`: below `9 / 32`, it works where no symmetric strategies do.
 
@@ -54,11 +52,11 @@ variable {a b k δ : ℝ}
 
 /-- What the cheater produces while being punished. -/
 noncomputable def cheaterQuantity (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) : {q : ℝ // 0 ≤ q} :=
-  ⟨(a - k) / (12 * b), div_nonneg (by linarith) (by linarith)⟩
+  scaled a b k hb hk (1 / 12) (by norm_num)
 
 /-- What the other firm produces while punishing the cheater. -/
 noncomputable def punisherQuantity (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) : {q : ℝ // 0 ≤ q} :=
-  ⟨7 * (a - k) / (12 * b), div_nonneg (by linarith) (by linarith)⟩
+  scaled a b k hb hk (7 / 12) (by norm_num)
 
 /-- The punishment of firm `i`. -/
 noncomputable def targetedProfile (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) (i : Fin 2) :
@@ -79,36 +77,6 @@ noncomputable def targetedValue (a b k δ : ℝ) : Option (Fin 2) → ℕ → Fi
       δ * ((a - k) ^ 2 / b / 8)
   | some _, _ + 1, _ => (a - k) ^ 2 / b / 8
 
-/-- A firm's profit when it produces `x` and its rival produces `r`. -/
-theorem duopoly_payoff (r x : {q : ℝ // 0 ≤ q}) (j : Fin 2) :
-    (game 2 a b k).payoff j (Function.update (uniformProfile 2 r) j x) =
-      x.val * (a - b * (r.val + x.val) - k) := by
-  rw [game_payoff_update, profit_update]
-  simp only [uniformProfile, Fin.sum_univ_two, add_sub_cancel_right]
-
-/-- Whatever a firm produces, its profit is at most that of its best reply. -/
-theorem duopoly_payoff_le (hb : 0 < b) (r x : {q : ℝ // 0 ≤ q}) (j : Fin 2) :
-    (game 2 a b k).payoff j (Function.update (uniformProfile 2 r) j x) ≤
-      (a - k - b * r.val) ^ 2 / (4 * b) := by
-  rw [duopoly_payoff, le_div_iff₀ (by linarith)]
-  linarith [sq_nonneg (a - k - b * r.val - 2 * b * x.val)]
-
-/-- From the other firm's side, it departs from a profile where both produce the cheater's
-quantity. -/
-theorem targetedProfile_eq (hb : 0 < b) (hk : k ≤ a) {i j : Fin 2} (hij : j ≠ i) :
-    targetedProfile a b k hb hk i =
-      Function.update (uniformProfile 2 (cheaterQuantity a b k hb hk)) j
-        (punisherQuantity a b k hb hk) := by
-  funext l
-  by_cases hl : l = i
-  · subst hl
-    rw [targetedProfile, Function.update_self, Function.update_of_ne hij.symm]
-    rfl
-  · have hlj : l = j := by omega
-    subst hlj
-    rw [targetedProfile, Function.update_self, Function.update_of_ne hl]
-    rfl
-
 /-- **Theorem 9:** two firms can share the monopoly output in a subgame-perfect equilibrium whenever
 `9 / 56 ≤ δ`, by punishing only the cheater. -/
 theorem targeted_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ : 9 / 56 ≤ δ) (hδ1 : δ < 1) :
@@ -125,15 +93,17 @@ theorem targeted_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ : 9 / 56 ≤ 
     ring
   have hcheater : ∀ i, (game 2 a b k).payoff i (targetedProfile a b k hb hk i) = u * (1 / 36) := by
     intro i
-    rw [targetedProfile, duopoly_payoff, hu]
-    simp only [cheaterQuantity, punisherQuantity]
+    rw [targetedProfile, cheater_payoff, hu]
+    simp only [cheaterQuantity, punisherQuantity, scaled]
+    push_cast
     field_simp
     ring
   have hpunisher : ∀ {i j : Fin 2}, j ≠ i →
       (game 2 a b k).payoff j (targetedProfile a b k hb hk i) = u * (7 / 36) := by
     intro i j hij
-    rw [targetedProfile_eq hb hk hij, duopoly_payoff, hu]
-    simp only [cheaterQuantity, punisherQuantity]
+    rw [targetedProfile, other_eq_update _ _ hij, other_payoff _ _ _ hij, hu]
+    simp only [cheaterQuantity, punisherQuantity, scaled]
+    push_cast
     field_simp
     ring
   -- The one inequality behind all three constraints.
@@ -161,7 +131,7 @@ theorem targeted_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ : 9 / 56 ≤ 
         (Function.update (collusiveProfile 2 a b k hb hk) j x) +
           δ * targetedValue a b k δ (some j) 0 j ≤ u / 8 := by
       intro j x
-      have hle := sub_nonneg.mp (deviation_gap hb hk j x ▸ mul_nonneg hb.le (sq_nonneg _))
+      have hle := deviation_le hb hk j x
       have hD : deviationProfit 2 a b k = u * (9 / 64) := by
         rw [deviationProfit, hu]
         push_cast
@@ -176,28 +146,26 @@ theorem targeted_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ : 9 / 56 ≤ 
     · by_cases hij : j = i
       · -- The cheater accepts the punishment.
         subst hij
-        have hle := duopoly_payoff_le (a := a) (k := k) hb (punisherQuantity a b k hb hk) x j
-        have hbest : (a - k - b * (punisherQuantity a b k hb hk).val) ^ 2 / (4 * b) =
-            u * (25 / 576) := by
-          rw [hu]
-          simp only [punisherQuantity]
-          field_simp
+        simp only [targetedPath, targetedProfile, Function.update_idem, cheater_payoff,
+          targetedValue, ← hu, ite_true]
+        have hle : x.val * (a - b * (((2 : ℕ) - 1 : ℝ) * (punisherQuantity a b k hb hk).val +
+            x.val) - k) ≤ u * (25 / 576) := by
+          refine le_trans (le_of_eq ?_)
+            ((reply_le (a := a) (k := k) hb (7 / 12) x.val).trans (le_of_eq (by ring)))
+          simp only [punisherQuantity, scaled]
+          push_cast
           ring
-        rw [hbest] at hle
-        simp only [targetedPath, targetedProfile, Function.update_idem, targetedValue, ← hu,
-          ite_true]
         linarith [mul_le_mul_of_nonneg_left hle hδ']
       · -- The other firm carries it out.
-        have hle := duopoly_payoff_le (a := a) (k := k) hb (cheaterQuantity a b k hb hk) x j
-        have hbest : (a - k - b * (cheaterQuantity a b k hb hk).val) ^ 2 / (4 * b) =
-            u * (121 / 576) := by
-          rw [hu]
-          simp only [cheaterQuantity]
-          field_simp
+        simp only [targetedPath, targetedProfile, other_payoff _ _ _ hij, targetedValue, ← hu,
+          ite_true, ite_eq_right hij]
+        have hle : x.val * (a - b * (((2 : ℕ) - 2 : ℝ) * (punisherQuantity a b k hb hk).val +
+            (cheaterQuantity a b k hb hk).val + x.val) - k) ≤ u * (121 / 576) := by
+          refine le_trans (le_of_eq ?_)
+            ((reply_le (a := a) (k := k) hb (1 / 12) x.val).trans (le_of_eq (by ring)))
+          simp only [cheaterQuantity, scaled]
+          push_cast
           ring
-        rw [hbest] at hle
-        simp only [targetedPath, targetedProfile_eq hb hk hij, Function.update_idem, targetedValue,
-          ← hu, ite_true, ite_eq_right hij]
         linarith [mul_le_mul_of_nonneg_left hle hδ']
     · exact hcollude j x
 

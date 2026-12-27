@@ -63,16 +63,16 @@ theorem stickDiscount_le_of_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 �
       (symmetricQuantity n a b k - collusiveQuantity n a b k) ^ 2 ≤
         δ * (n * b * (x.val - collusiveQuantity n a b k) ^ 2) := by
     let y : {q : ℝ // 0 ≤ q} := ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
-    have hbest := deviation_gap hb hk.le i y
-    rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hbest
+    have hbest : (game n a b k).payoff i (Function.update c i y) = deviationProfit n a b k :=
+      deviationProfit_eq hb hk.le i
     have hon : IsOnTrack c s [] := trivial
     have hpre : prescribed c s [] = c := ite_eq_left hon
     have hne : Function.update c i y ≠ c := by
       intro heq
-      rw [← hc, heq, hc, collusiveProfit_eq] at hbest
-      exact (payoff_ordering hb hk hn).2.ne' hbest
+      rw [heq, hc, collusiveProfit_eq] at hbest
+      exact (payoff_ordering hb hk hn).2.ne hbest
     have hcon := constraint_of_stickAndCarrot _ hδ0 hδ1 hσ [] i y (by rwa [hpre])
-    rw [hpre, ite_eq_left hon, hV, ← hbest, hc, collusiveProfit_eq] at hcon
+    rw [hpre, ite_eq_left hon, hV, hbest, hc, collusiveProfit_eq] at hcon
     rw [← collusion_gain hb hn0, ← hloss]
     refine le_of_mul_le_mul_left ?_ hδ'
     linarith
@@ -120,9 +120,7 @@ theorem stickDiscount_le_of_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 �
         rw [hzero, hloss]
         positivity
       · have hle := hpunish _ hyx
-        have hgap := uniform_deviation_gap (a := a) (k := k) hb x ⟨_, hR⟩ i
-        rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hgap
-        rw [← hgap, hV] at hle
+        rw [hs, uniform_bestReply hb, ← hs, hV] at hle
         linarith
     have htri : (x.val - collusiveQuantity n a b k) ^ 2 ≤
         2 * (x.val - symmetricQuantity n a b k) ^ 2 +

@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.Basic
+public import Leancollusion.Bertrand
 public import Leancollusion.CournotNash
 public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples
@@ -18,7 +19,7 @@ public import Leancollusion.MoreFirms
 public import Leancollusion.OneShot
 public import Leancollusion.OptimalPunishment
 public import Leancollusion.PartialCollusion
-public import Leancollusion.PunishmentPayoffs
+public import Leancollusion.Payoffs
 public import Leancollusion.RepeatedCollusion
 public import Leancollusion.RepeatedGame
 public import Leancollusion.ScreenCap
@@ -30,6 +31,7 @@ public import Leancollusion.SymmetricPunishment
 public import Leancollusion.TargetedDuopoly
 public import Leancollusion.TargetedPunishment
 public import Leancollusion.TotalOutput
+public import Leancollusion.UnequalCosts
 
 /-!
 # Leancollusion

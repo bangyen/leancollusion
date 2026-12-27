@@ -5,6 +5,7 @@ Authors: Bangyen Pham
 -/
 module
 
+public import Leancollusion.Payoffs
 public import Leancollusion.SubgamePerfect
 import Mathlib.Tactic
 
@@ -25,15 +26,11 @@ The punishment is always Nash reversion. A harsher one may sustain more:
 
 ## Definitions
 
-* `uniformProfile`: every firm produces the same quantity.
-* `bestReply`: a firm's best quantity when each rival produces `q`.
 * `leastQuantity`: the lowest quantity that grim trigger sustains.
 * `maxScreen`: the highest screen reading that grim trigger sustains.
 
 ## Theorems
 
-* `uniform_payoff`: each firm's profit at a common quantity.
-* `uniform_deviation_gap`: how far a deviation falls short of the best one.
 * `uniform_isSubgamePerfect_iff_payoff`: subgame perfection as one inequality in profits.
 * `screenDenominator_pos`: the denominator in both closed forms is positive.
 * `uniform_isSubgamePerfect_iff`: subgame perfection as a lower bound on the quantity.
@@ -56,12 +53,6 @@ open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k δ : ℝ}
 
-/-- Every firm produces `q`. -/
-def uniformProfile (n : ℕ) (q : {q : ℝ // 0 ≤ q}) : Fin n → {q : ℝ // 0 ≤ q} := fun _ => q
-
-/-- A firm's best quantity when each of its rivals produces `q`. -/
-noncomputable def bestReply (n : ℕ) (a b k q : ℝ) : ℝ := (a - k - ((n : ℝ) - 1) * b * q) / (2 * b)
-
 /-- The lowest common quantity that grim trigger sustains. -/
 noncomputable def leastQuantity (n : ℕ) (a b k δ : ℝ) : ℝ :=
   (a - k) * (((n : ℝ) + 1) ^ 2 - δ * ((n : ℝ) - 1) * ((n : ℝ) + 3)) /
@@ -70,24 +61,6 @@ noncomputable def leastQuantity (n : ℕ) (a b k δ : ℝ) : ℝ :=
 /-- The highest markup-screen reading that grim trigger sustains. -/
 noncomputable def maxScreen (n : ℕ) (δ : ℝ) : ℝ :=
   8 * n * δ / (((n : ℝ) + 1) ^ 2 - δ * ((n : ℝ) - 1) ^ 2)
-
-/-- Each firm's profit when every firm produces `q`. -/
-theorem uniform_payoff (q : {q : ℝ // 0 ≤ q}) (i : Fin n) :
-    (game n a b k).payoff i (uniformProfile n q) = q.val * (a - b * (n * q.val) - k) := by
-  change q.val * (a - b * ∑ _j : Fin n, q.val - k) = _
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-
-/-- How far a deviation to `x` falls short of the best one, which earns `b * bestReply ^ 2`. -/
-theorem uniform_deviation_gap (hb : 0 < b) (q x : {q : ℝ // 0 ≤ q}) (i : Fin n) :
-    b * bestReply n a b k q.val ^ 2 -
-        (game n a b k).payoff i (Function.update (uniformProfile n q) i x) =
-      b * (x.val - bestReply n a b k q.val) ^ 2 := by
-  have hR : 2 * b * bestReply n a b k q.val = a - k - ((n : ℝ) - 1) * b * q.val := by
-    unfold bestReply
-    field_simp
-  rw [game_payoff_update, profit_update]
-  simp only [uniformProfile, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  linear_combination x.val * hR
 
 /-- For a common quantity below Nash, grim trigger is subgame perfect iff the best deviation does
 not pay. -/
@@ -106,23 +79,18 @@ theorem uniform_isSubgamePerfect_iff_payoff (hb : 0 < b) (hk : k < a) (hn : 2 �
   constructor
   · intro h
     let i : Fin n := ⟨0, by omega⟩
-    let x : {q : ℝ // 0 ≤ q} := ⟨bestReply n a b k q.val, q.property.trans hbest.le⟩
-    have hgap := uniform_deviation_gap (a := a) (k := k) hb q x i
-    rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hgap
-    have hne : Function.update (uniformProfile n q) i x ≠ uniformProfile n q := by
-      intro heq
-      have hx := congrFun heq i
-      rw [Function.update_self] at hx
-      exact hbest.ne' (congrArg Subtype.val hx)
-    have hcon := constraint_of_isSubgamePerfect _ hδ0 hδ1 h i x hne
-    rwa [← hgap, nashProfit_eq, uniform_payoff] at hcon
+    have hcon := constraint_of_isSubgamePerfect _ hδ0 hδ1 h i
+      ⟨_, q.property.trans hbest.le⟩ fun heq => by
+        have hx := congrFun heq i
+        rw [Function.update_self] at hx
+        exact hbest.ne' (congrArg Subtype.val hx)
+    rwa [uniform_bestReply hb, nashProfit_eq, uniform_payoff] at hcon
   · intro h
     refine grimTrigger_isSubgamePerfect _ hδ0 hδ1 (symmetricProfile_isNash n a b k hb hk.le)
       fun i x => ?_
     rw [nashProfit_eq, uniform_payoff]
-    have hgap := uniform_deviation_gap (a := a) (k := k) hb q x i
-    have hle := sub_nonneg.mp (hgap ▸ mul_nonneg hb.le (sq_nonneg _))
-    linarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hδ1.le)]
+    linarith [mul_le_mul_of_nonneg_left (uniform_deviation_le (a := a) (k := k) hb q x i)
+      (sub_nonneg.mpr hδ1.le)]
 
 /-- The denominator shared by `leastQuantity` and `maxScreen` is positive. -/
 theorem screenDenominator_pos (hn : 2 ≤ n) (hδ1 : δ < 1) :

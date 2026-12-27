@@ -34,7 +34,7 @@ zero.
 
 * `leastDiscount_le_iff`: the threshold as an inequality in profits.
 * `leastDiscount_le_of_isSubgamePerfect`: no subgame-perfect equilibrium does better.
-* `exists_floodQuantity`: a quantity that wipes out all future gains from collusion.
+* `exists_flood`: a punishment quantity that loses a given amount.
 * `exists_isSubgamePerfect`: a punishment that reaches the threshold.
 * `collusion_sustainable_iff`: the exact threshold with at least six firms.
 * `leastDiscount_lt_criticalDiscount`: it is strictly below the grim-trigger threshold.
@@ -79,81 +79,49 @@ theorem leastDiscount_le_of_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 0 <
     leastDiscount n ≤ δ := by
   rw [leastDiscount_le_iff hb hk hn]
   let i : Fin n := ⟨0, hn⟩
-  let x : {q : ℝ // 0 ≤ q} := ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
   -- Deviate as well as possible once, then shut down.
-  let τ : RepeatedStrategy (fun _ : Fin n => {q : ℝ // 0 ≤ q}) i :=
-    fun h => if h = [] then x else ⟨0, le_rfl⟩
-  have hfirst : play (Function.update σ i τ) [] 0 =
-      Function.update (collusiveProfile n a b k hb hk.le) i x := by
-    rw [← hplay 0]
-    funext j
-    by_cases hj : j = i
-    · subst hj
-      change Function.update σ i τ i [] = _
-      rw [Function.update_self, Function.update_self]
-      exact ite_eq_left rfl
-    · change Function.update σ i τ j [] = _
-      rw [Function.update_of_ne hj, Function.update_of_ne hj]
-      rfl
-  have hlater : ∀ t, (game n a b k).payoff i (play (Function.update σ i τ) [] (t + 1)) = 0 := by
-    intro t
-    have hzero : play (Function.update σ i τ) [] (t + 1) i = ⟨0, le_rfl⟩ := by
-      change Function.update σ i τ i _ = _
-      rw [Function.update_self]
-      exact ite_eq_right (List.cons_ne_nil _ _)
-    change (play (Function.update σ i τ) [] (t + 1) i).val * _ = 0
-    rw [hzero, zero_mul]
-  have hbest := deviation_gap hb hk.le i x
-  rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hbest
-  have hdev : value (game n a b k) δ (Function.update σ i τ) [] i =
-      ((1 - δ) * deviationProfit n a b k + δ * 0 : ℝ) :=
-    averagePayoff_eq hδ0 hδ1 (by rw [hfirst, ← hbest]) hlater
-  have hpath : value (game n a b k) δ σ [] i =
-      ((1 - δ) * collusiveProfit n a b k + δ * collusiveProfit n a b k : ℝ) :=
-    averagePayoff_eq hδ0 hδ1 (by rw [hplay, collusiveProfit_eq])
-      (fun t => by rw [hplay, collusiveProfit_eq])
-  have hle := hσ [] i τ
-  rw [hdev, hpath] at hle
-  linarith [EReal.coe_le_coe_iff.mp hle]
+  have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0 hδ1 hσ h i) []
+    ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
+  have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
+  rw [hstart, deviationProfit_eq, value_of_constant hδ0 hδ1 hplay, collusiveProfit_eq, mul_zero,
+    add_zero] at hle
+  exact EReal.coe_le_coe_iff.mp hle
 
-/-- When firms are patient enough, some quantity loses today exactly what collusion earns from
-tomorrow on, and is so large that a firm's best reply to it is to shut down. -/
-theorem exists_floodQuantity (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
-    (hδ : 4 * n / ((n : ℝ) + 1) ^ 2 ≤ δ) :
-    ∃ x : ℝ, 0 ≤ x ∧ a - k ≤ ((n : ℝ) - 1) * b * x ∧
-      (1 - δ) * (x * (a - b * (n * x) - k)) + δ * collusiveProfit n a b k = 0 := by
+/-- Some common quantity loses each firm exactly `L`. If `L` is large, a firm's best reply to it is
+to shut down. -/
+theorem exists_flood (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {L : ℝ}
+    (hL : (a - k) ^ 2 / (b * ((n : ℝ) - 1) ^ 2) ≤ L) :
+    ∃ x : ℝ, 0 ≤ x ∧ a - k ≤ ((n : ℝ) - 1) * b * x ∧ x * (a - b * (n * x) - k) = -L := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
   have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   have hm : 0 < a - k := sub_pos.mpr hk
-  have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
-  have hδ0 : 0 ≤ δ := le_trans (by positivity) hδ
-  set r := √(1 + δ / (1 - δ)) with hr
-  have hr2 : r ^ 2 = 1 + δ / (1 - δ) := Real.sq_sqrt (by positivity)
+  have hL0 : 0 ≤ L := le_trans (by positivity) hL
+  set r := √((a - k) ^ 2 + 4 * n * b * L) with hr
+  have hr2 : r ^ 2 = (a - k) ^ 2 + 4 * n * b * L := Real.sq_sqrt (by positivity)
   have hr0 : 0 ≤ r := Real.sqrt_nonneg _
-  refine ⟨(a - k) * (1 + r) / (2 * n * b), by positivity, ?_, ?_⟩
-  · -- This is where the lower bound on `δ` is used.
-    have hrn : ((n : ℝ) + 1) / ((n : ℝ) - 1) ≤ r := by
-      refine Real.le_sqrt_of_sq_le ?_
-      have hsum : 1 + δ / (1 - δ) = 1 / (1 - δ) := by
-        field_simp
-        ring
-      rw [hsum, div_pow, div_le_div_iff₀ (pow_pos hn1 2) hδ']
-      rw [div_le_iff₀ (by positivity)] at hδ
-      linarith
-    rw [div_le_iff₀ hn1] at hrn
-    have hx : ((n : ℝ) - 1) * b * ((a - k) * (1 + r) / (2 * n * b)) =
-        (a - k) * ((((n : ℝ) - 1) * (1 + r)) / (2 * n)) := by
-      field_simp
-    rw [hx]
-    refine le_mul_of_one_le_right hm.le ((one_le_div (by positivity)).mpr ?_)
-    linarith
-  · have hx : (a - k) * (1 + r) / (2 * n * b) *
-          (a - b * (n * ((a - k) * (1 + r) / (2 * n * b))) - k) =
-        (a - k) ^ 2 * (1 - r ^ 2) / (4 * b * n) := by
+  have hrn : (a - k) * (((n : ℝ) + 1) / ((n : ℝ) - 1)) ≤ r := by
+    refine Real.le_sqrt_of_sq_le ?_
+    have h := mul_le_mul_of_nonneg_left hL (by positivity : 0 ≤ 4 * n * b)
+    have hid : ((a - k) * (((n : ℝ) + 1) / ((n : ℝ) - 1))) ^ 2 =
+        (a - k) ^ 2 + 4 * n * b * ((a - k) ^ 2 / (b * ((n : ℝ) - 1) ^ 2)) := by
       field_simp
       ring
-    rw [hx, hr2, collusiveProfit]
+    linarith
+  refine ⟨((a - k) + r) / (2 * n * b), by positivity, ?_, ?_⟩
+  · have h := mul_le_mul_of_nonneg_left hrn hn1.le
+    have hid : ((n : ℝ) - 1) * ((a - k) * (((n : ℝ) + 1) / ((n : ℝ) - 1))) =
+        (a - k) * ((n : ℝ) + 1) := by
+      field_simp
+    have hx : ((n : ℝ) - 1) * b * (((a - k) + r) / (2 * n * b)) =
+        ((n : ℝ) - 1) * ((a - k) + r) / (2 * n) := by
+      field_simp
+    rw [hx, le_div_iff₀ (by positivity)]
+    linarith
+  · have hx : ((a - k) + r) / (2 * n * b) * (a - b * (n * (((a - k) + r) / (2 * n * b))) - k) =
+        ((a - k) ^ 2 - r ^ 2) / (4 * n * b) := by
+      field_simp
+      ring
+    rw [hx, hr2]
     field_simp
     ring
 
@@ -165,7 +133,20 @@ theorem exists_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 :
       IsSubgamePerfect (game n a b k) δ σ ∧
         ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le := by
   have hδ0 : 0 ≤ δ := (sq_nonneg _).trans hδ
-  obtain ⟨x, hx0, hxbig, hxzero⟩ := exists_floodQuantity hb hk hn hδ1 hflood
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
+  -- Flooding loses today exactly what collusion earns from tomorrow on.
+  have hL : (a - k) ^ 2 / (b * ((n : ℝ) - 1) ^ 2) ≤ δ * collusiveProfit n a b k / (1 - δ) := by
+    rw [div_le_iff₀ (by positivity)] at hflood
+    rw [collusiveProfit, ← mul_div_assoc, div_div, div_le_div_iff₀
+      (mul_pos hb (pow_pos (by linarith) 2)) (by positivity)]
+    have h := mul_nonneg (mul_nonneg (sq_nonneg (a - k)) hb.le) (sub_nonneg.mpr hflood)
+    linarith
+  obtain ⟨x, hx0, hxbig, hxloss⟩ := exists_flood hb hk hn hL
+  have hxzero : (1 - δ) * (x * (a - b * (n * x) - k)) + δ * collusiveProfit n a b k = 0 := by
+    rw [hxloss]
+    field_simp
+    ring
   set s := uniformProfile n ⟨x, hx0⟩ with hs
   have hstick : ∀ i, stickValue (game n a b k) δ (collusiveProfile n a b k hb hk.le) s i = 0 := by
     intro i
@@ -175,8 +156,7 @@ theorem exists_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 :
     stickAndCarrot_isSubgamePerfect _ hδ0 hδ1 (fun i y => ?_) (fun i y => ?_),
     play_stickAndCarrot _ _⟩
   · rw [hstick, collusiveProfit_eq]
-    have hle := sub_nonneg.mp (deviation_gap hb hk.le i y ▸ mul_nonneg hb.le (sq_nonneg _))
-    linarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hδ1.le),
+    linarith [mul_le_mul_of_nonneg_left (deviation_le hb hk.le i y) (sub_nonneg.mpr hδ1.le),
       (leastDiscount_le_iff hb hk (by omega)).1 hδ]
   · rw [hstick, mul_zero, add_zero]
     refine mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hδ1.le) ?_

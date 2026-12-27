@@ -101,7 +101,7 @@ example : IsSubgamePerfect (game 2 100 1 10) (1 / 5)
 /-- The cheater then produces 7.5 for one period, and the other firm 52.5. -/
 example : (cheaterQuantity 100 1 10 (by norm_num) (by norm_num)).val = 15 / 2 ∧
     (punisherQuantity 100 1 10 (by norm_num) (by norm_num)).val = 105 / 2 := by
-  norm_num [cheaterQuantity, punisherQuantity]
+  norm_num [cheaterQuantity, punisherQuantity, scaled]
 
 /-- With five firms the limit is `4 / 9`, just below the `9 / 20` that symmetric strategies need. -/
 example : leastDiscount 5 = 4 / 9 ∧ stickDiscount 5 = 9 / 20 := by

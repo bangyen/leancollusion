@@ -62,6 +62,12 @@ against**, and when the collusion they look for can be sustained:
 - **Theorem 14** (`Leancollusion.MeasurementError`): if the screen uses estimates a′ and k′ of
   demand and costs, competitive firms read 2((a−a′) + n(k−k′))/((n−1)(a′−k′)) and not 0. An error
   in costs counts n times as much as one in demand, and underestimated costs look like collusion.
+- **Theorem 15** (`Leancollusion.UnequalCosts`): with a different marginal cost for each firm, the
+  Cournot game still has at most one pure Nash equilibrium. When every firm produces, its price
+  depends only on the average cost, so the screen needs only that.
+- **Theorem 16** (`Leancollusion.Bertrand`): when firms compete in prices, collusion is all or
+  nothing. Any common price above cost, up to the monopoly price, can be sustained iff
+  δ ≥ 1 − 1/n, and grim trigger does as well as any strategies can.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -99,7 +105,7 @@ Please read this before citing anything in this repository.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Mixed strategies, finite
-   horizons, imperfect monitoring, asymmetric costs and Bertrand models are not covered.
+   horizons, imperfect monitoring and repeated games with unequal costs are not covered.
 6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
    use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -136,6 +142,7 @@ git submodule update --init
   and subgame perfection.
 - `Leancollusion/GrimTrigger.lean` — grim trigger in any repeated game.
 - `Leancollusion/SubgamePerfect.lean` — Theorem 4.
+- `Leancollusion/Payoffs.lean` — profits when most firms do the same.
 - `Leancollusion/PartialCollusion.lean` — Theorem 5.
 - `Leancollusion/StickAndCarrot.lean` — one-period punishments in any repeated game.
 - `Leancollusion/OptimalPunishment.lean` — Theorem 6.
@@ -146,7 +153,6 @@ git submodule update --init
 - `Leancollusion/TargetedPunishment.lean` — punishments that depend on who cheated, in any
   repeated game.
 - `Leancollusion/TargetedDuopoly.lean` — Theorem 9.
-- `Leancollusion/PunishmentPayoffs.lean` — profits when one firm is singled out.
 - `Leancollusion/FiveFirms.lean` — Theorem 10.
 - `Leancollusion/ScreenCap.lean` — Theorem 11.
 - `Leancollusion/ScreenCapAttained.lean` — when firms attain the cap in Theorem 11.
@@ -154,6 +160,8 @@ git submodule update --init
 - `Leancollusion/EveryPeriod.lean` — Theorem 12.
 - `Leancollusion/MoreFirms.lean` — Theorem 13.
 - `Leancollusion/MeasurementError.lean` — Theorem 14.
+- `Leancollusion/UnequalCosts.lean` — Theorem 15.
+- `Leancollusion/Bertrand.lean` — Theorem 16.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 

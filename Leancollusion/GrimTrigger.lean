@@ -28,6 +28,8 @@ and `p`'s payoff after one, and no action can beat it.
 
 * `isCooperative_nil`: play starts out cooperative.
 * `update_grimTrigger`: the profile played when one player departs from grim trigger.
+* `play_grimTrigger_eq`: what is played by everyone who follows grim trigger.
+* `play_grimTrigger`: from the start of the game, `c` is played.
 * `value_grimTrigger`: the value of following grim trigger, after any history.
 * `grimTrigger_isSubgamePerfect`: grim trigger is subgame perfect under the incentive constraint.
 * `constraint_of_isSubgamePerfect`: the constraint is also necessary.
@@ -67,11 +69,9 @@ theorem update_grimTrigger [DecidableEq ι] (c p : ∀ i, A i) (i : ι) (τ : Re
     split_ifs <;> rfl
 
 open Classical in
-/-- Following grim trigger is worth `c`'s payoff if play has been cooperative, and `p`'s if not. -/
-theorem value_grimTrigger (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (c p : ∀ i, A i) (h : History A) (i : ι) :
-    value G δ (grimTrigger c p) h i =
-      (G.payoff i (if IsCooperative c h then c else p) : ℝ) := by
+/-- Everyone who follows grim trigger always plays `c`, or always `p`, depending on the past. -/
+theorem play_grimTrigger_eq (c p : ∀ i, A i) (h : History A) (t : ℕ) :
+    play (grimTrigger c p) h t = if IsCooperative c h then c else p := by
   have hprofile : ∀ h' : History A,
       (fun j => grimTrigger c p j h') = if IsCooperative c h' then c else p := by
     intro h'
@@ -86,10 +86,21 @@ theorem value_grimTrigger (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 :
       rw [← ih, historyAfter, hprofile, IsCooperative, List.forall_mem_cons]
       refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
       exact ite_eq_left h
-  have hplay : ∀ t, play (grimTrigger c p) h t = if IsCooperative c h then c else p := by
-    intro t
-    refine (hprofile _).trans ?_
-    simp only [hstate]
+  refine (hprofile _).trans ?_
+  simp only [hstate]
+
+/-- From the start of the game, everyone who follows grim trigger plays `c`. -/
+theorem play_grimTrigger (c p : ∀ i, A i) (t : ℕ) : play (grimTrigger c p) [] t = c := by
+  classical
+  exact (play_grimTrigger_eq c p [] t).trans (ite_eq_left (isCooperative_nil c))
+
+open Classical in
+/-- Following grim trigger is worth `c`'s payoff if play has been cooperative, and `p`'s if not. -/
+theorem value_grimTrigger (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (c p : ∀ i, A i) (h : History A) (i : ι) :
+    value G δ (grimTrigger c p) h i =
+      (G.payoff i (if IsCooperative c h then c else p) : ℝ) := by
+  have hplay := play_grimTrigger_eq c p h
   have hvalue := averagePayoff_eq (u := fun t => G.payoff i (play (grimTrigger c p) h t))
     hδ0 hδ1 (congrArg (G.payoff i) (hplay 0)) (fun t => congrArg (G.payoff i) (hplay (t + 1)))
   rw [value, hvalue]

@@ -6,6 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.GrimTrigger
+public import Leancollusion.OneShot
 public import Leancollusion.RepeatedCollusion
 import Mathlib.Tactic
 
@@ -25,7 +26,7 @@ firms can sustain. The punishment is always Nash reversion.
 * `payoff_le`: a firm's profit is bounded above, whatever its rivals do.
 * `tendsto_value`: so every value in the repeated Cournot game is a limit.
 * `collusion_isSubgamePerfect_iff`: the threshold for subgame perfection.
-* `collusion_value`: on the path, each firm's value is the collusive profit.
+* `value_nonneg`: in equilibrium no firm's value is ever negative.
 
 ## References
 
@@ -74,27 +75,24 @@ theorem collusion_isSubgamePerfect_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
   · intro h
     have hord := payoff_ordering hb hk hn
     let i : Fin n := ⟨0, by omega⟩
-    let x : {q : ℝ // 0 ≤ q} :=
-      ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
-    have hbest := deviation_gap hb hk.le i x
-    rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hbest
-    have hne : Function.update (collusiveProfile n a b k hb hk.le) i x ≠
-        collusiveProfile n a b k hb hk.le := by
-      intro heq
+    have hbest := deviationProfit_eq hb hk.le i
+    have hcon := constraint_of_isSubgamePerfect _ hδ0 hδ1 h i _ fun heq => by
       rw [heq, collusiveProfit_eq] at hbest
-      exact hord.2.ne' hbest
-    have hcon := constraint_of_isSubgamePerfect _ hδ0 hδ1 h i x hne
-    rw [← hbest, nashProfit_eq, collusiveProfit_eq] at hcon
+      exact hord.2.ne hbest
+    rw [hbest, nashProfit_eq, collusiveProfit_eq] at hcon
     rwa [← criticalDiscount_eq hb hk hn, ← incentiveConstraint_iff (hord.1.trans hord.2)]
   · intro h
     exact grimTrigger_isSubgamePerfect _ hδ0 hδ1 (symmetricProfile_isNash n a b k hb hk.le)
       ((grimTrigger_sustainability hb hk hn hδ1.le).2 h)
 
-/-- From the start of the game, each firm's value under grim trigger is the collusive profit. -/
-theorem collusion_value (hb : 0 < b) (hk : k ≤ a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (i : Fin n) :
-    value (game n a b k) δ
-        (grimTrigger (collusiveProfile n a b k hb hk) (symmetricProfile n a b k hb hk)) [] i =
-      (collusiveProfit n a b k : ℝ) := by
-  rw [value_grimTrigger _ hδ0 hδ1, ite_eq_left (isCooperative_nil _), collusiveProfit_eq]
+/-- A firm can always shut down, so in equilibrium its value is never negative. -/
+theorem value_nonneg (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
+    (hσ : IsSubgamePerfect (game n a b k) δ σ)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) (i : Fin n) :
+    ((0 : ℝ) : EReal) ≤ value (game n a b k) δ σ h i := by
+  refine le_value_of_secure hδ0 hδ1 hσ (x := ⟨0, le_rfl⟩) (fun q hq => ?_) h
+  change (q i).val * _ = 0
+  rw [hq, zero_mul]
 
 end Leancollusion

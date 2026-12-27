@@ -29,7 +29,6 @@ underestimated, competitive firms look collusive.
 * `estimatedScreen_eq_markupScreen`: with the true values this is the markup screen.
 * `estimatedScreen_eq`: the reading from estimates, in terms of the true one.
 * `estimatedScreen_nash`: at the true Nash price it is `screenShift`.
-* `estimatedScreen_nash_le_iff`: when competitive firms stay below a cutoff.
 * `estimatedScreen_le_every`: the cap of Theorem 12, allowing for the errors.
 -/
 
@@ -94,19 +93,9 @@ theorem estimatedScreen_nash (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') :
     estimatedScreen n a' k' ((a + n * k) / ((n : ℝ) + 1)) = screenShift n a a' k k' := by
   rw [estimatedScreen_eq hn hk hk', estimatedScreen, screen_nash_zero, mul_zero, zero_add]
 
-/-- Competitive firms stay below the cutoff `s` iff demand and costs are not underestimated by too
-much. -/
-theorem estimatedScreen_nash_le_iff (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') (s : ℝ) :
-    estimatedScreen n a' k' ((a + n * k) / ((n : ℝ) + 1)) ≤ s ↔
-      (a - a') + n * (k - k') ≤ s * (((n : ℝ) - 1) * (a' - k')) / 2 := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  rw [estimatedScreen_nash hn hk hk', screenShift,
-    div_le_iff₀ (mul_pos (by linarith) (sub_pos.mpr hk'))]
-  constructor <;> intro h <;> linarith
-
 /-- The cap of Theorem 12, when the screen uses estimates of demand and costs. -/
 theorem estimatedScreen_le_every (hb : 0 < b) (hk : k < a) (hk' : k' < a') (hn : 2 ≤ n)
-    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hδ : δ < leastDiscount n)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hδ : δ < leastDiscount n)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
     (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) :

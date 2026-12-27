@@ -113,12 +113,11 @@ theorem mirror_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 :
   have hδ' : 0 ≤ 1 - δ := sub_nonneg.mpr hδ1.le
   refine stickAndCarrot_isSubgamePerfect _ hδ0 hδ1 (fun i y => ?_) (fun i y => ?_)
   · rw [stickValue, collusiveProfit_eq, uniform_payoff]
-    have hle := sub_nonneg.mp (deviation_gap hb hk.le i y ▸ mul_nonneg hb.le (sq_nonneg _))
+    have hle := deviation_le hb hk.le i y
     rw [← hgain, ← hloss] at hkey
     linarith [mul_le_mul_of_nonneg_left hle hδ', mul_le_mul_of_nonneg_left hkey hδ']
   · rw [stickValue, collusiveProfit_eq, uniform_payoff]
-    have hle := sub_nonneg.mp
-      (uniform_deviation_gap (a := a) (k := k) hb x y i ▸ mul_nonneg hb.le (sq_nonneg _))
+    have hle := uniform_deviation_le (a := a) (k := k) hb x y i
     rw [← hpun, ← hloss] at hkey
     linarith [mul_le_mul_of_nonneg_left hle hδ', mul_le_mul_of_nonneg_left hkey hδ']
 

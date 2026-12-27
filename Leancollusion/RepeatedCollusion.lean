@@ -36,6 +36,8 @@ where `π^C` is a firm's collusive profit per period, `π^D` its best one-period
 * `nashProfit_eq`: the closed form for `π^N` is the game's payoff.
 * `collusiveProfit_eq`: the closed form for `π^C` is the game's payoff.
 * `deviation_gap`: how far any deviation falls short of the best one.
+* `deviation_le`: so no deviation earns more than `π^D`.
+* `deviationProfit_eq`: and the best one earns exactly that.
 * `payoff_ordering`: `π^N < π^C < π^D` when there are at least two firms.
 * `incentiveConstraint_iff`: the constraint as a bound on `δ`, for any payoffs.
 * `criticalDiscount_eq`: the Cournot payoffs give the threshold.
@@ -120,6 +122,21 @@ theorem deviation_gap (hb : 0 < b) (hk : k ≤ a) (i : Fin n) (x : {q : ℝ // 0
   field_simp
   ring
 
+/-- No deviation from the collusive profile earns more than `deviationProfit`. -/
+theorem deviation_le (hb : 0 < b) (hk : k ≤ a) (i : Fin n) (x : {q : ℝ // 0 ≤ q}) :
+    (game n a b k).payoff i (Function.update (collusiveProfile n a b k hb hk) i x) ≤
+      deviationProfit n a b k :=
+  sub_nonneg.mp (deviation_gap hb hk i x ▸ mul_nonneg hb.le (sq_nonneg _))
+
+/-- The deviation to `deviationQuantity` earns exactly that. -/
+theorem deviationProfit_eq (hb : 0 < b) (hk : k ≤ a) (i : Fin n) :
+    (game n a b k).payoff i (Function.update (collusiveProfile n a b k hb hk) i
+      ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk⟩) = deviationProfit n a b k := by
+  have hgap := deviation_gap hb hk i
+    ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk⟩
+  rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hgap
+  exact hgap.symm
+
 /-- With at least two firms, colluding beats Nash, and deviating beats colluding. -/
 theorem payoff_ordering (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
     nashProfit n a b k < collusiveProfit n a b k ∧
@@ -182,14 +199,9 @@ theorem grimTrigger_sustainability (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ
   simp only [GrimTriggerConstraint, nashProfit_eq, collusiveProfit_eq]
   constructor
   · intro h
-    have hbest := deviation_gap hb hk.le (⟨0, by omega⟩ : Fin n)
-      ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
-    rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hbest
-    rw [hbest]
+    rw [← deviationProfit_eq hb hk.le (⟨0, by omega⟩ : Fin n)]
     exact h _ _
   · intro h i x
-    have hgap := deviation_gap hb hk.le i x
-    have hle := sub_nonneg.mp (hgap ▸ mul_nonneg hb.le (sq_nonneg _))
-    linarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hδ)]
+    linarith [mul_le_mul_of_nonneg_left (deviation_le hb hk.le i x) (sub_nonneg.mpr hδ)]
 
 end Leancollusion

@@ -5,7 +5,6 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.OneShot
 public import Leancollusion.SmallCartels
 import Mathlib.Tactic
 
@@ -30,7 +29,6 @@ strategies that treat firms differently, see `Leancollusion.TargetedDuopoly`.
 ## Theorems
 
 * `stickAndCarrot_isStronglySymmetric`: the one-period punishments are symmetric in this sense.
-* `value_nonneg`: in equilibrium no firm's value is ever negative.
 * `value_le_of_isStronglySymmetric`: a bound on a firm's value under symmetric strategies.
 * `exists_stick_of_isStronglySymmetric`: a one-period punishment does as well as any symmetric one.
 * `symmetric_sustainable_iff`: the exact threshold for two to five firms.
@@ -59,23 +57,6 @@ theorem stickAndCarrot_isStronglySymmetric (hb : 0 < b) (hk : k ≤ a) (x : {q :
   intro h i j
   unfold stickAndCarrot prescribed
   split_ifs <;> rfl
-
-/-- A firm can always shut down, so in equilibrium its value is never negative. -/
-theorem value_nonneg (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game n a b k) δ σ)
-    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) (i : Fin n) :
-    ((0 : ℝ) : EReal) ≤ value (game n a b k) δ σ h i := by
-  refine le_trans (le_of_eq ?_) (hσ h i fun _ => ⟨0, le_rfl⟩)
-  have hzero : ∀ t, (game n a b k).payoff i
-      (play (Function.update σ i fun _ => ⟨0, le_rfl⟩) h t) = 0 := by
-    intro t
-    change (Function.update σ i (fun _ => ⟨0, le_rfl⟩) i _).val * _ = 0
-    rw [Function.update_self, zero_mul]
-  have hval := averagePayoff_eq (u := fun t => (game n a b k).payoff i
-    (play (Function.update σ i fun _ => ⟨0, le_rfl⟩) h t)) hδ0 hδ1 (hzero 0) fun t => hzero (t + 1)
-  rw [mul_zero, mul_zero, add_zero] at hval
-  exact hval.symm
 
 /-- Under symmetric strategies, a firm gets at most today's profit and then the collusive profit. -/
 theorem value_le_of_isStronglySymmetric (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
@@ -121,9 +102,6 @@ theorem exists_stick_of_isStronglySymmetric (hb : 0 < b) (hk : k < a) (hn : 2 �
   have hn0 : 0 < n := by omega
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
-  have hδpos : 0 < δ := by
-    refine lt_of_lt_of_le ?_ (leastDiscount_le_of_isSubgamePerfect hb hk hn0 hδ0 hδ1 hσ hplay)
-    exact pow_pos (div_pos (by linarith) (by linarith)) 2
   -- `v i` is the worst value that firm `i` can face.
   have hworst : ∀ i, ∃ v : ℝ, (v : EReal) = ⨅ h, value (game n a b k) δ σ h i := by
     intro i
@@ -144,16 +122,12 @@ theorem exists_stick_of_isStronglySymmetric (hb : 0 < b) (hk : k < a) (hn : 2 �
   -- Cheating on collusion must not pay when `v` follows.
   have hstart : (fun j => σ j []) = collusiveProfile n a b k hb hk.le := hplay 0
   have hpathval : value (game n a b k) δ σ [] i = (collusiveProfit n a b k : ℝ) := by
-    have hval := averagePayoff_eq (u := fun t => (game n a b k).payoff i (play σ [] t)) hδ0 hδ1
-      (congrArg _ (hplay 0)) fun t => congrArg _ (hplay (t + 1))
-    rw [value, hval, collusiveProfit_eq]
-    congr 1
-    ring
+    rw [value_of_constant hδ0 hδ1 hplay, collusiveProfit_eq]
   have hcoll : ∀ y, (1 - δ) * (game n a b k).payoff i
       (Function.update (collusiveProfile n a b k hb hk.le) i y) + δ * v ≤
         collusiveProfit n a b k := by
     intro y
-    have hle := oneShot_le_value _ hδpos hσ hvle [] y
+    have hle := oneShot_le_value _ hδ0 hσ hvle [] y
     rw [hstart, hpathval] at hle
     exact EReal.coe_le_coe_iff.mp hle
   have hvC : v ≤ collusiveProfit n a b k := by
@@ -192,7 +166,7 @@ theorem exists_stick_of_isStronglySymmetric (hb : 0 < b) (hk : k < a) (hn : 2 �
       rw [← hv]
       exact EReal.coe_lt_coe_iff.mpr (lt_add_of_pos_right _ (mul_pos hδ' hε))
     obtain ⟨h, hh⟩ := iInf_lt_iff.mp hlt
-    have hdev := EReal.coe_lt_coe_iff.mp ((oneShot_le_value _ hδpos hσ hvle h y).trans_lt hh)
+    have hdev := EReal.coe_lt_coe_iff.mp ((oneShot_le_value _ hδ0 hσ hvle h y).trans_lt hh)
     rw [hprofile] at hdev
     have hmono : (game n a b k).payoff i (Function.update (uniformProfile n x) i y) ≤
         (game n a b k).payoff i (Function.update (uniformProfile n (σ i h)) i y) := by

@@ -33,7 +33,6 @@ constraint_of_isSubgamePerfect
 payoff_le
 tendsto_value
 collusion_isSubgamePerfect_iff
-collusion_value
 uniform_isSubgamePerfect_iff
 leastQuantity_lt
 exists_profitable_collusion
@@ -78,6 +77,11 @@ monopoly_output_iff
 estimatedScreen_eq
 estimatedScreen_nash
 estimatedScreen_le_every
+unequal_unique
+unequal_isNash_iff
+unequal_screen_nash
+bertrand_grimTrigger
+bertrand_sustainable_iff
 "
 
 tmpdir="$(mktemp -d)"

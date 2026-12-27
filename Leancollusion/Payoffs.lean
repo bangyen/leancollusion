@@ -5,21 +5,27 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.OptimalPunishment
+public import Leancollusion.Basic
 import Mathlib.Tactic
 
 /-!
-# Profits when one firm is singled out
+# Profits when most firms do the same
 
-Profits in the linear Cournot game when one firm produces one quantity and all the others another,
-for punishments that depend on who cheated.
+Profits in the linear Cournot game when every firm produces the same quantity, when one firm then
+departs, and when one firm is singled out for punishment.
 
 ## Definitions
 
+* `uniformProfile`: every firm produces the same quantity.
+* `bestReply`: a firm's best quantity when each rival produces `q`.
 * `scaled`: a quantity in units of `(a - k) / b`.
 
 ## Theorems
 
+* `uniform_payoff`: each firm's profit at a common quantity.
+* `uniform_deviation_gap`: how far a deviation falls short of the best one.
+* `uniform_deviation_le`: so no deviation earns more than the best reply.
+* `uniform_bestReply`: and the best reply earns exactly that.
 * `reply_le`: a bound on a firm's profit, given its rivals' total output.
 * `cheater_payoff`: the profit of a firm whose rivals all produce the same quantity.
 * `other_payoff`: the profit of any other firm.
@@ -34,10 +40,49 @@ open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k : ℝ}
 
+/-- Every firm produces `q`. -/
+def uniformProfile (n : ℕ) (q : {q : ℝ // 0 ≤ q}) : Fin n → {q : ℝ // 0 ≤ q} := fun _ => q
+
+/-- A firm's best quantity when each of its rivals produces `q`. -/
+noncomputable def bestReply (n : ℕ) (a b k q : ℝ) : ℝ := (a - k - ((n : ℝ) - 1) * b * q) / (2 * b)
+
 /-- The quantity `c * (a - k) / b`. -/
 noncomputable def scaled (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) (c : ℝ) (hc : 0 ≤ c) :
     {q : ℝ // 0 ≤ q} :=
   ⟨c * ((a - k) / b), mul_nonneg hc (div_nonneg (sub_nonneg.mpr hk) hb.le)⟩
+
+/-- Each firm's profit when every firm produces `q`. -/
+theorem uniform_payoff (q : {q : ℝ // 0 ≤ q}) (i : Fin n) :
+    (game n a b k).payoff i (uniformProfile n q) = q.val * (a - b * (n * q.val) - k) := by
+  change q.val * (a - b * ∑ _j : Fin n, q.val - k) = _
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+/-- How far a deviation to `x` falls short of the best one, which earns `b * bestReply ^ 2`. -/
+theorem uniform_deviation_gap (hb : 0 < b) (q x : {q : ℝ // 0 ≤ q}) (i : Fin n) :
+    b * bestReply n a b k q.val ^ 2 -
+        (game n a b k).payoff i (Function.update (uniformProfile n q) i x) =
+      b * (x.val - bestReply n a b k q.val) ^ 2 := by
+  have hR : 2 * b * bestReply n a b k q.val = a - k - ((n : ℝ) - 1) * b * q.val := by
+    unfold bestReply
+    field_simp
+  rw [game_payoff_update, profit_update]
+  simp only [uniformProfile, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  linear_combination x.val * hR
+
+/-- No deviation from a common quantity earns more than the best reply. -/
+theorem uniform_deviation_le (hb : 0 < b) (q x : {q : ℝ // 0 ≤ q}) (i : Fin n) :
+    (game n a b k).payoff i (Function.update (uniformProfile n q) i x) ≤
+      b * bestReply n a b k q.val ^ 2 :=
+  sub_nonneg.mp (uniform_deviation_gap hb q x i ▸ mul_nonneg hb.le (sq_nonneg _))
+
+/-- The best reply earns exactly that, if it is feasible. -/
+theorem uniform_bestReply (hb : 0 < b) (q : {q : ℝ // 0 ≤ q}) (i : Fin n)
+    (hR : 0 ≤ bestReply n a b k q.val) :
+    (game n a b k).payoff i (Function.update (uniformProfile n q) i ⟨_, hR⟩) =
+      b * bestReply n a b k q.val ^ 2 := by
+  have hgap := uniform_deviation_gap (a := a) (k := k) hb q ⟨_, hR⟩ i
+  rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hgap
+  exact hgap.symm
 
 /-- When a firm's rivals produce `s * (a - k) / b` in total, no quantity earns it more than its best
 reply does. -/

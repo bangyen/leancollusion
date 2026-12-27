@@ -5,7 +5,7 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PunishmentPayoffs
+public import Leancollusion.Payoffs
 public import Leancollusion.ScreenCap
 import Mathlib.Tactic
 
@@ -19,7 +19,6 @@ be attained.
 
 ## Theorems
 
-* `exists_flood`: a punishment quantity that loses a given amount.
 * `leastQuantityAny_isSubgamePerfect`: patient enough firms attain the cap.
 
 ## References
@@ -35,44 +34,6 @@ namespace Leancollusion
 open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k δ : ℝ}
-
-/-- Some common quantity loses each firm exactly `L`. If `L` is large, a firm's best reply to it is
-to shut down. -/
-theorem exists_flood (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {L : ℝ}
-    (hL : (a - k) ^ 2 / (b * ((n : ℝ) - 1) ^ 2) ≤ L) :
-    ∃ x : ℝ, 0 ≤ x ∧ a - k ≤ ((n : ℝ) - 1) * b * x ∧ x * (a - b * (n * x) - k) = -L := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
-  have hm : 0 < a - k := sub_pos.mpr hk
-  have hL0 : 0 ≤ L := le_trans (by positivity) hL
-  set r := √((a - k) ^ 2 + 4 * n * b * L) with hr
-  have hr2 : r ^ 2 = (a - k) ^ 2 + 4 * n * b * L := Real.sq_sqrt (by positivity)
-  have hr0 : 0 ≤ r := Real.sqrt_nonneg _
-  have hrn : (a - k) * (((n : ℝ) + 1) / ((n : ℝ) - 1)) ≤ r := by
-    refine Real.le_sqrt_of_sq_le ?_
-    have h := mul_le_mul_of_nonneg_left hL (by positivity : 0 ≤ 4 * n * b)
-    have hid : ((a - k) * (((n : ℝ) + 1) / ((n : ℝ) - 1))) ^ 2 =
-        (a - k) ^ 2 + 4 * n * b * ((a - k) ^ 2 / (b * ((n : ℝ) - 1) ^ 2)) := by
-      field_simp
-      ring
-    linarith
-  refine ⟨((a - k) + r) / (2 * n * b), by positivity, ?_, ?_⟩
-  · have h := mul_le_mul_of_nonneg_left hrn hn1.le
-    have hid : ((n : ℝ) - 1) * ((a - k) * (((n : ℝ) + 1) / ((n : ℝ) - 1))) =
-        (a - k) * ((n : ℝ) + 1) := by
-      field_simp
-    have hx : ((n : ℝ) - 1) * b * (((a - k) + r) / (2 * n * b)) =
-        ((n : ℝ) - 1) * ((a - k) + r) / (2 * n) := by
-      field_simp
-    rw [hx, le_div_iff₀ (by positivity)]
-    linarith
-  · have hx : ((a - k) + r) / (2 * n * b) * (a - b * (n * (((a - k) + r) / (2 * n * b))) - k) =
-        ((a - k) ^ 2 - r ^ 2) / (4 * n * b) := by
-      field_simp
-      ring
-    rw [hx, hr2]
-    field_simp
-    ring
 
 /-- Patient enough firms attain the cap, by flooding the market for one period after a departure. -/
 theorem leastQuantityAny_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
@@ -123,8 +84,7 @@ theorem leastQuantityAny_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ 
     stickAndCarrot_isSubgamePerfect _ hδ0 hδ1 (fun i y => ?_) (fun i y => ?_),
     play_stickAndCarrot _ _⟩
   · rw [hstick, uniform_payoff, hprofit, mul_zero, add_zero]
-    exact mul_le_mul_of_nonneg_left (sub_nonneg.mp
-      (uniform_deviation_gap (a := a) (k := k) hb q y i ▸ mul_nonneg hb.le (sq_nonneg _))) hδ'.le
+    exact mul_le_mul_of_nonneg_left (uniform_deviation_le hb q y i) hδ'.le
   · rw [hstick, mul_zero, add_zero, cheater_payoff]
     refine mul_nonpos_of_nonneg_of_nonpos hδ'.le (mul_nonpos_of_nonneg_of_nonpos y.property ?_)
     change a - b * (((n : ℝ) - 1) * x + y.val) - k ≤ 0

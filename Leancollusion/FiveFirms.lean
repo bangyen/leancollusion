@@ -5,7 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PunishmentPayoffs
+public import Leancollusion.OptimalPunishment
+public import Leancollusion.Payoffs
 public import Leancollusion.TargetedPunishment
 import Mathlib.Tactic
 
@@ -121,7 +122,7 @@ theorem five_isSubgamePerfect (hb : 0 < b) (hk : k ≤ a) (hδ : 4 / 9 ≤ δ) (
         (Function.update (collusiveProfile 5 a b k hb hk) j x) +
           δ * fiveValue a b k δ (some j) 0 j ≤ u * (1 / 20) := by
       intro j x
-      have hle := sub_nonneg.mp (deviation_gap hb hk j x ▸ mul_nonneg hb.le (sq_nonneg _))
+      have hle := deviation_le hb hk j x
       have hD : deviationProfit 5 a b k = u * (9 / 100) := by
         rw [deviationProfit, hu]
         push_cast

@@ -104,19 +104,19 @@ theorem sum_value_le (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     _ = (1 - δ ^ T) * B := by rw [← Finset.sum_mul, ← mul_assoc, hgeom]
 
 /-- After any history, the best common deviation earns the firms at most `B` in total. -/
-theorem deviation_le_of_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+theorem deviation_le_of_bound (hb : 0 < b) (hn : 0 < n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ) {B : ℝ}
     (hB : ∀ h, totalOutput σ h * (a - b * totalOutput σ h - k) ≤ B)
     (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q})
     (hR : 0 ≤ bestReply n a b k (totalOutput σ h / n)) :
     n * ((1 - δ) * (b * bestReply n a b k (totalOutput σ h / n) ^ 2)) ≤ B := by
-  choose v hv using fun i => exists_real_value hb hδ0.le hδ1 hσ h i
-  refine le_trans ?_ (sum_value_le hb hδ0.le hδ1 hB h hv)
+  choose v hv using fun i => exists_real_value hb hδ0 hδ1 hσ h i
+  refine le_trans ?_ (sum_value_le hb hδ0 hδ1 hB h hv)
   have hdev : ∀ i, (1 - δ) * (game n a b k).payoff i
       (Function.update (fun j => σ j h) i ⟨_, hR⟩) ≤ v i := by
     intro i
-    have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0.le hδ1 hσ h i) h ⟨_, hR⟩
+    have hle := oneShot_le_value _ hδ0 hσ (fun h => value_nonneg hδ0 hδ1 hσ h i) h ⟨_, hR⟩
     rw [hv i, mul_zero, add_zero] at hle
     exact EReal.coe_le_coe_iff.mp hle
   refine le_trans (le_of_eq ?_) (Finset.sum_le_sum fun i _ => hdev i)

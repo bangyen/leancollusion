@@ -65,7 +65,7 @@ theorem collusive_lt_leastQuantityAny (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (
   linarith [mul_lt_mul_of_pos_left hr (mul_pos (sub_pos.mpr hk) hb)]
 
 /-- Below the limit of Theorem 6, total output is never below `n` times the least quantity. -/
-theorem leastQuantityAny_le_totalOutput (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ)
+theorem leastQuantityAny_le_totalOutput (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
     (hδ1 : δ < 1) (hδ : δ < leastDiscount n)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
@@ -98,7 +98,7 @@ theorem leastQuantityAny_le_totalOutput (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     have hlt := not_le.mp hlt
     have hnash : m / n < symmetricQuantity n a b k :=
       hlt.trans_le (leastQuantityAny_le_nash hb hk hn hδ1)
-    refine absurd (leastQuantityAny_le_of_bound hb hk hn hδ0.le hδ1 hnash ?_) (not_le.mpr hlt)
+    refine absurd (leastQuantityAny_le_of_bound hb hk hn hδ0 hδ1 hnash ?_) (not_le.mpr hlt)
     have hcont : Continuous fun x : ℝ => n * ((1 - δ) * (b * bestReply n a b k (x / n) ^ 2)) := by
       unfold bestReply
       fun_prop
@@ -136,7 +136,7 @@ theorem leastQuantityAny_le_totalOutput (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
 
 /-- **Theorem 12:** below the limit of Theorem 6, the markup screen never reads above `screenCap`,
 after any history of any subgame-perfect equilibrium in pure strategies. -/
-theorem screen_le_screenCap_every (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ)
+theorem screen_le_screenCap_every (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
     (hδ1 : δ < 1) (hδ : δ < leastDiscount n)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
@@ -152,7 +152,7 @@ theorem screen_le_screenCap_every (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0
 
 /-- Below the limit of Theorem 6, the screen never reaches the monopoly reading, in any
 subgame-perfect equilibrium in pure strategies. -/
-theorem screen_lt_one_every (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < δ)
+theorem screen_lt_one_every (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
     (hδ1 : δ < 1) (hδ : δ < leastDiscount n)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ)
