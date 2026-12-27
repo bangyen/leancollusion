@@ -158,11 +158,13 @@ stated otherwise there are at least two firms and all strategies are pure.
 - **Theorem 36** (`Leancollusion.BuyerLoss`): at a screen reading of s, collusion costs buyers s(4n
   − s(n−1))/(3n+1) of what full collusion would, compared with the Nash equilibrium. When output is
   below the Nash level, they lose more than the firms gain.
-- **Theorem 37** (`Leancollusion.PriceNoise`): suppose that prices are seen with independent noise
-  of mean zero and variance at most v, and that the screen uses the average of T periods with a
-  threshold of one half. The chance of flagging firms at the Nash price, and that of missing firms
-  at the monopoly price, are each at most 4v/(T(pᴹ−pᴺ)²). So random noise averages out, unlike the
-  errors in Theorem 35. The firms' true price is taken to be the same in every period.
+- **Theorem 37** (`Leancollusion.PriceNoise`): suppose that prices are seen with noise of mean zero
+  whose covariance at a distance of j periods is at most vρʲ, for some 0 ≤ ρ < 1. The screen uses
+  the average of T periods and a threshold of one half. The chance of flagging firms at the Nash
+  price, and that of missing firms at the monopoly price, are each at most 4v(1+ρ)/((1−ρ)T(pᴹ−pᴺ)²).
+  So random noise averages out, unlike the errors in Theorem 35, but more slowly if it lasts.
+  Independent noise is the case ρ = 0. The firms' true price is taken to be the same in every
+  period.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period

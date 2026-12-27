@@ -33,9 +33,8 @@ variable {n : ℕ} {a b k : ℝ}
 /-- **Theorem 20:** at the limit of Theorem 6 itself, some subgame-perfect equilibrium shares the
 monopoly output in every period iff there are at least five firms. -/
 theorem limit_attained_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) (leastDiscount n) σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ↔ 5 ≤ n := by
+    (IsSustainable (game n a b k) (leastDiscount n)
+        (collusiveProfile n a b k hb hk.le)) ↔ 5 ≤ n := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have h0 : 0 ≤ leastDiscount n := sq_nonneg _
   have h1 : leastDiscount n < 1 := by

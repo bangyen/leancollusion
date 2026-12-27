@@ -57,8 +57,7 @@ firms produce `q` in every period iff no firm gains by its best deviation follow
 forever. -/
 theorem sustainable_iff (hb : 0 < b) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (q : Fin n → {q : ℝ // 0 ≤ q}) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsRepeatedNash (unequalGame n a b k) δ σ ∧ ∀ t, play σ [] t = q) ↔
+    (IsNashSustainable (unequalGame n a b k) δ q) ↔
         ∀ i, (1 - δ) * bestDeviationProfit a b k q i ≤ (unequalGame n a b k).payoff i q := by
   constructor
   · rintro ⟨σ, hσ, hplay⟩ i

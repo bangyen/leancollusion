@@ -74,17 +74,15 @@ example : ∃ q : {q : ℝ // 0 ≤ q}, IsSubgamePerfect (game 2 100 1 10) (1 / 
   exists_profitable_collusion (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
 
 /-- Theorem 6: ten firms can share the monopoly output at `δ = 7 / 10`. -/
-example : ∃ σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsSubgamePerfect (game 10 100 1 10) (7 / 10) σ ∧
-      ∀ t, play σ [] t = collusiveProfile 10 100 1 10 (by norm_num) (by norm_num) := by
+example : IsSustainable (game 10 100 1 10) (7 / 10)
+    (collusiveProfile 10 100 1 10 (by norm_num) (by norm_num)) := by
   rw [collusion_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)]
   norm_num [leastDiscount]
 
 /-- Theorem 6: at `δ = 13 / 20` they cannot, whatever they threaten. -/
-example : ¬ (∃ σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsSubgamePerfect (game 10 100 1 10) (13 / 20) σ ∧
-      ∀ t, play σ [] t = collusiveProfile 10 100 1 10 (by norm_num) (by norm_num)) := by
+example : ¬ (IsSustainable (game 10 100 1 10) (13 / 20)
+    (collusiveProfile 10 100 1 10 (by norm_num) (by norm_num))) := by
   rw [collusion_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)]
   norm_num [leastDiscount]
@@ -98,9 +96,8 @@ example : ∃ x : {q : ℝ // 0 ≤ q}, IsSubgamePerfect (game 2 100 1 10) (3 / 
 
 /-- Theorems 8 and 9: at `δ = 1 / 4` two firms can share the monopoly output, but not with
 strategies under which they always act alike. -/
-example : (∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsSubgamePerfect (game 2 100 1 10) (1 / 4) σ ∧
-      ∀ t, play σ [] t = collusiveProfile 2 100 1 10 (by norm_num) (by norm_num)) ∧
+example : (IsSustainable (game 2 100 1 10) (1 / 4)
+    (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num))) ∧
     ¬ ∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
       IsSubgamePerfect (game 2 100 1 10) (1 / 4) σ ∧ IsStronglySymmetric σ ∧
         ∀ t, play σ [] t = collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) :=
@@ -116,9 +113,8 @@ example : ∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q
   norm_num [stickDiscount]
 
 /-- Theorem 10: five firms can at `δ = 9 / 20`. -/
-example : ∃ σ : ∀ i : Fin 5, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsSubgamePerfect (game 5 100 1 10) (9 / 20) σ ∧
-      ∀ t, play σ [] t = collusiveProfile 5 100 1 10 (by norm_num) (by norm_num) := by
+example : IsSustainable (game 5 100 1 10) (9 / 20)
+    (collusiveProfile 5 100 1 10 (by norm_num) (by norm_num)) := by
   rw [collusion_sustainable_iff_of_five_le (by norm_num) (by norm_num) le_rfl (by norm_num)
     (by norm_num)]
   norm_num [leastDiscount]
@@ -130,18 +126,14 @@ theorem sqrt_four_ninths : √(4 / 9 : ℝ) = 2 / 3 := by
 
 /-- Theorem 11: at `δ = 4 / 9` ten firms cannot agree on 5 each, with any threats. The least is 6,
 and Nash is about 8.2. -/
-example : ¬ ∃ σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsRepeatedNash (game 10 100 1 10) (4 / 9) σ ∧
-      ∀ t, play σ [] t = uniformProfile 10 ⟨5, by norm_num⟩ := by
+example : ¬ IsNashSustainable (game 10 100 1 10) (4 / 9) (uniformProfile 10 ⟨5, by norm_num⟩) := by
   rintro ⟨σ, hσ, hplay⟩
   have h := leastQuantityAny_le (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) hσ _ hplay
   norm_num [leastQuantityAny, sqrt_four_ninths] at h
 
 /-- Theorem 11: they can agree on 6 each. -/
-example : ∃ σ : ∀ i : Fin 10, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsSubgamePerfect (game 10 100 1 10) (4 / 9) σ ∧
-      ∀ t, play σ [] t = uniformProfile 10 ⟨6, by norm_num⟩ :=
+example : IsSustainable (game 10 100 1 10) (4 / 9) (uniformProfile 10 ⟨6, by norm_num⟩) :=
   leastQuantityAny_isSubgamePerfect (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) _ (by norm_num [leastQuantityAny, sqrt_four_ninths])
 
@@ -181,12 +173,10 @@ example : leastDiscount 10 < leastDiscount 11 :=
 
 /-- Theorems 17 and 19: at `δ = 3 / 20` two firms can share the monopoly output with empty threats,
 but not with credible ones. -/
-example : (∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsRepeatedNash (game 2 100 1 10) (3 / 20) σ ∧
-      ∀ t, play σ [] t = collusiveProfile 2 100 1 10 (by norm_num) (by norm_num)) ∧
-    ¬ (∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game 2 100 1 10) (3 / 20) σ ∧
-        ∀ t, play σ [] t = collusiveProfile 2 100 1 10 (by norm_num) (by norm_num)) := by
+example : (IsNashSustainable (game 2 100 1 10) (3 / 20)
+    (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num))) ∧
+    ¬ (IsSustainable (game 2 100 1 10) (3 / 20)
+        (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num))) := by
   constructor
   · rw [collusion_isRepeatedNash_iff (by norm_num) (by norm_num) le_rfl (by norm_num)
       (by norm_num)]
@@ -197,12 +187,10 @@ example : (∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ 
 
 /-- Theorem 19: three firms cannot share the monopoly output at `δ = 253 / 1000`, nor four at
 `δ = 9 / 25`, with credible threats. -/
-example : (¬ ∃ σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game 3 100 1 10) (253 / 1000) σ ∧
-        ∀ t, play σ [] t = collusiveProfile 3 100 1 10 (by norm_num) (by norm_num)) ∧
-    ¬ ∃ σ : ∀ i : Fin 4, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game 4 100 1 10) (9 / 25) σ ∧
-        ∀ t, play σ [] t = collusiveProfile 4 100 1 10 (by norm_num) (by norm_num) := by
+example : (¬ IsSustainable (game 3 100 1 10) (253 / 1000)
+    (collusiveProfile 3 100 1 10 (by norm_num) (by norm_num))) ∧
+    ¬ IsSustainable (game 4 100 1 10) (9 / 25)
+        (collusiveProfile 4 100 1 10 (by norm_num) (by norm_num)) := by
   constructor <;> rintro ⟨σ, hσ, hplay⟩
   · have := three_firms_bound (by norm_num) (by norm_num) (by norm_num) (by norm_num) hσ hplay
     norm_num at this
@@ -210,9 +198,8 @@ example : (¬ ∃ σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => {q : ℝ // 0 �
     norm_num at this
 
 /-- Theorem 20: at the limit, four firms cannot. -/
-example : ¬ ∃ σ : ∀ i : Fin 4, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsSubgamePerfect (game 4 100 1 10) (leastDiscount 4) σ ∧
-      ∀ t, play σ [] t = collusiveProfile 4 100 1 10 (by norm_num) (by norm_num) := by
+example : ¬ IsSustainable (game 4 100 1 10) (leastDiscount 4)
+    (collusiveProfile 4 100 1 10 (by norm_num) (by norm_num)) := by
   rw [limit_attained_iff (by norm_num) (by norm_num) (by norm_num)]
   norm_num
 

@@ -43,8 +43,7 @@ variable {n : ℕ} {a b k δ : ℝ}
 theorem leastQuantityAny_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
     (hδ : (((n : ℝ) + 1) / (2 * ((n : ℝ) - 1))) ^ 2 ≤ δ) (q : {q : ℝ // 0 ≤ q})
     (hq : q.val = leastQuantityAny n a b k δ) :
-    ∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) δ σ ∧ ∀ t, play σ [] t = uniformProfile n q := by
+    IsSustainable (game n a b k) δ (uniformProfile n q) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   have hm : 0 < a - k := sub_pos.mpr hk
@@ -98,8 +97,7 @@ theorem leastQuantityAny_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ 
 Nash that some equilibrium sustains. -/
 theorem leastQuantityAny_isRepeatedNash_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 ≤ δ)
     (hδ1 : δ < 1) (q : {q : ℝ // 0 ≤ q}) (hq : q.val < symmetricQuantity n a b k) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsRepeatedNash (game n a b k) δ σ ∧ ∀ t, play σ [] t = uniformProfile n q) ↔
+    (IsNashSustainable (game n a b k) δ (uniformProfile n q)) ↔
         leastQuantityAny n a b k δ ≤ q.val := by
   refine ⟨fun ⟨_, hσ, hplay⟩ => leastQuantityAny_le hb hk hn hδ0 hδ1 hσ q hplay, fun h => ?_⟩
   rw [← unequalGame_const]

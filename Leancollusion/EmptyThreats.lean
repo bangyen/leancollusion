@@ -48,9 +48,8 @@ theorem flood_payoff_le (hb : 0 < b) {x : {q : ℝ // 0 ≤ q}}
 monopoly output in every period iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`. -/
 theorem collusion_isRepeatedNash_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsRepeatedNash (game n a b k) δ σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ↔ leastDiscount n ≤ δ := by
+    (IsNashSustainable (game n a b k) δ
+        (collusiveProfile n a b k hb hk.le)) ↔ leastDiscount n ≤ δ := by
   refine ⟨fun ⟨σ, hσ, hplay⟩ =>
     leastDiscount_le_of_isRepeatedNash hb hk (by omega) hδ0 hδ1 hσ hplay, fun h => ?_⟩
   have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by

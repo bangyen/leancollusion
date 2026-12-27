@@ -20,26 +20,21 @@ open Filter Leancollusion MathEconLib.Competition.Cournot
 
 /-- Theorem 16: three firms that compete in prices can sustain the monopoly price of 55 at
 `δ = 7 / 10`. -/
-example : ∃ σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => ℝ) i,
-    IsSubgamePerfect (bertrandGame 3 100 1 10) (7 / 10) σ ∧
-      ∀ t, play σ [] t = commonPrice 3 55 := by
+example : IsSustainable (bertrandGame 3 100 1 10) (7 / 10) (commonPrice 3 55) := by
   rw [bertrand_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)]
   norm_num
 
 /-- Theorem 16: at `δ = 3 / 5` they cannot even sustain a price of 11. -/
-example : ¬ ∃ σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => ℝ) i,
-    IsSubgamePerfect (bertrandGame 3 100 1 10) (3 / 5) σ ∧
-      ∀ t, play σ [] t = commonPrice 3 11 := by
+example : ¬ IsSustainable (bertrandGame 3 100 1 10) (3 / 5) (commonPrice 3 11) := by
   rw [bertrand_sustainable_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)]
   norm_num
 
 /-- Theorem 21: firms with costs of 10 and 16 can agree on 20 each at `δ = 9 / 10`, if threats need
 not be credible. -/
-example : ∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-    IsRepeatedNash (unequalGame 2 100 1 ![10, 16]) (9 / 10) σ ∧
-      ∀ t, play σ [] t = fun _ => ⟨20, by norm_num⟩ := by
+example : IsNashSustainable (unequalGame 2 100 1 ![10, 16]) (9 / 10)
+    (fun _ => ⟨20, by norm_num⟩) := by
   rw [sustainable_iff (by norm_num) le_rfl (by norm_num) (by norm_num)]
   intro i
   fin_cases i <;> norm_num [bestDeviationProfit, unequalGame, profit, Fin.sum_univ_two]

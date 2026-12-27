@@ -222,8 +222,7 @@ theorem bertrand_necessary (hb : 0 < b) (hn : 0 < n) (hkP : k < P) (hP : P < a)
 subgame-perfect equilibrium iff `1 - 1 / n ≤ δ`. (Tirole 1988, Ch. 6.) -/
 theorem bertrand_sustainable_iff (hb : 0 < b) (hn : 2 ≤ n) (hkP : k < P)
     (hP : P ≤ (a + k) / 2) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => ℝ) i,
-      IsSubgamePerfect (bertrandGame n a b k) δ σ ∧ ∀ t, play σ [] t = commonPrice n P) ↔
+    (IsSustainable (bertrandGame n a b k) δ (commonPrice n P)) ↔
         1 - 1 / (n : ℝ) ≤ δ :=
   ⟨fun ⟨_, hσ, hplay⟩ => bertrand_necessary hb (by omega) hkP (by linarith) hδ0 hδ1 hσ hplay,
     fun h => ⟨_, bertrand_grimTrigger hb (by linarith) hn hkP.le hP h hδ1,

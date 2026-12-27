@@ -45,13 +45,23 @@ example : ¬ ∃ τ, SeparatesWithin 2 100 10 0 13 τ := by
   rw [exists_threshold_iff le_rfl (by norm_num) le_rfl (by norm_num)]
   norm_num
 
-/-- Theorem 37: if the noise has a standard deviation of 5, nine periods keep the chance of either
-error below 5 percent. -/
+/-- Theorem 37: if the noise is independent and has a standard deviation of 5, nine periods keep the
+chance of either error below 5 percent. -/
 example {Ω : Type*} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
-    [MeasureTheory.IsProbabilityMeasure μ] {P Q : ℕ → Ω → ℝ} (hP : IsNoisyPrice μ P 40 25)
-    (hQ : IsNoisyPrice μ Q 55 25) :
+    [MeasureTheory.IsProbabilityMeasure μ] {P Q : ℕ → Ω → ℝ} (hP : IsNoisyPrice μ P 40 25 0)
+    (hQ : IsNoisyPrice μ Q 55 25 0) :
     μ {ω | 1 / 2 < markupScreen (averagePrice P 9 ω) 40 55} ≤ ENNReal.ofReal (5 / 100) ∧
       μ {ω | markupScreen (averagePrice Q 9 ω) 40 55 ≤ 1 / 2} ≤ ENNReal.ofReal (5 / 100) :=
-  enough_periods hP hQ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  enough_periods hP hQ le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [longRunVariance])
+
+/-- Theorem 37: if half of it carries over to the next period, 27 periods are enough. -/
+example {Ω : Type*} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+    [MeasureTheory.IsProbabilityMeasure μ] {P Q : ℕ → Ω → ℝ} (hP : IsNoisyPrice μ P 40 25 (1 / 2))
+    (hQ : IsNoisyPrice μ Q 55 25 (1 / 2)) :
+    μ {ω | 1 / 2 < markupScreen (averagePrice P 27 ω) 40 55} ≤ ENNReal.ofReal (5 / 100) ∧
+      μ {ω | markupScreen (averagePrice Q 27 ω) 40 55 ≤ 1 / 2} ≤ ENNReal.ofReal (5 / 100) :=
+  enough_periods hP hQ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [longRunVariance])
 
 end LeancollusionExamples

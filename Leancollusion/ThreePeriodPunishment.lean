@@ -52,9 +52,7 @@ theorem threePeriod_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 0 < n) (hδ0 :
     (he₁ : (1 - δ) * ((1 - ((n - 2) * h₁ + l₁)) ^ 2 / 4) + δ * v₀ ≤ w₁)
     (hd₂ : (1 - δ) * ((1 - (n - 1) * h₂) ^ 2 / 4) + δ * v₀ ≤ v₂)
     (he₂ : (1 - δ) * ((1 - ((n - 2) * h₂ + l₂)) ^ 2 / 4) + δ * v₀ ≤ w₂) :
-    ∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) δ σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk := by
+    IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk) := by
   have hδ' : 0 ≤ 1 - δ := sub_nonneg.mpr hδ1.le
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   have hdev : ∀ {s w : ℝ}, (1 - δ) * ((1 - s) ^ 2 / 4) + δ * v₀ ≤ w → ∀ y, 0 ≤ y →

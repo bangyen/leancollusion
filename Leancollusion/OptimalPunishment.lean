@@ -142,9 +142,7 @@ theorem exists_flood (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) {L : ℝ}
 subgame-perfect equilibrium shares the monopoly output in every period. -/
 theorem exists_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 : δ < 1)
     (hδ : leastDiscount n ≤ δ) (hflood : 4 * n / ((n : ℝ) + 1) ^ 2 ≤ δ) :
-    ∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) δ σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le := by
+    IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk.le) := by
   have hδ0 : 0 ≤ δ := (sq_nonneg _).trans hδ
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
@@ -183,9 +181,7 @@ theorem exists_isSubgamePerfect (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ1 :
 output in every period iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`. -/
 theorem collusion_sustainable_iff (hb : 0 < b) (hk : k < a) (hn : 6 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) δ σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ↔ leastDiscount n ≤ δ := by
+    (IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk.le)) ↔ leastDiscount n ≤ δ := by
   refine ⟨fun ⟨σ, hσ, hplay⟩ =>
     leastDiscount_le_of_isRepeatedNash hb hk (by omega) hδ0 hδ1
       hσ.isRepeatedNash hplay, fun h => ?_⟩

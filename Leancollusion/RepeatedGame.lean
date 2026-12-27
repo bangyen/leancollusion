@@ -26,6 +26,8 @@ that depend on the history, which is what this file adds.
 * `subgame`: the game in strategies that starts after a history.
 * `IsSubgamePerfect`: a Nash equilibrium of every subgame.
 * `IsRepeatedNash`: a Nash equilibrium from the start of the game.
+* `IsSustainable`: some subgame-perfect equilibrium plays a given profile in every period.
+* `IsNashSustainable`: the same for Nash equilibria of the repeated game.
 
 ## Theorems
 
@@ -95,6 +97,15 @@ play after a departure may be irrational. -/
 def IsRepeatedNash [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ)
     (σ : ∀ i, RepeatedStrategy A i) : Prop :=
   (subgame G δ []).IsNash σ
+
+/-- Some subgame-perfect equilibrium plays `c` in every period. -/
+abbrev IsSustainable [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ) (c : ∀ i, A i) : Prop :=
+  ∃ σ : ∀ i, RepeatedStrategy A i, IsSubgamePerfect G δ σ ∧ ∀ t, play σ [] t = c
+
+/-- Some Nash equilibrium of the repeated game plays `c` in every period. Its threats need not be
+credible. -/
+abbrev IsNashSustainable [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ) (c : ∀ i, A i) : Prop :=
+  ∃ σ : ∀ i, RepeatedStrategy A i, IsRepeatedNash G δ σ ∧ ∀ t, play σ [] t = c
 
 /-- After every history, no player gains by switching to any other strategy. -/
 theorem isSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ}

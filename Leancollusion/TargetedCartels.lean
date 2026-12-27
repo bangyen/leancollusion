@@ -67,9 +67,7 @@ noncomputable def targetedDiscount : ℕ → ℝ
 from `targetedDiscount` up, by punishing the cheater. -/
 theorem targeted_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 2 ≤ n) (hn5 : n ≤ 5)
     (hδ : targetedDiscount n ≤ δ) (hδ1 : δ < 1) :
-    ∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) δ σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk := by
+    IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk) := by
   have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
   interval_cases n <;> simp only [targetedDiscount] at hδ
   all_goals have hδ0 : 0 ≤ δ := by linarith
@@ -108,9 +106,7 @@ theorem targetedDiscount_lt_stickDiscount (hn : 2 ≤ n) (hn5 : n ≤ 5) :
 strategies under which all firms always act alike do. -/
 theorem targeted_beats_symmetric (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hn5 : n ≤ 5)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hδ : targetedDiscount n ≤ δ) (hδs : δ < stickDiscount n) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) δ σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ∧
+    (IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk.le)) ∧
     ¬ ∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
       IsSubgamePerfect (game n a b k) δ σ ∧ IsStronglySymmetric σ ∧
         ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le :=
@@ -121,9 +117,7 @@ theorem targeted_beats_symmetric (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hn5 :
 output in every period iff `((n - 1) / (n + 1)) ^ 2 ≤ δ`. -/
 theorem collusion_sustainable_iff_of_five_le (hb : 0 < b) (hk : k < a) (hn : 5 ≤ n)
     (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
-    (∃ σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
-      IsSubgamePerfect (game n a b k) δ σ ∧
-        ∀ t, play σ [] t = collusiveProfile n a b k hb hk.le) ↔ leastDiscount n ≤ δ := by
+    (IsSustainable (game n a b k) δ (collusiveProfile n a b k hb hk.le)) ↔ leastDiscount n ≤ δ := by
   rcases hn.eq_or_lt with rfl | hn
   · refine ⟨fun ⟨σ, hσ, hplay⟩ => leastDiscount_le_of_isRepeatedNash hb hk (by omega) hδ0 hδ1
       hσ.isRepeatedNash hplay, fun h => ?_⟩
