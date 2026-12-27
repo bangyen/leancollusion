@@ -1,0 +1,120 @@
+/-
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
+-/
+module
+
+public import Leancollusion.EveryPeriod
+import Mathlib.Tactic
+
+/-!
+# Theorem 14: the screen when demand and costs are measured with error
+
+The markup screen needs the Nash and monopoly prices, which depend on the demand intercept `a` and
+the marginal cost `k`. Suppose that the regulator uses estimates `a'` and `k'` instead. The reading
+is then a stretched and shifted copy of the true one, whatever the price. The slope of demand does
+not matter.
+
+An error in costs matters `n` times as much as one of the same size in demand. If costs are
+underestimated, competitive firms look collusive.
+
+## Definitions
+
+* `estimatedScreen`: the reading at a price, given a demand intercept and a marginal cost.
+* `screenShift`: the reading at the true Nash price.
+
+## Theorems
+
+* `estimatedScreen_eq_markupScreen`: with the true values this is the markup screen.
+* `estimatedScreen_eq`: the reading from estimates, in terms of the true one.
+* `estimatedScreen_nash`: at the true Nash price it is `screenShift`.
+* `estimatedScreen_nash_le_iff`: when competitive firms stay below a cutoff.
+* `estimatedScreen_le_every`: the cap of Theorem 12, allowing for the errors.
+-/
+
+@[expose] public section
+
+namespace Leancollusion
+
+open MathEconLib.Competition.Cournot
+
+variable {n : ℕ} {a a' b k k' p δ : ℝ}
+
+/-- The markup screen at price `p`, for demand intercept `a` and marginal cost `k`. -/
+noncomputable def estimatedScreen (n : ℕ) (a k p : ℝ) : ℝ :=
+  markupScreen p ((a + n * k) / ((n : ℝ) + 1)) ((a + k) / 2)
+
+/-- What the screen reads for competitive firms, when `a'` and `k'` are used in place of `a` and
+`k`. -/
+noncomputable def screenShift (n : ℕ) (a a' k k' : ℝ) : ℝ :=
+  2 * ((a - a') + n * (k - k')) / (((n : ℝ) - 1) * (a' - k'))
+
+/-- With the true demand and costs, the screen is the one used in the other files. -/
+theorem estimatedScreen_eq_markupScreen (hb : 0 < b) :
+    estimatedScreen n a k p =
+      markupScreen p (a - b * nashTotalQuantity n a b k) (a - b * monopolyQuantity a b k) := by
+  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+  have hN : a - b * nashTotalQuantity n a b k = (a + n * k) / ((n : ℝ) + 1) := by
+    unfold nashTotalQuantity symmetricQuantity
+    field_simp
+    ring
+  have hM : a - b * monopolyQuantity a b k = (a + k) / 2 := by
+    unfold monopolyQuantity
+    field_simp
+    ring
+  rw [estimatedScreen, hN, hM]
+
+/-- **Theorem 14:** estimates stretch the true reading by `(a - k) / (a' - k')` and shift it by
+`screenShift`. -/
+theorem estimatedScreen_eq (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') :
+    estimatedScreen n a' k' p =
+      (a - k) / (a' - k') * estimatedScreen n a k p + screenShift n a a' k k' := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
+  have hn2 : (n : ℝ) + 1 ≠ 0 := by linarith
+  have hform : ∀ {x y : ℝ}, y < x → estimatedScreen n x y p =
+      2 * (((n : ℝ) + 1) * p - (x + n * y)) / (((n : ℝ) - 1) * (x - y)) := by
+    intro x y hxy
+    have hxy' : x - y ≠ 0 := (sub_pos.mpr hxy).ne'
+    have hgap : (x + y) / 2 - (x + n * y) / ((n : ℝ) + 1) =
+        ((n : ℝ) - 1) * (x - y) / (2 * ((n : ℝ) + 1)) := by
+      field_simp
+      ring
+    rw [estimatedScreen, markupScreen, hgap]
+    field_simp
+  have h1 : a - k ≠ 0 := (sub_pos.mpr hk).ne'
+  have h2 : a' - k' ≠ 0 := (sub_pos.mpr hk').ne'
+  rw [hform hk, hform hk', screenShift]
+  field_simp
+  ring
+
+/-- Firms that compete at the true Nash price read as `screenShift`, and not as 0. -/
+theorem estimatedScreen_nash (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') :
+    estimatedScreen n a' k' ((a + n * k) / ((n : ℝ) + 1)) = screenShift n a a' k k' := by
+  rw [estimatedScreen_eq hn hk hk', estimatedScreen, screen_nash_zero, mul_zero, zero_add]
+
+/-- Competitive firms stay below the cutoff `s` iff demand and costs are not underestimated by too
+much. -/
+theorem estimatedScreen_nash_le_iff (hn : 2 ≤ n) (hk : k < a) (hk' : k' < a') (s : ℝ) :
+    estimatedScreen n a' k' ((a + n * k) / ((n : ℝ) + 1)) ≤ s ↔
+      (a - a') + n * (k - k') ≤ s * (((n : ℝ) - 1) * (a' - k')) / 2 := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  rw [estimatedScreen_nash hn hk hk', screenShift,
+    div_le_iff₀ (mul_pos (by linarith) (sub_pos.mpr hk'))]
+  constructor <;> intro h <;> linarith
+
+/-- The cap of Theorem 12, when the screen uses estimates of demand and costs. -/
+theorem estimatedScreen_le_every (hb : 0 < b) (hk : k < a) (hk' : k' < a') (hn : 2 ≤ n)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hδ : δ < leastDiscount n)
+    {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
+    (hσ : IsSubgamePerfect (game n a b k) δ σ)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) :
+    estimatedScreen n a' k' (a - b * totalOutput σ h) ≤
+      (a - k) / (a' - k') * screenCap n δ + screenShift n a a' k k' := by
+  rw [estimatedScreen_eq hn hk hk', estimatedScreen_eq_markupScreen hb]
+  have hcap := mul_le_mul_of_nonneg_left (screen_le_screenCap_every hb hk hn hδ0 hδ1 hδ hσ h)
+    (div_pos (sub_pos.mpr hk) (sub_pos.mpr hk')).le
+  linarith
+
+end Leancollusion

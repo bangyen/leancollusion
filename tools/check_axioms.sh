@@ -70,6 +70,14 @@ sum_value_le
 leastQuantityAny_le_totalOutput
 screen_le_screenCap_every
 screen_lt_one_every
+leastDiscount_lt_of_lt
+criticalDiscount_lt_of_lt
+screenCap_lt_of_lt
+screenCap_le
+monopoly_output_iff
+estimatedScreen_eq
+estimatedScreen_nash
+estimatedScreen_le_every
 "
 
 tmpdir="$(mktemp -d)"

@@ -11,8 +11,10 @@ public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples
 public import Leancollusion.FiveFirms
 public import Leancollusion.GrimTrigger
+public import Leancollusion.MeasurementError
 public import Leancollusion.MirrorPunishment
 public import Leancollusion.MonopolyGap
+public import Leancollusion.MoreFirms
 public import Leancollusion.OneShot
 public import Leancollusion.OptimalPunishment
 public import Leancollusion.PartialCollusion

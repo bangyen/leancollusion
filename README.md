@@ -56,6 +56,12 @@ against**, and when the collusion they look for can be sustained:
   every period of every subgame-perfect equilibrium in pure strategies. Firms may produce
   different quantities and change them over time in any way. So impatient firms can never reach
   the monopoly price, even for one period.
+- **Theorem 13** (`Leancollusion.MoreFirms`): more firms make collusion harder. The thresholds in
+  Theorems 4 and 6 rise with n, and the cap in Theorems 11 and 12 falls to zero. No equilibrium
+  brings total output down to the monopoly level below the limit, however the firms split it.
+- **Theorem 14** (`Leancollusion.MeasurementError`): if the screen uses estimates a′ and k′ of
+  demand and costs, competitive firms read 2((a−a′) + n(k−k′))/((n−1)(a′−k′)) and not 0. An error
+  in costs counts n times as much as one in demand, and underestimated costs look like collusion.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -85,7 +91,7 @@ Please read this before citing anything in this repository.
    Theorem 12 allows any pure strategies, but it is about equilibrium play. Firms that are still
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
-   it: real demand and costs are not known exactly.
+   it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
 4. **The exact threshold for two to four firms is not found.** It lies between the limit in
    Theorem 6 and the threshold in Theorem 7. Theorem 8 shows that symmetric strategies cannot go
    below the latter. Theorem 9 does for two firms, with 9/56 against 9/32 and a limit of 1/9, but
@@ -146,6 +152,8 @@ git submodule update --init
 - `Leancollusion/ScreenCapAttained.lean` — when firms attain the cap in Theorem 11.
 - `Leancollusion/TotalOutput.lean` — what subgame perfection says about the firms together.
 - `Leancollusion/EveryPeriod.lean` — Theorem 12.
+- `Leancollusion/MoreFirms.lean` — Theorem 13.
+- `Leancollusion/MeasurementError.lean` — Theorem 14.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 
