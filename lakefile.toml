@@ -3,6 +3,7 @@ version = "0.3.0"
 description = "Lean 4 formalization of the game theory behind collusion-detection screens: Cournot Nash, screen calibration, the grim-trigger incentive constraint"
 keywords = ["economics", "game-theory", "formal-verification", "collusion"]
 defaultTargets = ["Leancollusion"]
+lintDriver = "batteries/runLinter"
 
 [leanOptions]
 pp.unicode.fun = true

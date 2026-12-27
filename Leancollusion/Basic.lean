@@ -15,7 +15,7 @@ The game itself is `MathEconLib.Competition.Cournot.game`: `n` firms choose nonn
 inverse demand is `a - b * Q`, and every firm has marginal cost `k`. Prices are not truncated at
 zero. This file computes a firm's profit after it alone changes its quantity.
 
-## Main statements
+## Theorems
 
 * `profit_update`: profit after a unilateral deviation.
 * `game_payoff_update`: the same payoff in the game with nonnegative quantities.

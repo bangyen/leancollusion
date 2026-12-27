@@ -15,12 +15,20 @@ Joint-monopoly output is strictly below Nash output when there are at least two 
 markup screen in `regulator/screens.py` has a `[0, 1]` scale with separated endpoints. This says
 nothing about how well the screen detects collusion.
 
-## Main statements
+## Definitions
+
+* `monopolyQuantity`: joint-monopoly output.
+* `nashTotalQuantity`: total output at the Nash equilibrium.
+* `markupScreen`: where a mean price lies between Nash and monopoly.
+
+## Theorems
 
 * `monopoly_optimal`: `monopolyQuantity` maximizes industry profit.
 * `monopoly_gap`: monopoly output is below total Nash output.
-* `price_gap_eq`, `price_gap_pos`: the price gap in closed form, and that it is positive.
-* `screen_nash_zero`, `screen_monopoly_one`: the screen is 0 at Nash and 1 at monopoly.
+* `price_gap_eq`: the price gap in closed form.
+* `price_gap_pos`: the price gap is positive.
+* `screen_nash_zero`: the screen is 0 at the Nash price.
+* `screen_monopoly_one`: the screen is 1 at the monopoly price.
 
 ## References
 
@@ -81,7 +89,7 @@ noncomputable def markupScreen (pbar pN pM : ℝ) : ℝ := (pbar - pN) / (pM - p
 
 /-- The screen is 0 at the Nash price. -/
 theorem screen_nash_zero (pN pM : ℝ) : markupScreen pN pN pM = 0 := by
-  simp [markupScreen]
+  rw [markupScreen, sub_self, zero_div]
 
 /-- The screen is 1 at the monopoly price, and its denominator is not zero. -/
 theorem screen_monopoly_one (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :

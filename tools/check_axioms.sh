@@ -2,7 +2,7 @@
 # Fail if a main theorem depends on sorryAx or on any axiom outside Lean's standard
 # three: propext, Classical.choice, Quot.sound.
 #
-# Usage: ./scripts/check_axioms.sh
+# Usage: ./tools/check_axioms.sh
 # Requires: `lake build` to have run first (uses the built olean files).
 set -euo pipefail
 

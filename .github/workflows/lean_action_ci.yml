@@ -6,8 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  # Warning-free build, linter and style guards.
   build:
+    uses: bangyen/lean-guards/.github/workflows/lean-ci.yml@v1
+
+  axioms:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -17,6 +24,4 @@ jobs:
         uses: leanprover/lean-action@v1
 
       - name: Axiom footprint check
-        run: |
-          chmod +x scripts/check_axioms.sh
-          ./scripts/check_axioms.sh
+        run: ./tools/check_axioms.sh

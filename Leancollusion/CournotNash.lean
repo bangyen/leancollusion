@@ -18,8 +18,9 @@ equilibrium, symmetric or not.
 The first-order conditions tie each firm's quantity to the price-cost margin, which is the same for
 every firm. So all firms produce the same amount, and adding up gives the margin.
 
-## Main statements
+## Theorems
 
+* `slope_of_no_gain`: first-order conditions for a concave quadratic on a half-line.
 * `isNash_firstOrder`: the first-order conditions at any equilibrium.
 * `cournotNash_iff`: a profile is a Nash equilibrium iff it is the symmetric one.
 
@@ -87,8 +88,8 @@ theorem cournotNash_iff (hb : 0 < b) (hk : k ≤ a) (q : Fin n → {q : ℝ // 0
   have hall : ∀ j, b * (q j).val = m := fun j => (hfoc j).2.elim
     (fun h => le_antisymm (by rw [h, mul_zero]; exact hm0) (hfoc j).1) id
   have hsum : b * ∑ j, (q j).val = n * m := by
-    rw [Finset.mul_sum, Finset.sum_congr rfl fun j _ => hall j]
-    simp
+    rw [Finset.mul_sum, Finset.sum_congr rfl fun j _ => hall j, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   funext i
   apply Subtype.ext
   change (q i).val = (a - k) / (b * ((n : ℝ) + 1))

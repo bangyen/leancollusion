@@ -21,10 +21,24 @@ where `π^C` is a firm's collusive profit per period, `π^D` its best one-period
 `π^N` its Nash profit. This file proves that, for `δ ≤ 1`, the constraint holds exactly when
 `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. For two firms the threshold is `9 / 17`.
 
-## Main statements
+## Definitions
 
+* `collusiveQuantity`, `collusiveProfile`: each firm's share of the joint-monopoly output.
+* `deviationQuantity`: the best one-period deviation from it.
+* `nashProfit`, `collusiveProfit`, `deviationProfit`: `π^N`, `π^C` and `π^D` in closed form.
+* `criticalDiscount`: the threshold.
+* `GrimTriggerConstraint`: the incentive constraint, over every deviation.
+
+## Theorems
+
+* `collusiveQuantity_nonneg`: the collusive quantity is feasible.
+* `deviationQuantity_nonneg`: the best deviation is feasible.
+* `nashProfit_eq`: the closed form for `π^N` is the game's payoff.
+* `collusiveProfit_eq`: the closed form for `π^C` is the game's payoff.
+* `deviation_gap`: how far any deviation falls short of the best one.
 * `payoff_ordering`: `π^N < π^C < π^D` when there are at least two firms.
 * `incentiveConstraint_iff`: the constraint as a bound on `δ`, for any payoffs.
+* `criticalDiscount_eq`: the Cournot payoffs give the threshold.
 * `grimTrigger_sustainability`: the threshold for the Cournot game.
 
 ## What is not proved

@@ -1,8 +1,18 @@
+/-
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
+-/
 module
 
--- Root module for the Leancollusion library.
 public import Leancollusion.Basic
 public import Leancollusion.CournotNash
+public import Leancollusion.Examples
 public import Leancollusion.MonopolyGap
 public import Leancollusion.RepeatedCollusion
-public import Leancollusion.Examples
+
+/-!
+# Leancollusion
+
+The game theory behind collusion-detection screens. Importing this file imports the whole library.
+-/

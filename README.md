@@ -66,7 +66,14 @@ lake build
 To check the axiom footprint of the main theorems:
 
 ```sh
-./scripts/check_axioms.sh
+./tools/check_axioms.sh
+```
+
+The style checks come from [lean-guards](https://github.com/bangyen/lean-guards), a submodule:
+
+```sh
+git submodule update --init
+./scripts/check_all.sh
 ```
 
 ## Layout
