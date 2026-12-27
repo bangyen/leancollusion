@@ -29,9 +29,10 @@ settings add, and the small constant that the code adds to prices. Theorems 39 t
 ## Theorems
 
 * `intensityGame_two`: with the power `2`, `intensityGame` is `powerGame`.
-* `sum_update_samePrice`: sums over firms when one of them changes its price.
-* `intensityGame_deviation`: what a firm earns when it alone changes its price.
-* `powerGame_deviation`: the same with the default power.
+* `sum_update_price`: sums over firms when one of them changes its price.
+* `sum_erase_samePrice`: sums over a firm's rivals when they name the same price.
+* `intensityGame_update`: what a firm earns when it alone changes its price.
+* `powerGame_deviation`: the same from a common price, with the default power.
 * `samePrice_payoff`: what firms earn at a common price.
 * `samePrice_payoff_le`: `(a + k) / 2` is the best common price.
 -/
@@ -67,23 +68,29 @@ theorem intensityGame_two : intensityGame n 2 a k = powerGame n a k := by
   simp only [intensityGame, powerGame, h]
 
 /-- A sum over firms when one of them alone names `x`. -/
-theorem sum_update_samePrice (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n)
+theorem sum_update_price (p : Fin n → {p : ℝ // 0 < p}) (x : {p : ℝ // 0 < p}) (i : Fin n)
     (f : {p : ℝ // 0 < p} → ℝ) :
-    ∑ j, f (Function.update (samePrice n P) i x j) = f x + ((n : ℝ) - 1) * f P := by
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self,
-    Finset.sum_congr rfl fun j hj => by
-      rw [Function.update_of_ne (Finset.ne_of_mem_erase hj), samePrice],
-    Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
+    ∑ j, f (Function.update p i x j) = f x + ∑ j ∈ Finset.univ.erase i, f (p j) := by
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self]
+  refine congrArg _ (Finset.sum_congr rfl fun j hj => ?_)
+  rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+
+/-- A sum over a firm's rivals when they all name `P`. -/
+theorem sum_erase_samePrice (hn : 0 < n) (P : {p : ℝ // 0 < p}) (i : Fin n)
+    (f : {p : ℝ // 0 < p} → ℝ) :
+    ∑ j ∈ Finset.univ.erase i, f (samePrice n P j) = ((n : ℝ) - 1) * f P := by
+  simp only [samePrice]
+  rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub hn, Nat.cast_one]
 
-/-- What a firm earns when it alone names `x`. -/
-theorem intensityGame_deviation (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n) :
-    (intensityGame n γ a k).payoff i (Function.update (samePrice n P) i x) =
-      (x.val - k) * (x.val ^ (-γ) / (x.val ^ (-γ) + ((n : ℝ) - 1) * P.val ^ (-γ))) *
-        max 0 (a - (x.val + ((n : ℝ) - 1) * P.val) / n) := by
-  change ((Function.update (samePrice n P) i x i).val - k) * _ * _ = _
-  rw [sum_update_samePrice hn P x i fun p => p.val ^ (-γ),
-    sum_update_samePrice hn P x i fun p => p.val, Function.update_self]
+/-- What a firm earns when it alone changes its price to `x`. -/
+theorem intensityGame_update (p : Fin n → {p : ℝ // 0 < p}) (x : {p : ℝ // 0 < p}) (i : Fin n) :
+    (intensityGame n γ a k).payoff i (Function.update p i x) =
+      (x.val - k) * (x.val ^ (-γ) / (x.val ^ (-γ) + ∑ j ∈ Finset.univ.erase i,
+        (p j).val ^ (-γ))) * max 0 (a - (x.val + ∑ j ∈ Finset.univ.erase i, (p j).val) / n) := by
+  change ((Function.update p i x i).val - k) * _ * _ = _
+  rw [sum_update_price p x i fun p => p.val ^ (-γ), sum_update_price p x i fun p => p.val,
+    Function.update_self]
 
 /-- What a firm earns when it alone names `x`, with the default power. -/
 theorem powerGame_deviation (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n) :
@@ -91,8 +98,10 @@ theorem powerGame_deviation (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n) 
       (x.val - k) * (P.val ^ 2 / (P.val ^ 2 + ((n : ℝ) - 1) * x.val ^ 2)) *
         max 0 (a - (x.val + ((n : ℝ) - 1) * P.val) / n) := by
   change ((Function.update (samePrice n P) i x i).val - k) * _ * _ = _
-  rw [sum_update_samePrice hn P x i fun p => (p.val ^ 2)⁻¹,
-    sum_update_samePrice hn P x i fun p => p.val, Function.update_self]
+  rw [sum_update_price _ x i fun p => (p.val ^ 2)⁻¹,
+    sum_erase_samePrice hn P i fun p => (p.val ^ 2)⁻¹,
+    sum_update_price _ x i fun p => p.val,
+    sum_erase_samePrice hn P i fun p => p.val, Function.update_self]
   have hx := x.2
   have hP := P.2
   have hn1 : (0 : ℝ) ≤ (n : ℝ) - 1 := sub_nonneg.2 (by exact_mod_cast hn)

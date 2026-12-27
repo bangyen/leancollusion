@@ -1,5 +1,5 @@
 name = "leancollusion"
-version = "0.40.0"
+version = "0.41.0"
 description = "Lean 4 formalization of the game theory behind collusion-detection screens: Cournot Nash, screen calibration, and when collusion is subgame perfect"
 keywords = ["economics", "game-theory", "formal-verification", "collusion"]
 defaultTargets = ["Leancollusion", "LeancollusionExamples"]

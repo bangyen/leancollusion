@@ -176,7 +176,8 @@ stated otherwise there are at least two firms and all strategies are pure.
   without shocks. Firms set prices, demand is a minus the average price, costs are positive, and a
   firm's share of demand is proportional to 1/price^γ. The simulations call γ
   `competition_intensity`, and its default is 2. For any γ ≥ 0, a common price P between k and a is
-  a Nash equilibrium iff nP(a−P) = (P−k)(γ(n−1)(a−P) + P), and there is exactly one.
+  a Nash equilibrium iff nP(a−P) = (P−k)(γ(n−1)(a−P) + P), and there is exactly one. Firms cannot
+  charge different prices in equilibrium, as long as somebody buys.
 - **Theorem 40** (`Leancollusion.PowerSharesScale`): in that market the Nash price is below the best
   common price (a+k)/2 iff a+k < γ(a−k), for any number of firms. Otherwise the markup screen's
   scale is not meaningful. For γ = 2 the condition is 3k < a, and for γ ≤ 1 it never holds. With
@@ -207,15 +208,16 @@ Please read this before citing anything in this repository.
 
 1. **The regulator simulations are a different game.** Their firms set prices, and by default share
    customers in proportion to 1/price². Only Theorems 39 to 42 are about that market. They leave out
-   demand shocks and cover only common prices. Theorem 41 covers one kind of punishment and Theorem
-   42 only rules collusion out. Both are about firms that plan ahead forever rather than learn. They
-   also leave out the simulations' limits on prices, differences in quality between firms, and their
-   other rules for demand and shares, such as logit. At the default costs the Nash price for two
-   firms equals the Cournot one (40 for a = 100 and k = 10), but not in general: with k = 20 it is
-   54, against 46.67 for Cournot. No theorem here says what the learning firms in those simulations
-   do, or anything about detection rates there. Theorems 37 and 38 bound error rates only for firms
-   that keep one price in the Cournot model. In Theorem 31 the chance of detection is given and does
-   not come from a screen. In Theorem 33 the authority's threshold is given.
+   demand shocks, and Theorems 41 and 42 are only about plans to charge a common price. Theorem 41
+   covers one kind of punishment and Theorem 42 only rules collusion out. Both are about firms that
+   plan ahead forever rather than learn. They also leave out the simulations' limits on prices,
+   differences in quality between firms, and their other rules for demand and shares, such as logit.
+   At the default costs the Nash price for two firms equals the Cournot one (40 for a = 100 and k =
+   10), but not in general: with k = 20 it is 54, against 46.67 for Cournot. No theorem here says
+   what the learning firms in those simulations do, or anything about detection rates there.
+   Theorems 37 and 38 bound error rates only for firms that keep one price in the Cournot model. In
+   Theorem 31 the chance of detection is given and does not come from a screen. In Theorem 33 the
+   authority's threshold is given.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -355,7 +357,7 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/ScreenDesign.lean` — Theorem 38.
 - `Leancollusion/PowerShares.lean` — the market in Theorems 39 to 42.
 - `Leancollusion/PriceGap.lean` — the equation for the Nash price there.
-- `Leancollusion/DepartureProfit.lean` — the best departure from a common price there.
+- `Leancollusion/DepartureProfit.lean` — the best price against given rivals there.
 - `Leancollusion/PowerSharesNash.lean` — Theorem 39.
 - `Leancollusion/PowerSharesScale.lean` — Theorem 40.
 - `Leancollusion/PowerSharesCollusion.lean` — Theorems 41 and 42.

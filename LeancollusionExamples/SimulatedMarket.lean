@@ -29,6 +29,15 @@ theorem default_isNash : (powerGame 2 100 10).IsNash (samePrice 2 ⟨40, by norm
   (samePrice_isNash_iff two_pos (by norm_num) _ (by norm_num) (by norm_num)).2
     (by norm_num [priceGap])
 
+/-- Theorem 39: in every equilibrium in which somebody buys, both firms charge 40. -/
+example (p : Fin 2 → {p : ℝ // 0 < p}) (hdem : ∑ j, (p j).val < 200)
+    (hp : (powerGame 2 100 10).IsNash p) : p = samePrice 2 ⟨40, by norm_num⟩ := by
+  have h40 := default_isNash
+  rw [← intensityGame_two] at hp h40
+  refine (existsUnique_intensity_isNash two_pos (by norm_num) two_pos.le (by norm_num)).unique
+    ⟨by push_cast; linarith, hp⟩ ⟨?_, h40⟩
+  norm_num [samePrice]
+
 /-- Theorem 40: in the simulations' market with a cost of 40, two competing firms charge more than
 the best common price of 70. -/
 example (P : {p : ℝ // 0 < p}) (h40 : 40 < P.val) (h100 : P.val < 100)
