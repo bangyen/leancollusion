@@ -41,13 +41,13 @@ against**, and when the collusion they look for can be sustained:
 - **Theorem 8** (`Leancollusion.SymmetricPunishment`): longer punishments do no better, as long as
   all firms always act alike. If any such subgame-perfect equilibrium shares the monopoly output,
   a one-period punishment does too. So Theorem 7's threshold is exact among symmetric strategies.
-- **Theorem 9** (`Leancollusion.TargetedDuopoly`): two firms do better by punishing only the
-  cheater. For one period the cheater cuts back and the other firm expands, and then both return
-  to collusion. This sustains the monopoly output whenever δ ≥ 9/56, well below the 9/32 that
-  symmetric strategies need.
-- **Theorem 10** (`Leancollusion.FiveFirms`): five firms reach the limit in Theorem 6 too, with a
-  two-period punishment of the cheater. So with at least five firms, the monopoly output can be
-  shared equally in a subgame-perfect equilibrium iff δ ≥ ((n−1)/(n+1))².
+- **Theorem 9** (`Leancollusion.TargetedCartels`): two to five firms do better by punishing only
+  the cheater. For one or two periods the cheater cuts back and the others expand, and then all
+  return to collusion. This sustains the monopoly output from δ = 9/56, 4/15, 3/8 and 4/9 up,
+  for two, three, four and five firms. Symmetric strategies need more in each case.
+- **Theorem 10** (`Leancollusion.TargetedCartels`): five firms thereby reach the limit in
+  Theorem 6. So with at least five firms, the monopoly output can be shared equally in a
+  subgame-perfect equilibrium iff δ ≥ ((n−1)/(n+1))².
 - **Theorem 11** (`Leancollusion.ScreenCap`): a cap on the markup screen for any pure strategies.
   If every firm produces the same quantity in every period of an equilibrium, the screen
   reads at most 4n√δ/((n−1)(n+1−(n−1)√δ)). The cap reaches 1 exactly at the limit in
@@ -104,10 +104,9 @@ Please read this before citing anything in this repository.
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
-4. **The exact subgame-perfect threshold for two to four firms is not found.** It lies between the limit in
-   Theorem 6 and the threshold in Theorem 7. Theorem 8 shows that symmetric strategies cannot go
-   below the latter. Theorem 9 does for two firms, with 9/56 against 9/32 and a limit of 1/9, but
-   does not show that 9/56 is the best possible.
+4. **The exact subgame-perfect threshold for two to four firms is not found.** It lies between
+   the limit in Theorem 6 (1/9, 1/4 and 9/25) and the threshold in Theorem 9 (9/56, 4/15 and 3/8).
+   Theorem 17 shows that any gap that remains is due to threats having to be credible.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Mixed strategies,
@@ -158,8 +157,9 @@ git submodule update --init
 - `Leancollusion/SymmetricPunishment.lean` — Theorem 8.
 - `Leancollusion/TargetedPunishment.lean` — punishments that depend on who cheated, in any
   repeated game.
-- `Leancollusion/TargetedDuopoly.lean` — Theorem 9.
-- `Leancollusion/FiveFirms.lean` — Theorem 10.
+- `Leancollusion/TwoPeriodPunishment.lean` — two-period punishments of the cheater, as five
+  inequalities in numbers.
+- `Leancollusion/TargetedCartels.lean` — Theorems 9 and 10.
 - `Leancollusion/ScreenCap.lean` — Theorem 11.
 - `Leancollusion/ScreenCapAttained.lean` — when firms attain the cap in Theorem 11.
 - `Leancollusion/TotalOutput.lean` — what subgame perfection says about the firms together.

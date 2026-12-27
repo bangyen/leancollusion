@@ -56,9 +56,10 @@ averagePayoff_eq_of_recursion
 play_simpleStrategy
 value_simpleStrategy
 simpleStrategy_isSubgamePerfect
-targeted_isSubgamePerfect
+twoPeriod_isSubgamePerfect
+targeted_sustainable
+targetedDiscount_lt_stickDiscount
 targeted_beats_symmetric
-five_isSubgamePerfect
 collusion_sustainable_iff_of_five_le
 security_bound
 leastQuantityAny_le

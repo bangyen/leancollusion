@@ -12,7 +12,6 @@ public import Leancollusion.EmptyThreats
 public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples
 public import Leancollusion.FiniteHorizon
-public import Leancollusion.FiveFirms
 public import Leancollusion.GrimTrigger
 public import Leancollusion.MeasurementError
 public import Leancollusion.MirrorPunishment
@@ -30,9 +29,10 @@ public import Leancollusion.SmallCartels
 public import Leancollusion.StickAndCarrot
 public import Leancollusion.SubgamePerfect
 public import Leancollusion.SymmetricPunishment
-public import Leancollusion.TargetedDuopoly
+public import Leancollusion.TargetedCartels
 public import Leancollusion.TargetedPunishment
 public import Leancollusion.TotalOutput
+public import Leancollusion.TwoPeriodPunishment
 public import Leancollusion.UnequalCosts
 
 /-!

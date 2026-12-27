@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 public import Leancollusion.EveryPeriod
-public import Leancollusion.FiveFirms
+public import Leancollusion.TargetedCartels
 import Mathlib.Tactic
 
 /-!
