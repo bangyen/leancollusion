@@ -151,10 +151,12 @@ stated otherwise there are at least two firms and all strategies are pure.
   reports the cartel and is spared the fine. Then collusion lasts iff
   δ(1−ρ) ≥ δ\* + ρF/(πᴰ−πᴺ). This works like a fine 1/(δ(1−ρ)) times as high without leniency.
 - **Theorem 35** (`Leancollusion.ThresholdErrors`): suppose that the screen uses estimates a′ and
-  k′, which may be off by up to η in demand and ε in costs. Some threshold always flags the monopoly
-  price and never the Nash price iff (n+3)η + (3n+1)ε < (n−1)(a′−k′). With two firms and known
-  demand, costs must be known to within one seventh of a′−k′. With more firms the limit rises, but
-  it stays below one third.
+  k′, which may be off by up to η in demand and ε in costs. Some threshold never flags the Nash
+  price and always flags true readings of at least s ≤ 1 iff ((n−1)s+4)η + (4n−(n−1)s)ε <
+  s(n−1)(a′−k′). For full collusion, s = 1, two firms and known demand, costs must be known to
+  within one seventh of a′−k′. With more firms the limit rises, but it stays below one third. In
+  general, the errors hide true readings up to 4(η+nε)/((n−1)(a′−k′−η+ε)), if that is between 0 and
+  1.
 - **Theorem 36** (`Leancollusion.BuyerLoss`): at a screen reading of s, collusion costs buyers s(4n
   − s(n−1))/(3n+1) of what full collusion would, compared with the Nash equilibrium. When output is
   below the Nash level, they lose more than the firms gain.
@@ -165,10 +167,11 @@ stated otherwise there are at least two firms and all strategies are pure.
   So random noise averages out, unlike the errors in Theorem 35, but more slowly if it lasts.
   Independent noise is the case ρ = 0. The firms' true price is taken to be the same in every
   period.
-- **Theorem 38** (`Leancollusion.ScreenDesign`): this joins Theorems 35 and 37. Let M = (n−1)(a′−k′)
-  − (n+3)η − (3n+1)ε be what the errors in the estimates leave of the margin. If M > 0, one
-  threshold works for all true values within those errors. Each kind of mistake then has a chance of
-  at most 16(n+1)²v(1+ρ)/((1−ρ)TM²). So worse estimates mean that more periods are needed.
+- **Theorem 38** (`Leancollusion.ScreenDesign`): this joins Theorems 35 and 37. Let M be the right
+  side of the condition in Theorem 35 minus the left. If M > 0, one threshold works for all true
+  values within the errors and all true readings of at least s. Each kind of mistake then has a
+  chance of at most 16(n+1)²v(1+ρ)/((1−ρ)TM²). So worse estimates and milder collusion both mean
+  that more periods are needed.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
