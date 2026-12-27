@@ -11,18 +11,17 @@ import Mathlib.Tactic
 /-!
 # Theorem 19: credible threats need more patience
 
-Theorem 17 says that two or three firms could share the monopoly output from the limit of Theorem 6
-up, if they could threaten what they would not carry out. Here that is shown to matter. With
-credible threats two firms need `5 / 32 ≤ δ`, and not just `1 / 9`, and three firms need
-`251 / 1000 ≤ δ`, and not just `1 / 4`.
+Theorem 17 says that two firms could share the monopoly output from `1 / 9` up, the limit of
+Theorem 6, if they could threaten what they would not carry out. Here that is shown to matter: with
+credible threats they need `5 / 32 ≤ δ`. `Leancollusion.TwoPeriodsAhead` does the same for three and
+four firms.
 
 By Theorem 27 it is enough to look at punishment paths. Close to the limit, the threat must leave a
-cheater with almost nothing. Then its rivals must nearly flood the market, and each of them would
-rather cut back, since collusion cannot repay the loss.
+cheater with almost nothing. Then its rival must nearly flood the market, and would rather cut back,
+since collusion cannot repay the loss.
 
-Two firms can share the monopoly output from `3 / 19` up, so their threshold is known to within
-about one percent. For three firms it is between `251 / 1000` and the `4 / 15` of Theorem 9.
-`Leancollusion.LimitAttained` has four firms, which need a longer argument.
+Two firms can share the monopoly output from `11 / 70` up, so their threshold is known to within one
+percent.
 
 ## Theorems
 
@@ -30,7 +29,6 @@ about one percent. For three firms it is between `251 / 1000` and the `4 / 15` o
 * `exists_harsh_path`: a punishment path that leaves the cheater little.
 * `two_firms_arithmetic`: two inequalities with no solution below `5 / 32`.
 * `two_firms_bound`: two firms need `5 / 32 ≤ δ`.
-* `three_firms_bound`: three firms need `251 / 1000 ≤ δ`.
 -/
 
 @[expose] public section
@@ -140,44 +138,5 @@ theorem two_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ <
     have h3 := mul_le_mul_of_nonneg_left (htotal 1) hδ0
     push_cast at h1 h2 h3
     linarith
-
-/-- **Theorem 19, three firms:** three firms need `251 / 1000 ≤ δ` to share the monopoly output in a
-subgame-perfect equilibrium. -/
-theorem three_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    {σ : ∀ i : Fin 3, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
-    (hσ : IsSubgamePerfect (game 3 a b k) δ σ)
-    (hplay : ∀ t, play σ [] t = collusiveProfile 3 a b k hb hk.le) : 251 / 1000 ≤ δ := by
-  by_contra hlt
-  have hlt := not_le.mp hlt
-  have hlim := leastDiscount_le_of_isRepeatedNash hb hk three_pos hδ0 hδ1 hσ.isRepeatedNash hplay
-  norm_num [leastDiscount] at hlim
-  obtain ⟨v, hv0, P, hA0, -, hh, htotal⟩ := exists_harsh_path (c := 1 / 1600) hb hk (by norm_num)
-    (by linarith) hδ1 hσ hplay (by push_cast; linarith)
-  obtain ⟨l, hl⟩ : ∃ l, l = P.l 0 := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z, z = 2 * P.h 0 := ⟨_, rfl⟩
-  have hl0 : 0 ≤ l := hl ▸ P.l_nonneg 0
-  have hz95 : 19 / 20 < z := by
-    by_contra hz'
-    have := hh ((1 - z) / 2) (by linarith)
-    push_cast at this
-    nlinarith
-  have hbound : ∀ y, 0 ≤ y → (1 - δ) * (y * (2 * (1 - l) - z - 2 * y)) ≤
-      (1 - δ) * ((l + z) * (1 - (l + z))) + δ * (1 / 4) := by
-    intro y hy
-    have h1 := P.B_dev 0 y hy
-    have h2 := P.total_eq 0
-    have h3 := mul_le_mul_of_nonneg_left (htotal 1) hδ0
-    push_cast at h1 h2 h3
-    rw [hl, hz]
-    linarith [mul_nonneg hδ0 hv0]
-  rcases le_total (l + z / 2) 1 with hl1 | hl1
-  · have := hbound ((1 - l - z / 2) / 2) (by linarith)
-    have hgap : 9 / 100 ≤ (1 - l - z / 2) ^ 2 / 2 - (l + z) * (1 - (l + z)) := by
-      nlinarith [mul_nonneg hl0 (sub_nonneg.mpr hz95.le), sq_nonneg l,
-        sq_nonneg (z - 19 / 20)]
-    linarith [mul_le_mul_of_nonneg_left hgap (sub_nonneg.mpr hδ1.le)]
-  · have := hbound 0 le_rfl
-    have hgap : 9 / 100 ≤ -((l + z) * (1 - (l + z))) := by nlinarith
-    linarith [mul_le_mul_of_nonneg_left hgap (sub_nonneg.mpr hδ1.le)]
 
 end Leancollusion

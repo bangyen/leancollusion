@@ -58,7 +58,7 @@ play_simpleStrategy
 value_simpleStrategy
 simpleStrategy_isSubgamePerfect
 path_isSubgamePerfect
-twoPeriod_sustainable
+threePeriod_sustainable
 targeted_sustainable
 targetedDiscount_lt_stickDiscount
 targeted_beats_symmetric
@@ -103,11 +103,11 @@ noisy_collusion_iff
 leastDiscount_le_of_isRandomNash
 random_collusion_iff
 exists_punishmentPath
+two_periods_ahead
 tendsto_horizonValue
 temporary_iff
 price_war_iff
 temporaryValue_antitone
-two_firms_longer_punishment
 "
 
 tmpdir="$(mktemp -d)"

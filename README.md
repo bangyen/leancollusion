@@ -45,9 +45,10 @@ not apply to them directly: see the limitations below.
   all firms always act alike. If any such subgame-perfect equilibrium shares the monopoly output,
   a one-period punishment does too. So Theorem 7's threshold is exact among symmetric strategies.
 - **Theorem 9** (`Leancollusion.TargetedCartels`): two to five firms do better by punishing only
-  the cheater. For one or two periods the other firms expand sharply and the cheater produces less
-  than they do, and then all return to collusion. This sustains the monopoly output from δ = 9/56, 4/15, 3/8 and 4/9 up,
-  for two, three, four and five firms. Symmetric strategies need more in each case.
+  the cheater. For up to three periods the other firms expand and the cheater produces less than
+  they do at first, and then all return to collusion. This sustains the monopoly output from
+  δ = 11/70, 32/125, 361/1000 and 4/9 up, for two, three, four and five firms. Symmetric
+  strategies need more in each case.
 - **Theorem 10** (`Leancollusion.TargetedCartels`): five firms thereby reach the limit in
   Theorem 6. So with at least five firms, the monopoly output can be shared equally in a
   subgame-perfect equilibrium iff δ ≥ ((n−1)/(n+1))².
@@ -77,12 +78,13 @@ not apply to them directly: see the limitations below.
 - **Theorem 18** (`Leancollusion.FiniteHorizon`): with a known last period, collusion unravels. The
   only subgame-perfect play in the Cournot game is the Nash equilibrium in every period, whatever
   the discount factor. The same holds for any stage game with one Nash equilibrium.
-- **Theorem 19** (`Leancollusion.CredibleThreats`): credible threats do need more patience. To share
-  the monopoly output in a subgame-perfect equilibrium, two firms need δ ≥ 5/32 and three firms
-  need δ ≥ 0.251, above the limits of 1/9 and 1/4 that empty threats reach.
+- **Theorem 19** (`Leancollusion.CredibleThreats`, `Leancollusion.TwoPeriodsAhead`): credible
+  threats do need more patience. To share the monopoly output in a subgame-perfect equilibrium,
+  two, three and four firms need δ ≥ 5/32, 127/500 and 0.3601, above the limits of 1/9, 1/4 and
+  9/25 that empty threats reach. With Theorem 9, each threshold is known to within one percent.
 - **Theorem 20** (`Leancollusion.LimitAttained`): at the limit in Theorem 6 itself, a
   subgame-perfect equilibrium shares the monopoly output equally iff there are at least five
-  firms. Four firms need δ ≥ 0.3601, above the limit of 9/25.
+  firms.
 - **Theorem 21** (`Leancollusion.SustainableOutputs`): with a different marginal cost for each firm,
   some Nash equilibrium of the repeated game sustains given constant outputs iff no firm gains by
   one period of its best deviation followed by zero forever.
@@ -137,15 +139,15 @@ Please read this before citing anything in this repository.
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
-4. **The subgame-perfect threshold for two to four firms is only bounded.** It is proved to be
-   between 5/32 and 3/19 for two firms, between 0.251 and 4/15 for three, and between 0.3601 and
-   3/8 for four. Numerically it is about 0.156944, 0.25583 and 0.36065. Those values come from two
-   searches that agree. One looks for the best punishment of a given length, up to 26, 14 and 13
-   periods. The other gives a lower limit for every pure punishment, by letting anything feasible
-   follow the first 10, 8 and 8 periods. Theorem 27 proves that such punishments are the only ones
-   that need to be searched. The searches themselves are numerical and not proved. Longer
-   punishments always did better, and the limits matched no polynomial of low degree with small
-   coefficients, so a simple closed form looks unlikely.
+4. **The subgame-perfect threshold for two to four firms is only known to within one percent.** It
+   is proved to be between 5/32 and 11/70 for two firms, between 0.254 and 0.256 for three, and
+   between 0.3601 and 0.361 for four. Numerically it is about 0.156944, 0.25583 and 0.36065.
+   Those values come from two searches that agree. One looks for the best punishment of a given
+   length, up to 26, 14 and 13 periods. The other gives a lower limit for every pure punishment,
+   by letting anything feasible follow the first 10, 8 and 8 periods. Theorem 27 proves that
+   such punishments are the only ones that need to be searched. The searches themselves are
+   numerical and not proved. Longer punishments always did better, and the limits matched no
+   polynomial of low degree with small coefficients, so a simple closed form looks unlikely.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22, 24
@@ -201,7 +203,8 @@ git submodule update --init
   repeated game.
 - `Leancollusion/PunishmentPath.lean` — punishments of the cheater, given by sequences of numbers.
 - `Leancollusion/PathReduction.lean` — Theorem 27.
-- `Leancollusion/TwoPeriodPunishment.lean` — two-period punishments, as five inequalities.
+- `Leancollusion/ThreePeriodPunishment.lean` — punishments of up to three periods, as seven
+  inequalities.
 - `Leancollusion/TargetedCartels.lean` — Theorems 9 and 10.
 - `Leancollusion/ScreenCap.lean` — Theorem 11.
 - `Leancollusion/ScreenCapAttained.lean` — when firms attain the cap in Theorem 11.
@@ -213,7 +216,8 @@ git submodule update --init
 - `Leancollusion/Bertrand.lean` — Theorem 16.
 - `Leancollusion/EmptyThreats.lean` — Theorem 17.
 - `Leancollusion/FiniteHorizon.lean` — Theorem 18.
-- `Leancollusion/CredibleThreats.lean` — Theorem 19.
+- `Leancollusion/CredibleThreats.lean` — Theorem 19 for two firms.
+- `Leancollusion/TwoPeriodsAhead.lean` — Theorem 19 for three and four firms.
 - `Leancollusion/LimitAttained.lean` — Theorem 20.
 - `Leancollusion/SustainableOutputs.lean` — Theorem 21.
 - `Leancollusion/SlowDetection.lean` — Theorem 22.
