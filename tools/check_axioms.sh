@@ -97,6 +97,10 @@ delayedTrigger_isRepeatedNash
 constraint_of_delayedTrigger
 slow_detection_iff
 lottery_isNash_iff
+noisy_iff
+noisy_collusion_iff
+random_collusion_iff
+two_firms_longer_punishment
 "
 
 tmpdir="$(mktemp -d)"

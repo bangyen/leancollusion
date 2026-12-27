@@ -33,6 +33,7 @@ For two to four firms these are not shown to be the best punishments.
 ## Theorems
 
 * `targeted_sustainable`: the punishments in the table work.
+* `two_firms_longer_punishment`: a two-period punishment that works from below `9 / 56`.
 * `targetedDiscount_lt_stickDiscount`: they need less patience than any symmetric strategies.
 * `targeted_beats_symmetric`: so they work where no symmetric strategies do.
 * `collusion_sustainable_iff_of_five_le`: the exact threshold with at least five firms.
@@ -83,6 +84,21 @@ theorem targeted_sustainable (hb : 0 < b) (hk : k ≤ a) (hn : 2 ≤ n) (hn5 : n
   · refine ⟨_, twoPeriod_isSubgamePerfect hb hk hδ0 hδ1 ⟨2 / 15, by norm_num⟩ ⟨1 / 4, by norm_num⟩
       ⟨0, by norm_num⟩ ⟨1 / 6, by norm_num⟩ rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_,
       play_simpleStrategy _⟩ <;> norm_num <;> nlinarith
+
+/-- A longer punishment does better for two firms: with two periods they can start from `3 / 19`,
+below the `9 / 56` of Theorem 9. -/
+theorem two_firms_longer_punishment (hb : 0 < b) (hk : k ≤ a) (hδ : 3 / 19 ≤ δ) (hδ1 : δ < 1) :
+    ∃ σ : ∀ i : Fin 2, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
+      IsSubgamePerfect (game 2 a b k) δ σ ∧
+        ∀ t, play σ [] t = collusiveProfile 2 a b k hb hk := by
+  have hδ' : 0 < 1 - δ := sub_pos.mpr hδ1
+  have hδ0 : 0 ≤ δ := by linarith
+  have h1 := mul_nonneg hδ'.le (sub_nonneg.mpr hδ)
+  have h2 := mul_nonneg h1 hδ0
+  have h3 := mul_nonneg hδ'.le hδ0
+  refine ⟨_, twoPeriod_isSubgamePerfect hb hk hδ0 hδ1 ⟨1 / 9, by norm_num⟩ ⟨16 / 27, by norm_num⟩
+    ⟨5 / 27, by norm_num⟩ ⟨41 / 108, by norm_num⟩ rfl rfl rfl rfl ?_ ?_ ?_ ?_ ?_,
+    play_simpleStrategy _⟩ <;> norm_num <;> nlinarith
 
 /-- Punishing the cheater needs strictly less patience than any strategies that treat all firms
 alike. -/

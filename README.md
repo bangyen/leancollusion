@@ -91,6 +91,11 @@ not apply to them directly: see the limitations below.
   collusion harder.
 - **Theorem 23** (`Leancollusion.Randomizing`): if firms may draw their quantity from a finite
   lottery, then in a single period none of them does so in equilibrium.
+- **Theorem 24** (`Leancollusion.NoisyDetection`): if firms only see an alarm, with false alarms of
+  probability α and detection of probability β, then under grim trigger no firm gains by cheating
+  iff δ ≥ (n+1)²/((1−α)(n+1)² + 4n(β−α)). With enough noise no δ < 1 is patient enough.
+- **Theorem 25** (`Leancollusion.RandomPunishments`): letting punishments depend on a random draw
+  does not lower the limit in Theorem 17.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -123,16 +128,15 @@ Please read this before citing anything in this repository.
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
-4. **The exact subgame-perfect threshold for two to four firms is not found.** Theorems 9 and 19
-   put it between 1/8 and 9/56 for two firms, between 0.251 and 4/15 for three, and
-   Theorems 9 and 20 put it between 0.3601 and 3/8 for four. Numerical searches over
-   punishments of up to 12, 8 and 5 periods suggest about 0.1569, 0.2558 and 0.3607. Each longer
-   punishment helped slightly, and no closed form was found.
+4. **The exact subgame-perfect threshold for two to four firms is not found.** It is proved to be
+   between 1/8 and 3/19 for two firms, between 0.251 and 4/15 for three, and between 0.3601 and
+   3/8 for four. Numerical searches over punishments of up to 12, 8 and 5 periods suggest about
+   0.1569, 0.2558 and 0.3607. Each longer punishment helped slightly, and no closed form was found.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
-   Theorems 6 and 10 sell below cost, possibly at a negative price. Theorem 22
-   is the only result with imperfect monitoring, and has a delay but no noise. Theorem 23 is the
-   only one with mixed strategies, and is about a single period.
+   Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22
+   and 24 have imperfect monitoring, with a delay or with noise, but only under grim trigger.
+   Theorems 23 and 25 have random choices, but not firms that randomize while they collude.
 6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
    use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -198,6 +202,8 @@ git submodule update --init
 - `Leancollusion/SustainableOutputs.lean` — Theorem 21.
 - `Leancollusion/SlowDetection.lean` — Theorem 22.
 - `Leancollusion/Randomizing.lean` — Theorem 23.
+- `Leancollusion/NoisyDetection.lean` — Theorem 24.
+- `Leancollusion/RandomPunishments.lean` — Theorem 25.
 - `Leancollusion/Examples.lean` — the closed forms at sample parameters.
 
 ## References
@@ -210,5 +216,7 @@ git submodule update --init
   *Econometrica* 56(2), 383–396.
 - Jean-Pierre Benoit and Vijay Krishna (1985), "Finitely Repeated Games", *Econometrica* 53(4),
   905–922.
+- Edward J. Green and Robert H. Porter (1984), "Noncooperative Collusion under Imperfect Price
+  Information", *Econometrica* 52(1), 87–100.
 - Jean Tirole (1988), *The Theory of Industrial Organization*, MIT Press, Ch. 5 (Cournot) and
   Ch. 6 (tacit collusion).

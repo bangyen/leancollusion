@@ -20,10 +20,12 @@ public import Leancollusion.MeasurementError
 public import Leancollusion.MirrorPunishment
 public import Leancollusion.MonopolyGap
 public import Leancollusion.MoreFirms
+public import Leancollusion.NoisyDetection
 public import Leancollusion.OneShot
 public import Leancollusion.OptimalPunishment
 public import Leancollusion.PartialCollusion
 public import Leancollusion.Payoffs
+public import Leancollusion.RandomPunishments
 public import Leancollusion.Randomizing
 public import Leancollusion.RepeatedCollusion
 public import Leancollusion.RepeatedGame
