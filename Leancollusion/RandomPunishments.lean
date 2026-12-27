@@ -27,11 +27,12 @@ punishments help two to four firms.
 ## Definitions
 
 * `expectedStream`: a player's expected payoff in each period.
+* `randomProblem`: the equilibrium problem where players switch to such strategies.
 * `IsRandomNash`: no player gains by switching to a strategy that ignores the draw.
 
 ## Theorems
 
-* `random_value_real`: an equilibrium value is a real number, and a limit.
+* `isRandomNash_iff`: the equilibrium condition as inequalities.
 * `leastDiscount_le_of_isRandomNash`: the limit holds for random strategies.
 * `random_collusion_iff`: and it is exact.
 -/
@@ -49,18 +50,33 @@ variable {ι : Type*} {A : ι → Type*} {Ω : Type*} [Fintype Ω] {δ : ℝ}
 def expectedStream (G : StrategicGame ι A ℝ) (w : Ω → ℝ) (σ : Ω → ∀ i, RepeatedStrategy A i)
     (i : ι) (t : ℕ) : ℝ := ∑ s, w s * G.payoff i (play (σ s) [] t)
 
-/-- No player gains by switching to any strategy that does not depend on the draw. A player that
-knows part of the draw could do more, so this is a weak requirement, and a limit that holds for it
-holds for stronger ones. -/
+/-- Random strategies as an equilibrium problem, where a player may switch to any strategy that does
+not depend on the draw. -/
+noncomputable def randomProblem [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ) (w : Ω → ℝ) :
+    EquilibriumProblem ι (Ω → ∀ i, RepeatedStrategy A i) EReal :=
+  .ofDeviation (fun i σ σ' => ∃ τ, σ' = fun s => Function.update (σ s) i τ)
+    fun i σ => averagePayoff δ (expectedStream G w σ i)
+
+/-- No player gains by switching to a strategy that ignores the draw. A player that knows part of
+the draw could do more, so this is a weak requirement, and a limit that holds for it holds for
+stronger ones. -/
 def IsRandomNash [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ) (w : Ω → ℝ)
     (σ : Ω → ∀ i, RepeatedStrategy A i) : Prop :=
-  ∀ (i : ι) (τ : RepeatedStrategy A i),
-    averagePayoff δ (expectedStream G w (fun s => Function.update (σ s) i τ) i) ≤
-      averagePayoff δ (expectedStream G w σ i)
+  (randomProblem G δ w).IsEquilibrium σ
+
+/-- The equilibrium condition as inequalities between values. -/
+theorem isRandomNash_iff [DecidableEq ι] {G : StrategicGame ι A ℝ} {w : Ω → ℝ}
+    {σ : Ω → ∀ i, RepeatedStrategy A i} : IsRandomNash G δ w σ ↔
+      ∀ (i : ι) (τ : RepeatedStrategy A i),
+        averagePayoff δ (expectedStream G w (fun s => Function.update (σ s) i τ) i) ≤
+          averagePayoff δ (expectedStream G w σ i) :=
+  ⟨fun h i τ => h.deviation_le i _ ⟨τ, rfl⟩,
+    fun h => ⟨trivial, fun i _ ⟨τ, hτ⟩ => hτ ▸ h i τ⟩⟩
 
 /-- A stream that is bounded above and worth at least a real number has a real value, and its
 discounted averages converge to it. -/
-theorem random_value_real {u : ℕ → ℝ} {l M : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hu : ∀ t, u t ≤ M)
+private theorem random_value_real {u : ℕ → ℝ} {l M : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (hu : ∀ t, u t ≤ M)
     (hl : (l : EReal) ≤ averagePayoff δ u) :
     ∃ v : ℝ, l ≤ v ∧
       Tendsto (fun T => (1 - δ) * ∑ t ∈ Finset.range T, δ ^ t * u t) atTop (nhds v) := by
@@ -93,7 +109,7 @@ theorem leastDiscount_le_of_isRandomNash {n : ℕ} {a b k : ℝ} (hb : 0 < b) (h
     intro i
     let τ : RepeatedStrategy (fun _ : Fin n => {q : ℝ // 0 ≤ q}) i :=
       fun h => if h = [] then y else ⟨0, le_rfl⟩
-    refine le_trans (le_of_eq ?_) (hσ i τ)
+    refine le_trans (le_of_eq ?_) (isRandomNash_iff.1 hσ i τ)
     have hfirst : ∀ s, play (Function.update (σ s) i τ) [] 0 =
         Function.update (play (σ s) [] 0) i y := by
       intro s
@@ -182,7 +198,7 @@ theorem random_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (
   refine ⟨fun ⟨_, hσ, hplay⟩ =>
     leastDiscount_le_of_isRandomNash hb hk (by omega) hδ0 hδ1 hw0 hw hσ hplay, fun h => ?_⟩
   obtain ⟨σ, hσ, hplay⟩ := (collusion_isRepeatedNash_iff hb hk hn hδ0 hδ1).2 h
-  refine ⟨fun _ => σ, fun i τ => ?_, fun _ t => ?_⟩
+  refine ⟨fun _ => σ, isRandomNash_iff.2 fun i τ => ?_, fun _ t => ?_⟩
   · have hsame : ∀ ρ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i,
         expectedStream (game n a b k) w (fun _ => ρ) i =
           fun t => (game n a b k).payoff i (play ρ [] t) := by
@@ -190,7 +206,7 @@ theorem random_collusion_iff {n : ℕ} {a b k : ℝ} (hb : 0 < b) (hk : k < a) (
       funext t
       rw [expectedStream, ← Finset.sum_mul, hw, one_mul]
     rw [hsame, hsame]
-    exact hσ i τ
+    exact isRepeatedNash_iff.1 hσ i τ
   · simp only [hplay, collusiveProfit_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
 

@@ -154,8 +154,20 @@ Please read this before citing anything in this repository.
    and 26 have imperfect monitoring, with a delay or an alarm, and punish by returning to the
    Nash equilibrium. Theorems 23 and 25 have random choices with finitely many outcomes, and
    Theorem 25 does not need threats to be credible.
-6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
-   use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that every
+   declaration uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Conventions
+
+The code follows MathEconLib's
+[design](https://github.com/matheconlib/matheconlib/blob/main/DESIGN.md) and
+[contributing](https://github.com/matheconlib/matheconlib/blob/main/CONTRIBUTING.md) guides where
+they apply to a separate project. Every equilibrium notion is an instance of its `IsNash` or
+`EquilibriumProblem`. Declarations live in the `Leancollusion` namespace, not in `MathEconLib`.
+
+Files that build on a paper say which parts of it they cover. The trigger-strategy,
+stick-and-carrot and simple-strategy results are known, and no claim is made that any other result
+is new to economics.
 
 ## Building
 
@@ -166,7 +178,7 @@ lake exe cache get   # prebuilt Mathlib, much faster than compiling it
 lake build
 ```
 
-To check the axiom footprint of the main theorems:
+To check that every declaration depends only on Lean's standard axioms:
 
 ```sh
 ./tools/check_axioms.sh
@@ -221,24 +233,25 @@ git submodule update --init
 - `Leancollusion/LimitAttained.lean` — Theorem 20.
 - `Leancollusion/SustainableOutputs.lean` — Theorem 21.
 - `Leancollusion/SlowDetection.lean` — Theorem 22.
+- `Leancollusion/Lottery.lean` — expected profit when firms draw their quantities.
 - `Leancollusion/Randomizing.lean` — Theorem 23.
 - `Leancollusion/NoisyDetection.lean` — Theorem 24.
 - `Leancollusion/RandomPunishments.lean` — Theorem 25.
 - `Leancollusion/TemporaryPunishment.lean` — values when an alarm starts a punishment that ends.
 - `Leancollusion/PriceWars.lean` — Theorem 26.
-- `Leancollusion/Examples.lean` — the closed forms at sample parameters.
+- `LeancollusionExamples/` — each main theorem applied to a concrete market.
 
 ## References
 
 - James W. Friedman (1971), "A Non-cooperative Equilibrium for Supergames", *Review of Economic
-  Studies* 38(1), 1–12.
+  Studies* 38(1), 1–12. [DOI](https://doi.org/10.2307/2296617)
 - Dilip Abreu (1986), "Extremal Equilibria of Oligopolistic Supergames", *Journal of Economic
-  Theory* 39(1), 191–225.
+  Theory* 39(1), 191–225. [DOI](https://doi.org/10.1016/0022-0531(86)90025-6)
 - Dilip Abreu (1988), "On the Theory of Infinitely Repeated Games with Discounting",
-  *Econometrica* 56(2), 383–396.
+  *Econometrica* 56(2), 383–396. [DOI](https://doi.org/10.2307/1911077)
 - Jean-Pierre Benoit and Vijay Krishna (1985), "Finitely Repeated Games", *Econometrica* 53(4),
-  905–922.
+  905–922. [DOI](https://doi.org/10.2307/1912660)
 - Edward J. Green and Robert H. Porter (1984), "Noncooperative Collusion under Imperfect Price
-  Information", *Econometrica* 52(1), 87–100.
+  Information", *Econometrica* 52(1), 87–100. [DOI](https://doi.org/10.2307/1911462)
 - Jean Tirole (1988), *The Theory of Industrial Organization*, MIT Press, Ch. 5 (Cournot) and
   Ch. 6 (tacit collusion).

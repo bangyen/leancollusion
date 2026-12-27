@@ -1,14 +1,17 @@
 name = "leancollusion"
-version = "0.24.0"
+version = "0.25.0"
 description = "Lean 4 formalization of the game theory behind collusion-detection screens: Cournot Nash, screen calibration, and when collusion is subgame perfect"
 keywords = ["economics", "game-theory", "formal-verification", "collusion"]
-defaultTargets = ["Leancollusion"]
+defaultTargets = ["Leancollusion", "LeancollusionExamples"]
 lintDriver = "batteries/runLinter"
 
 [leanOptions]
 pp.unicode.fun = true
 relaxedAutoImplicit = false
+autoImplicit = false
 weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+weak.linter.style.longLine = true
 
 [[require]]
 name = "matheconlib"
@@ -17,3 +20,6 @@ rev = "a1fa46d13cf612ce91d063b87940d587fc8c3570"
 
 [[lean_lib]]
 name = "Leancollusion"
+
+[[lean_lib]]
+name = "LeancollusionExamples"

@@ -21,6 +21,9 @@ punishment lasts one period and is the same whoever departs.
 As with grim trigger, the proof follows a deviator period by period, and needs neither finitely many
 actions nor bounded payoffs. It only needs the values along the paths to be bounded.
 
+From Abreu (1988) this covers why simple strategies are subgame perfect. It does not cover the
+existence of an optimal punishment for each player, which needs compact action sets.
+
 ## Definitions
 
 * `Phase`: the path being followed, and how many periods of it have passed.
@@ -41,7 +44,7 @@ actions nor bounded payoffs. It only needs the values along the paths to be boun
 ## References
 
 * Dilip Abreu (1988), *On the Theory of Infinitely Repeated Games with Discounting*, Econometrica
-  56(2), 383-396.
+  56(2), 383–396. [DOI: 10.2307/1911077](https://doi.org/10.2307/1911077).
 -/
 
 @[expose] public section
@@ -138,7 +141,7 @@ theorem simpleStrategy_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A
     (hdev : ∀ o t i x, (1 - δ) * G.payoff i (Function.update (P o t) i x) + δ * W (some i) 0 i ≤
       W o t i) :
     IsSubgamePerfect G δ (simpleStrategy P) := by
-  intro h i τ
+  refine isSubgamePerfect_iff.2 fun h i τ => ?_
   rw [value_simpleStrategy G hδ0 hδ1 hW hbound]
   obtain ⟨M, hM⟩ := hbound i
   refine averagePayoff_le (m := -M)

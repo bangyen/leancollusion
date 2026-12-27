@@ -26,9 +26,17 @@ So the lowest discount factor that sustains the monopoly output is found by look
 sequences of outputs. `path_isSubgamePerfect` is the converse, for a path that starts exactly at the
 worst value. The numerical lower limits in the README rest on this.
 
+Using one worst punishment for each player is the idea of Abreu (1988). Averaging the punishers is
+specific to this model, where profit is linear in rivals' output.
+
 ## Theorems
 
 * `exists_punishmentPath`: the paths that a subgame-perfect equilibrium gives.
+
+## References
+
+* Dilip Abreu (1988), *On the Theory of Infinitely Repeated Games with Discounting*, Econometrica
+  56(2), 383–396. [DOI: 10.2307/1911077](https://doi.org/10.2307/1911077).
 -/
 
 @[expose] public section

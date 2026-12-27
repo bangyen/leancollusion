@@ -82,7 +82,7 @@ theorem oneShot_le_value [DecidableEq ι] (G : StrategicGame ι A ℝ) (hδ0 : 0
     (((1 - δ) * G.payoff i (Function.update (fun j => σ j h) i x) + δ * v : ℝ) : EReal) ≤
       value G δ σ h i := by
   classical
-  refine le_trans ?_ (hσ h i fun h' => if h' = h then x else σ i h')
+  refine le_trans ?_ (isSubgamePerfect_iff.1 hσ h i fun h' => if h' = h then x else σ i h')
   set σ' := Function.update σ i fun h' => if h' = h then x else σ i h' with hσ'
   have hhist := historyAfter_oneShot σ h i x
   have hfirst : play σ' h 0 = Function.update (fun j => σ j h) i x :=
@@ -101,7 +101,7 @@ theorem le_value_of_secure [DecidableEq ι] {G : StrategicGame ι A ℝ} (hδ0 :
     {σ : ∀ i, RepeatedStrategy A i} (hσ : IsSubgamePerfect G δ σ) {i : ι} {x : A i} {v : ℝ}
     (hx : ∀ a : ∀ i, A i, a i = x → G.payoff i a = v) (h : History A) :
     (v : EReal) ≤ value G δ σ h i := by
-  refine le_trans (le_of_eq ?_) (hσ h i fun _ => x)
+  refine le_trans (le_of_eq ?_) (isSubgamePerfect_iff.1 hσ h i fun _ => x)
   have hpay : ∀ t, G.payoff i (play (Function.update σ i fun _ => x) h t) = v := by
     refine fun t => hx _ ?_
     change Function.update σ i (fun _ => x) i _ = x
@@ -119,7 +119,7 @@ theorem secure_le_value [DecidableEq ι] {G : StrategicGame ι A ℝ} (hδ0 : 0 
     (hx : ∀ a : ∀ i, A i, a i = x → G.payoff i a = v) (y : A i) :
     (((1 - δ) * G.payoff i (Function.update (fun j => σ j []) i y) + δ * v : ℝ) : EReal) ≤
       value G δ σ [] i := by
-  refine le_trans (le_of_eq ?_) (hσ i fun h => if h = [] then y else x)
+  refine le_trans (le_of_eq ?_) (isRepeatedNash_iff.1 hσ i fun h => if h = [] then y else x)
   set σ' := Function.update σ i fun h => if h = [] then y else x with hσ'
   have hfirst : play σ' [] 0 = Function.update (fun j => σ j []) i y := by
     funext j

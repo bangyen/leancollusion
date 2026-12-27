@@ -32,7 +32,7 @@ firms can sustain. The punishment is always Nash reversion.
 ## References
 
 * James W. Friedman (1971), *A Non-cooperative Equilibrium for Supergames*, Review of Economic
-  Studies 38(1), 1-12.
+  Studies 38(1), 1–12. [DOI: 10.2307/2296617](https://doi.org/10.2307/2296617).
 * Jean Tirole (1988), *The Theory of Industrial Organization*, Ch. 6.
 -/
 

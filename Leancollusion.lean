@@ -12,10 +12,10 @@ public import Leancollusion.CredibleThreats
 public import Leancollusion.DiscountedValue
 public import Leancollusion.EmptyThreats
 public import Leancollusion.EveryPeriod
-public import Leancollusion.Examples
 public import Leancollusion.FiniteHorizon
 public import Leancollusion.GrimTrigger
 public import Leancollusion.LimitAttained
+public import Leancollusion.Lottery
 public import Leancollusion.MeasurementError
 public import Leancollusion.MirrorPunishment
 public import Leancollusion.MonopolyGap

@@ -41,7 +41,8 @@ open Filter Finset
 
 variable {δ : ℝ}
 
-/-- The discounted value of a stream of payoffs, normalized by `1 - δ`. -/
+/-- The discounted value of a stream of payoffs, normalized by `1 - δ`. It is meant for
+`0 ≤ δ < 1`, which the theorems assume. -/
 noncomputable def averagePayoff (δ : ℝ) (u : ℕ → ℝ) : EReal :=
   limsup (fun T => (((1 - δ) * ∑ t ∈ range T, δ ^ t * u t : ℝ) : EReal)) atTop
 

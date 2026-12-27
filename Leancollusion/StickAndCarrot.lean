@@ -18,6 +18,9 @@ with `s` because `c` follows.
 As with grim trigger, the proof follows a deviator period by period, and needs neither finitely many
 actions nor bounded payoffs.
 
+From Abreu (1986) this takes the form of the strategies. That they are optimal among symmetric
+punishments is proved for the linear Cournot game in `Leancollusion.SymmetricPunishment`.
+
 ## Definitions
 
 * `IsOnTrack`: the last period's play was the prescribed one.
@@ -38,7 +41,7 @@ actions nor bounded payoffs.
 ## References
 
 * Dilip Abreu (1986), *Extremal Equilibria of Oligopolistic Supergames*, Journal of Economic Theory
-  39(1), 191-225.
+  39(1), 191–225. [DOI: 10.1016/0022-0531(86)90025-6](https://doi.org/10.1016/0022-0531(86)90025-6).
 -/
 
 @[expose] public section
@@ -119,7 +122,7 @@ theorem stickAndCarrot_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A
       stickValue G δ c s i) :
     IsSubgamePerfect G δ (stickAndCarrot c s) := by
   classical
-  intro h i τ
+  refine isSubgamePerfect_iff.2 fun h i τ => ?_
   rw [value_stickAndCarrot G hδ0 hδ1]
   set σ := Function.update (stickAndCarrot c s) i τ with hσ
   refine averagePayoff_le (m := min (G.payoff i c) (stickValue G δ c s i))
@@ -188,7 +191,7 @@ theorem constraint_of_stickAndCarrot [DecidableEq ι] (G : StrategicGame ι A �
       ((1 - δ) * G.payoff i (Function.update (prescribed c s h) i x) +
         δ * ((1 - δ) * G.payoff i s + δ * G.payoff i c) : ℝ) := by
     rw [value, averagePayoff_succ (u := fun t => G.payoff i (play σ h t)) hδ0 hrest, hfirst]
-  have hle := hσ h i τ
+  have hle := isSubgamePerfect_iff.1 hσ h i τ
   rw [hdev, value_stickAndCarrot G hδ0 hδ1] at hle
   exact EReal.coe_le_coe_iff.mp hle
 

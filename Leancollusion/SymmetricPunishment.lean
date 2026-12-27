@@ -22,6 +22,9 @@ period that starts the worst punishment, so cheating on it pays no better.
 So with two to five firms the threshold of Theorem 7 is exact among symmetric strategies. For
 strategies that treat firms differently, see `Leancollusion.TargetedCartels`.
 
+Abreu (1986) proves this for a general symmetric oligopoly. Here it is only for linear demand and
+constant marginal cost, and only for sharing the monopoly output.
+
 ## Definitions
 
 * `IsStronglySymmetric`: after every history, all firms choose the same quantity.
@@ -36,7 +39,7 @@ strategies that treat firms differently, see `Leancollusion.TargetedCartels`.
 ## References
 
 * Dilip Abreu (1986), *Extremal Equilibria of Oligopolistic Supergames*, Journal of Economic Theory
-  39(1), 191-225.
+  39(1), 191–225. [DOI: 10.1016/0022-0531(86)90025-6](https://doi.org/10.1016/0022-0531(86)90025-6).
 -/
 
 @[expose] public section

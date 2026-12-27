@@ -36,7 +36,7 @@ gains equal, and sustains the monopoly output whenever `(n + 1) ^ 2 / (16 * n) â
 ## References
 
 * Dilip Abreu (1986), *Extremal Equilibria of Oligopolistic Supergames*, Journal of Economic Theory
-  39(1), 191-225.
+  39(1), 191â€“225. [DOI: 10.1016/0022-0531(86)90025-6](https://doi.org/10.1016/0022-0531(86)90025-6).
 -/
 
 @[expose] public section

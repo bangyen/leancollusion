@@ -42,7 +42,7 @@ percent of the best.
 ## References
 
 * Dilip Abreu (1988), *On the Theory of Infinitely Repeated Games with Discounting*, Econometrica
-  56(2), 383-396.
+  56(2), 383–396. [DOI: 10.2307/1911077](https://doi.org/10.2307/1911077).
 -/
 
 @[expose] public section

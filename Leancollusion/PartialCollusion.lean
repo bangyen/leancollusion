@@ -42,7 +42,7 @@ The punishment is always Nash reversion. A harsher one may sustain more:
 ## References
 
 * James W. Friedman (1971), *A Non-cooperative Equilibrium for Supergames*, Review of Economic
-  Studies 38(1), 1-12.
+  Studies 38(1), 1–12. [DOI: 10.2307/2296617](https://doi.org/10.2307/2296617).
 -/
 
 @[expose] public section

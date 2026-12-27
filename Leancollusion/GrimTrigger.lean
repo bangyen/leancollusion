@@ -19,6 +19,9 @@ The proof does not use the one-shot deviation principle, whose usual proof needs
 It follows a deviator period by period: the continuation value is `c`'s payoff before a departure
 and `p`'s payoff after one, and no action can beat it.
 
+This is Friedman's trigger-strategy argument, for actions and payoffs that need not be bounded. His
+existence result for equilibria that beat the stage game is not covered.
+
 ## Definitions
 
 * `IsCooperative`: the target profile was played in every past period.
@@ -36,6 +39,11 @@ and `p`'s payoff after one, and no action can beat it.
 * `grimTrigger_isRepeatedNash`: grim trigger with a punishment that need not be credible.
 * `grimTrigger_isSubgamePerfect`: grim trigger is subgame perfect under the incentive constraint.
 * `constraint_of_isSubgamePerfect`: the constraint is also necessary.
+
+## References
+
+* James W. Friedman (1971), *A Non-cooperative Equilibrium for Supergames*, Review of Economic
+  Studies 38(1), 1–12. [DOI: 10.2307/2296617](https://doi.org/10.2307/2296617).
 -/
 
 @[expose] public section
@@ -157,7 +165,7 @@ theorem grimTrigger_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A �
     (hc : ∀ i x, (1 - δ) * G.payoff i (Function.update c i x) + δ * G.payoff i p ≤ G.payoff i c) :
     IsSubgamePerfect G δ (grimTrigger c p) := by
   classical
-  intro h i τ
+  refine isSubgamePerfect_iff.2 fun h i τ => ?_
   rw [value_grimTrigger G hδ0 hδ1, apply_ite (G.payoff i)]
   exact deviation_value_le G hδ0 hδ1 ((StrategicGame.isNash_iff G p).1 hp i) (hc i) h τ
 
@@ -169,7 +177,7 @@ theorem grimTrigger_isRepeatedNash [DecidableEq ι] (G : StrategicGame ι A ℝ)
     (hc : ∀ i x, (1 - δ) * G.payoff i (Function.update c i x) + δ * v i ≤ G.payoff i c) :
     IsRepeatedNash G δ (grimTrigger c p) := by
   classical
-  intro i τ
+  refine isRepeatedNash_iff.2 fun i τ => ?_
   rw [value_grimTrigger G hδ0 hδ1, ite_eq_left (isCooperative_nil c)]
   exact (deviation_value_le G hδ0 hδ1 (hp i) (hc i) [] τ).trans
     (EReal.coe_le_coe_iff.mpr (ite_eq_left (isCooperative_nil c)).le)
@@ -198,7 +206,7 @@ theorem constraint_of_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A 
     refine (update_grimTrigger c p i τ _).trans ?_
     rw [ite_eq_right (hstate t), hτ]
     exact Function.update_eq_self i p
-  have hle := hσ [] i τ
+  have hle := isSubgamePerfect_iff.1 hσ [] i τ
   have hdev : value G δ σ [] i =
       ((1 - δ) * G.payoff i (Function.update c i x) + δ * G.payoff i p : ℝ) :=
     averagePayoff_eq hδ0 hδ1 (congrArg (G.payoff i) hfirst)

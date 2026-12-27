@@ -22,13 +22,16 @@ their actions need be finite, and payoffs need not be bounded. Values are extend
 * `RepeatedStrategy`: a player's action after every history.
 * `historyAfter`, `play`: the path that strategies generate from a given history.
 * `value`: a player's value in the subgame after a history.
-* `IsSubgamePerfect`: no player gains by changing strategy in any subgame.
-* `IsRepeatedNash`: no player gains by changing strategy at the start.
+* `subgame`: the game in strategies that starts after a history.
+* `IsSubgamePerfect`: a Nash equilibrium of every subgame.
+* `IsRepeatedNash`: a Nash equilibrium from the start of the game.
 
 ## Theorems
 
 * `length_historyAfter`: how long a history is after `t` more periods.
 * `historyAfter_succ`: play from the next history on.
+* `isSubgamePerfect_iff`: subgame perfection as inequalities between values.
+* `isRepeatedNash_iff`: Nash equilibrium as inequalities between values.
 * `isRepeatedNash`: subgame-perfect equilibria are Nash equilibria.
 * `value_of_constant`: the value of playing the same profile in every period.
 -/
@@ -75,18 +78,36 @@ noncomputable def value (G : StrategicGame ι A ℝ) (δ : ℝ) (σ : ∀ i, Rep
     (h : History A) (i : ι) : EReal :=
   averagePayoff δ fun t => G.payoff i (play σ h t)
 
-/-- After every history, on or off the path, no player gains by switching to any other strategy. -/
+/-- The game that starts after `h`: players choose strategies for the repeated game, and a payoff is
+a value. -/
+noncomputable def subgame (G : StrategicGame ι A ℝ) (δ : ℝ) (h : History A) :
+    StrategicGame ι (RepeatedStrategy A) EReal where
+  payoff i σ := value G δ σ h i
+
+/-- The strategies are a Nash equilibrium of every subgame, on or off the path. -/
 def IsSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ)
     (σ : ∀ i, RepeatedStrategy A i) : Prop :=
-  ∀ (h : History A) (i : ι) (τ : RepeatedStrategy A i),
-    value G δ (Function.update σ i τ) h i ≤ value G δ σ h i
+  ∀ h : History A, (subgame G δ h).IsNash σ
 
-/-- At the start of the game, no player gains by switching to any other strategy. Threats need not
-be credible: play after a departure may be irrational. -/
+/-- The strategies are a Nash equilibrium from the start of the game. Threats need not be credible:
+play after a departure may be irrational. -/
 def IsRepeatedNash [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ)
     (σ : ∀ i, RepeatedStrategy A i) : Prop :=
-  ∀ (i : ι) (τ : RepeatedStrategy A i),
-    value G δ (Function.update σ i τ) [] i ≤ value G δ σ [] i
+  (subgame G δ []).IsNash σ
+
+/-- After every history, no player gains by switching to any other strategy. -/
+theorem isSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ}
+    {σ : ∀ i, RepeatedStrategy A i} : IsSubgamePerfect G δ σ ↔
+      ∀ (h : History A) (i : ι) (τ : RepeatedStrategy A i),
+        value G δ (Function.update σ i τ) h i ≤ value G δ σ h i :=
+  forall_congr' fun h => StrategicGame.isNash_iff (subgame G δ h) σ
+
+/-- At the start of the game, no player gains by switching to any other strategy. -/
+theorem isRepeatedNash_iff [DecidableEq ι] {G : StrategicGame ι A ℝ}
+    {σ : ∀ i, RepeatedStrategy A i} : IsRepeatedNash G δ σ ↔
+      ∀ (i : ι) (τ : RepeatedStrategy A i),
+        value G δ (Function.update σ i τ) [] i ≤ value G δ σ [] i :=
+  StrategicGame.isNash_iff (subgame G δ []) σ
 
 /-- Subgame-perfect equilibria are Nash equilibria. -/
 theorem IsSubgamePerfect.isRepeatedNash [DecidableEq ι] {G : StrategicGame ι A ℝ}

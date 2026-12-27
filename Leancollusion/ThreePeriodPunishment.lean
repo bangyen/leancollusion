@@ -18,7 +18,6 @@ where the last quantities are the collusive ones.
 
 ## Theorems
 
-* `best_reply_le`: a quadratic bound on the profit from any departure.
 * `threePeriod_sustainable`: the seven inequalities are enough to sustain the monopoly output.
 -/
 
@@ -31,7 +30,7 @@ open MathEconLib.Competition.Cournot
 variable {n : ℕ} {a b k δ : ℝ}
 
 /-- When a firm's rivals produce `s`, no quantity `y` earns it more than its best reply does. -/
-theorem best_reply_le (s y : ℝ) : y * (1 - s - y) ≤ (1 - s) ^ 2 / 4 := by
+private theorem best_reply_le (s y : ℝ) : y * (1 - s - y) ≤ (1 - s) ^ 2 / 4 := by
   linarith [sq_nonneg (1 - s - 2 * y)]
 
 /-- The punishment sustains the monopoly output if cheating does not pay on collusion, and does not

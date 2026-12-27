@@ -22,6 +22,9 @@ would choose the shortest one that still deters cheating.
 This looks at one cheater at a time. It may follow any plan, and the plan may depend on every alarm
 so far.
 
+The idea is that of Green and Porter (1984). Their firms see a market price that depends on a random
+shock. Here the signal is only an alarm with two given probabilities.
+
 ## Theorems
 
 * `tendsto_horizonValue`: `temporaryValue` is the value of keeping to the agreement.
@@ -32,7 +35,8 @@ so far.
 ## References
 
 * Edward J. Green and Robert H. Porter (1984), *Noncooperative Collusion under Imperfect Price
-  Information*, Econometrica 52(1), 87-100.
+  Information*, Econometrica 52(1), 87–100.
+  [DOI: 10.2307/1911462](https://doi.org/10.2307/1911462).
 -/
 
 @[expose] public section

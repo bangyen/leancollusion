@@ -22,11 +22,8 @@ collusion is too far away to repay them.
 
 ## Theorems
 
-* `profit_le_of_small_gain`: a bound on total profit from what a cheater could earn.
 * `two_periods_ahead`: an inequality that any credible punishment satisfies.
-* `three_firms_arithmetic`: for three firms it has no solution below `127 / 500`.
 * `three_firms_bound`: three firms need `127 / 500 ≤ δ`.
-* `four_firms_arithmetic`: for four firms it has no solution below `3601 / 10000`.
 * `four_firms_bound`: four firms need `3601 / 10000 ≤ δ`.
 -/
 
@@ -40,7 +37,7 @@ variable {n : ℕ} {a b k δ : ℝ}
 
 /-- If total output `x` is at least `1 - t`, total profit is at most a quadratic in `t`. The bound
 is sharpest at `t = κ`. -/
-theorem profit_le_of_small_gain {t x β κ : ℝ} (hx : 1 - x ≤ t) (hκ : 0 < κ)
+private theorem profit_le_of_small_gain {t x β κ : ℝ} (hx : 1 - x ≤ t) (hκ : 0 < κ)
     (hκ' : κ ≤ 1 / 2) (hβ : β * (2 * κ) = 1 - 2 * κ) : x * (1 - x) ≤ κ / 2 + β * t ^ 2 := by
   have hκ2 : 0 < 2 * κ := by linarith
   have hβ0 : 0 ≤ β * (2 * κ) := by linarith
@@ -96,8 +93,8 @@ theorem two_periods_ahead (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < �
   linarith
 
 /-- The inequality that three firms would have to satisfy has no solution. -/
-theorem three_firms_arithmetic {l z : ℝ} (hl0 : 0 ≤ l) (hz : 4577 / 5000 < z) (hδ : 1 / 4 ≤ δ)
-    (hδ' : δ < 127 / 500)
+private theorem three_firms_arithmetic {l z : ℝ} (hl0 : 0 ≤ l) (hz : 4577 / 5000 < z)
+    (hδ : 1 / 4 ≤ δ) (hδ' : δ < 127 / 500)
     (hcombine : ∀ β κ y : ℝ, 0 < κ → κ ≤ 1 / 2 → β * (2 * κ) = 1 - 2 * κ → 0 ≤ β → 0 ≤ y →
       (1 - δ) * (y * (2 * (1 - l) - z - 2 * y) + (l + z) * (l + z - 1) -
         4 * β * (l * (l + z - 1))) ≤
@@ -151,7 +148,7 @@ theorem three_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ
     linarith
 
 /-- The inequality that four firms would have to satisfy has no solution. -/
-theorem four_firms_arithmetic {l z : ℝ} (hl0 : 0 ≤ l) (hz : 93 / 94 < z) (hδ : 9 / 25 ≤ δ)
+private theorem four_firms_arithmetic {l z : ℝ} (hl0 : 0 ≤ l) (hz : 93 / 94 < z) (hδ : 9 / 25 ≤ δ)
     (hδ' : δ < 3601 / 10000)
     (hcombine : ∀ β κ y : ℝ, 0 < κ → κ ≤ 1 / 2 → β * (2 * κ) = 1 - 2 * κ → 0 ≤ β → 0 ≤ y →
       (1 - δ) * (y * (3 * (1 - l) - 2 * z - 3 * y) + (l + z) * (l + z - 1) -

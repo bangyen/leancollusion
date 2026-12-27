@@ -36,7 +36,8 @@ periods is defined by recursion on `N`. `Leancollusion.PriceWars` has the result
 ## References
 
 * Edward J. Green and Robert H. Porter (1984), *Noncooperative Collusion under Imperfect Price
-  Information*, Econometrica 52(1), 87-100.
+  Information*, Econometrica 52(1), 87–100.
+  [DOI: 10.2307/1911462](https://doi.org/10.2307/1911462).
 -/
 
 @[expose] public section

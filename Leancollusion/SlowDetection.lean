@@ -92,7 +92,7 @@ theorem delayedTrigger_isRepeatedNash [DecidableEq ι] (G : StrategicGame ι A �
     (hp : ∀ i x, G.payoff i (Function.update p i x) ≤ v i)
     (hc : ∀ i, (1 - δ ^ (m + 1)) * d i + δ ^ (m + 1) * v i ≤ G.payoff i c) :
     IsRepeatedNash G δ (delayedTrigger m c p) := by
-  intro i τ
+  refine isRepeatedNash_iff.2 fun i τ => ?_
   rw [value_of_constant hδ0 hδ1 (play_delayedTrigger c p)]
   set σ := Function.update (delayedTrigger m c p) i τ with hσ
   have hδ' : 0 ≤ 1 - δ := sub_nonneg.mpr hδ1.le
@@ -207,7 +207,7 @@ theorem constraint_of_delayedTrigger [DecidableEq ι] (G : StrategicGame ι A �
     have hdrop := hbad t m
     rw [show t + 1 + m = m + 1 + t by omega] at hdrop
     rw [hplay, ite_eq_right hdrop, ite_eq_right (by omega), Function.update_eq_self]
-  have hle := hσ i τ
+  have hle := isRepeatedNash_iff.1 hσ i τ
   rw [value_of_constant hδ0 hδ1 (play_delayedTrigger c p), value,
     averagePayoff_eq_of_switch hδ0 hδ1 (fun t ht => congrArg (G.payoff i) (hearly t ht))
       (fun t => congrArg (G.payoff i) (hlate t))] at hle

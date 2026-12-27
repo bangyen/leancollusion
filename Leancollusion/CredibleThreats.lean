@@ -27,7 +27,6 @@ percent.
 
 * `total_eq`: total value from today's total output and tomorrow's total value.
 * `exists_harsh_path`: a punishment path that leaves the cheater little.
-* `two_firms_arithmetic`: two inequalities with no solution below `5 / 32`.
 * `two_firms_bound`: two firms need `5 / 32 ≤ δ`.
 -/
 
@@ -69,7 +68,7 @@ theorem exists_harsh_path (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ0 : 0 < �
 /-- Suppose that for every `c` above a worst value `V`, some outputs `l` and `z` of the cheater and
 its rival leave the cheater less than `c` to gain and pay both firms enough. This is not possible
 when `δ < 5 / 32`. -/
-theorem two_firms_arithmetic {V : ℝ} (hδ : 1 / 9 ≤ δ) (hδ' : δ < 5 / 32) (hV : V < 13 / 320)
+private theorem two_firms_arithmetic {V : ℝ} (hδ : 1 / 9 ≤ δ) (hδ' : δ < 5 / 32) (hV : V < 13 / 320)
     (h : ∀ c, V < c → ∃ l z : ℝ, 0 ≤ l ∧ 0 ≤ z ∧ (∀ y, 0 ≤ y → y * (1 - z - y) < c) ∧ ∀ y, 0 ≤ y →
       (1 - δ) * (y * (1 - l - y)) + (1 + δ) * V ≤
         (1 - δ) * ((l + z) * (1 - (l + z))) + δ * (1 / 4)) : False := by

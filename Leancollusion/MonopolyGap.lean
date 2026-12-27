@@ -87,7 +87,8 @@ theorem monopoly_gap (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
     monopolyQuantity a b k < nashTotalQuantity n a b k :=
   lt_of_mul_lt_mul_left (by linarith [price_gap_pos hb hk hn]) hb.le
 
-/-- The markup screen: where a mean price lies between Nash (0) and monopoly (1).
+/-- The markup screen: where a mean price lies between Nash (0) and monopoly (1). It only means this
+when the two prices differ, as in `price_gap_pos`. If they are equal, Lean's division gives 0.
 (The formula is that of `regulator/screens.py` in the regulator repository.) -/
 noncomputable def markupScreen (pbar pN pM : ℝ) : ℝ := (pbar - pN) / (pM - pN)
 

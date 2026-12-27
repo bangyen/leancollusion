@@ -20,10 +20,14 @@ stage-game equilibrium. Then the period before it has no future to protect eithe
 By Theorem 1 the Cournot game has only one Nash equilibrium. So the collusion in the other files
 needs a game with no known end.
 
+The general statement is the well-known case of a single stage-game equilibrium. Benoit and Krishna
+(1985) study games with several, where cooperation can survive. That is not covered.
+
 ## Definitions
 
 * `finiteValue`: a player's discounted payoff over the remaining periods.
-* `IsFiniteSubgamePerfect`: no player gains by changing strategy in any subgame.
+* `finiteSubgame`: the game in strategies that starts after a history.
+* `IsFiniteSubgamePerfect`: a Nash equilibrium of every subgame.
 
 ## Theorems
 
@@ -34,7 +38,7 @@ needs a game with no known end.
 ## References
 
 * Jean-Pierre Benoit and Vijay Krishna (1985), *Finitely Repeated Games*, Econometrica 53(4),
-  905-922.
+  905–922. [DOI: 10.2307/1912660](https://doi.org/10.2307/1912660).
 -/
 
 @[expose] public section
@@ -50,12 +54,15 @@ def finiteValue (G : StrategicGame ι A ℝ) (δ : ℝ) (T : ℕ) (σ : ∀ i, R
     (h : History A) (i : ι) : ℝ :=
   ∑ t ∈ range (T - h.length), δ ^ t * G.payoff i (play σ h t)
 
-/-- With `T` periods in all, no player gains by switching to any other strategy, after any
-history. -/
+/-- The game that starts after `h`, when `T` periods are played in all. -/
+def finiteSubgame (G : StrategicGame ι A ℝ) (δ : ℝ) (T : ℕ) (h : History A) :
+    StrategicGame ι (RepeatedStrategy A) ℝ where
+  payoff i σ := finiteValue G δ T σ h i
+
+/-- With `T` periods in all, the strategies are a Nash equilibrium of every subgame. -/
 def IsFiniteSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ) (δ : ℝ) (T : ℕ)
     (σ : ∀ i, RepeatedStrategy A i) : Prop :=
-  ∀ (h : History A) (i : ι) (τ : RepeatedStrategy A i),
-    finiteValue G δ T (Function.update σ i τ) h i ≤ finiteValue G δ T σ h i
+  ∀ h : History A, (finiteSubgame G δ T h).IsNash σ
 
 /-- If the stage game has a single Nash equilibrium `p`, strategies are subgame perfect over a known
 number of periods iff they play `p` after every history. -/
@@ -78,8 +85,9 @@ theorem finite_isSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ
           omega
         rw [← hp, StrategicGame.isNash_iff]
         intro i x
-        have hle := hσ h i fun h' => if h' = h then x else σ i h'
+        have hle := (StrategicGame.isNash_iff _ _).1 (hσ h) i fun h' => if h' = h then x else σ i h'
         have hhist := historyAfter_oneShot σ h i x
+        change finiteValue _ _ _ _ _ _ ≤ finiteValue _ _ _ _ _ _ at hle
         rw [finiteValue, finiteValue, show T - h.length = r + 1 by omega, sum_range_succ',
           sum_range_succ', pow_zero, one_mul, one_mul] at hle
         have hsame : ∀ t ∈ range r, δ ^ (t + 1) * G.payoff i (play (Function.update σ i
@@ -98,7 +106,9 @@ theorem finite_isSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ
         rw [hfirst] at hle
         exact le_of_add_le_add_left hle
     exact fun h hh => key (T - h.length - 1) h (by omega)
-  · intro hσ h i τ
+  · intro hσ h
+    refine (StrategicGame.isNash_iff _ _).2 fun i τ => ?_
+    change finiteValue _ _ _ _ _ _ ≤ finiteValue _ _ _ _ _ _
     refine sum_le_sum fun t ht => mul_le_mul_of_nonneg_left ?_ (pow_nonneg hδ t)
     have hlen : ∀ ρ : ∀ i, RepeatedStrategy A i, (historyAfter ρ h t).length < T := by
       intro ρ
