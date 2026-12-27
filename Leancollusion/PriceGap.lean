@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # The function whose root is the Nash price in the simulations' market
 
-Theorems 39 to 43 use `priceGap`. It is quadratic in the price, positive at cost and negative at
+Theorems 39 to 42 use `priceGap`. It is quadratic in the price, positive at cost and negative at
 `a`. So it has one root in between, and its sign tells on which side of the root a price is.
 
 ## Definitions

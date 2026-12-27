@@ -13,7 +13,7 @@ benchmarks. Every number in those repos reproduces from seeded scripts.
 
 This repository formalizes the **linear Cournot model**, one of the markets in oligopoly: its
 equilibrium, the markup screen's scale, and when collusion can be sustained. Theorem 16 covers price
-competition. The regulator simulations use a different market. Theorems 39 to 43 are about a
+competition. The regulator simulations use a different market. Theorems 39 to 42 are about a
 simplified version of it, and the others do not apply to it: see the limitations below.
 
 **Notation.** There are n firms with the same constant marginal cost k. At total output Q the price
@@ -172,27 +172,25 @@ stated otherwise there are at least two firms and all strategies are pure.
   values within the errors and all true readings of at least s. Each kind of mistake then has a
   chance of at most 16(n+1)²v(1+ρ)/((1−ρ)TM²). So worse estimates and milder collusion both mean
   that more periods are needed.
-- **Theorem 39** (`Leancollusion.PowerShares`): this is the default market of the regulator
-  simulations, without shocks. Firms set prices, demand is a minus the average price, costs are
-  positive, and a firm's share of it is proportional to 1/price². A common price P between k and a
-  is a Nash equilibrium iff nP(a−P) = (P−k)(2(n−1)(a−P) + P), and there is exactly one.
+- **Theorem 39** (`Leancollusion.PowerSharesNash`): this is the market of the regulator simulations,
+  without shocks. Firms set prices, demand is a minus the average price, costs are positive, and a
+  firm's share of demand is proportional to 1/price^γ. The simulations call γ
+  `competition_intensity`, and its default is 2. For any γ ≥ 0, a common price P between k and a is
+  a Nash equilibrium iff nP(a−P) = (P−k)(γ(n−1)(a−P) + P), and there is exactly one.
 - **Theorem 40** (`Leancollusion.PowerSharesScale`): in that market the Nash price is below the best
-  common price (a+k)/2 iff 3k < a, for any number of firms. Otherwise the markup screen's scale is
-  not meaningful. Two firms charge the Cournot price iff a = 10k, and three firms charge 4ka/(a+3k).
-- **Theorem 41** (`Leancollusion.PowerSharesCollusion`): that market, repeated. Firms charge P until
-  anyone departs, and the Nash price N from then on. Let g(p) = (p−k)(a−p), D = (g(P) − δg(N))/(1−δ)
-  and A = na − (n−1)P. If g(N) ≤ g(P), this is a subgame-perfect equilibrium iff P²(A+k)² ≤ 4((n−1)D
-  + P²)(D + kA). For two firms, a = 100 and k = 10, the price 55 needs δ of about 0.243, against
-  9/17 for the same plan in Theorem 3.
+  common price (a+k)/2 iff a+k < γ(a−k), for any number of firms. Otherwise the markup screen's
+  scale is not meaningful. For γ = 2 the condition is 3k < a, and for γ ≤ 1 it never holds. With
+  `use_enhanced_market_shares` the default power is 0.8. For γ = 2, two firms charge the Cournot
+  price iff a = 10k, and three firms charge 4ka/(a+3k).
+- **Theorem 41** (`Leancollusion.PowerSharesCollusion`): that market with γ = 2, repeated. Firms
+  charge P until anyone departs, and the Nash price N from then on. Let g(p) = (p−k)(a−p), D = (g(P)
+  − δg(N))/(1−δ) and A = na − (n−1)P. If g(N) ≤ g(P), this is a subgame-perfect equilibrium iff
+  P²(A+k)² ≤ 4((n−1)D + P²)(D + kA). For two firms, a = 100 and k = 10, the price 55 needs δ of
+  about 0.243, against 9/17 for the same plan in Theorem 3.
 - **Theorem 42** (`Leancollusion.PowerSharesCollusion`): whatever the strategies, P can be sustained
   in a subgame-perfect equilibrium only if the inequality of Theorem 41 holds with g(N) replaced by
   0. In the same example this rules out δ below about 0.034. Between that and 0.243 the question is
   open.
-- **Theorem 43** (`Leancollusion.PowerSharesIntensity`): let shares be proportional to 1/price^γ,
-  where γ is the simulations' `competition_intensity`. Any common Nash price between k and a then
-  solves nP(a−P) = (P−k)(γ(n−1)(a−P) + P), and it is below the best common price iff a+k < γ(a−k).
-  So for γ ≤ 1 the markup screen's scale never makes sense. With `use_enhanced_market_shares` the
-  default power is 0.8. For powers other than 2, whether such an equilibrium exists is not shown.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -208,7 +206,7 @@ redefined here.
 Please read this before citing anything in this repository.
 
 1. **The regulator simulations are a different game.** Their firms set prices, and by default share
-   customers in proportion to 1/price². Only Theorems 39 to 43 are about that market. They leave out
+   customers in proportion to 1/price². Only Theorems 39 to 42 are about that market. They leave out
    demand shocks and cover only common prices. Theorem 41 covers one kind of punishment and Theorem
    42 only rules collusion out. Both are about firms that plan ahead forever rather than learn. They
    also leave out the simulations' limits on prices, differences in quality between firms, and their
@@ -355,11 +353,12 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/BuyerLoss.lean` — Theorem 36.
 - `Leancollusion/PriceNoise.lean` — Theorem 37.
 - `Leancollusion/ScreenDesign.lean` — Theorem 38.
-- `Leancollusion/PriceGap.lean` — the equation for the Nash price in Theorems 39 to 43.
-- `Leancollusion/PowerShares.lean` — Theorem 39.
+- `Leancollusion/PowerShares.lean` — the market in Theorems 39 to 42.
+- `Leancollusion/PriceGap.lean` — the equation for the Nash price there.
+- `Leancollusion/DepartureProfit.lean` — the best departure from a common price there.
+- `Leancollusion/PowerSharesNash.lean` — Theorem 39.
 - `Leancollusion/PowerSharesScale.lean` — Theorem 40.
 - `Leancollusion/PowerSharesCollusion.lean` — Theorems 41 and 42.
-- `Leancollusion/PowerSharesIntensity.lean` — Theorem 43.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.

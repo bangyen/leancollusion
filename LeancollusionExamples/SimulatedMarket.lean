@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # The market of the regulator simulations
 
-Theorems 39 to 43 for two firms and `a = 100`. The default cost there is 10.
+Theorems 39 to 42 for two firms and `a = 100`. The default cost there is 10.
 
 ## Theorems
 
@@ -26,15 +26,25 @@ open Leancollusion MathEconLib.GameTheory
 
 /-- Theorem 39: at the default cost, the Nash price is 40. -/
 theorem default_isNash : (powerGame 2 100 10).IsNash (samePrice 2 ⟨40, by norm_num⟩) :=
-  (samePrice_isNash_iff two_pos _ (by norm_num) (by norm_num)).2 (by norm_num [priceGap])
+  (samePrice_isNash_iff two_pos (by norm_num) _ (by norm_num) (by norm_num)).2
+    (by norm_num [priceGap])
 
 /-- Theorem 40: in the simulations' market with a cost of 40, two competing firms charge more than
 the best common price of 70. -/
 example (P : {p : ℝ // 0 < p}) (h40 : 40 < P.val) (h100 : P.val < 100)
     (hP : (powerGame 2 100 40).IsNash (samePrice 2 P)) : 70 < P.val := by
   have h := priceGap_pos_iff two_pos (by norm_num) h40 h100
-    ((samePrice_isNash_iff two_pos P h40 h100).1 hP) (x := 70) (by norm_num) (by norm_num)
+    ((samePrice_isNash_iff two_pos (by norm_num) P h40 h100).1 hP) (x := 70)
+      (by norm_num) (by norm_num)
   exact h.1 (by norm_num [priceGap])
+
+/-- Theorem 40: with the power `4 / 5`, any common Nash price is at least the best common price of
+55, even at the default cost. -/
+example (P : {p : ℝ // 0 < p}) (h10 : 10 < P.val) (h100 : P.val < 100)
+    (hP : (intensityGame 2 (4 / 5) 100 10).IsNash (samePrice 2 P)) : 55 ≤ P.val := by
+  have := best_le_nash_of_intensity_le_one le_rfl (by norm_num) (by norm_num)
+    (by norm_num) P h10 h100 hP
+  linarith
 
 /-- Theorem 41: firms that value the next period at one quarter can sustain the best common price of
 55 by the threat of returning to 40. -/
@@ -57,12 +67,5 @@ example : ¬ IsSustainable (powerGame 2 100 10) (3 / 100) (samePrice 2 ⟨55, by
   have := departureCap_of_isSustainable two_pos (by norm_num) (by norm_num) (by norm_num) _
     (by norm_num) (by norm_num) h
   norm_num [departureCap, marketGain] at this
-
-/-- Theorem 43: with the power `4 / 5`, any common Nash price is at least the best common price of
-55, even at the default cost. -/
-example (P : {p : ℝ // 0 < p}) (h10 : 10 < P.val) (h100 : P.val < 100)
-    (hP : (intensityGame 2 (4 / 5) 100 10).IsNash (samePrice 2 P)) : 55 ≤ P.val := by
-  have := best_le_nash_of_intensity_le_one le_rfl (by norm_num) (by norm_num) P h10 h100 hP
-  linarith
 
 end LeancollusionExamples

@@ -5,49 +5,53 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PriceGap
 public import MathEconLib.GameTheory.Strategic.Basic
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
 
 /-!
-# Theorem 39: the market of the regulator simulations
+# The market of the regulator simulations
 
-This is the one-period market that `CartelEnv` in the regulator repository uses by default. Firms
-set prices. Demand is `a` minus the average price, and a firm's share of it is proportional to one
-over the square of its price. The Nash price there is found by a search on a grid. Here it is exact.
+This is the one-period market of `CartelEnv` in the regulator repository. Firms set prices. Demand
+is `a` minus the average price, and a firm's share of it is proportional to one over its price to
+the power `γ`. The code calls `γ` `competition_intensity`, and its default is `2`.
 
-A common price between cost `k` and `a` is a Nash equilibrium iff it is a root of `priceGap`, and
-there is exactly one.
-
-The model leaves out demand shocks, the limits on prices and the small constant that the code adds
-to prices. It covers one period and only equilibria with a common price.
+The model leaves out demand shocks, the limits on prices, the differences in quality that some
+settings add, and the small constant that the code adds to prices. Theorems 39 to 42 use it.
 
 ## Definitions
 
-* `powerGame`: the game.
+* `intensityGame`: the game with any power.
+* `powerGame`: the game with the default power.
 * `samePrice`: every firm names the same price.
 
 ## Theorems
 
+* `intensityGame_two`: with the power `2`, `intensityGame` is `powerGame`.
+* `sum_update_samePrice`: sums over firms when one of them changes its price.
+* `intensityGame_deviation`: what a firm earns when it alone changes its price.
+* `powerGame_deviation`: the same with the default power.
 * `samePrice_payoff`: what firms earn at a common price.
 * `samePrice_payoff_le`: `(a + k) / 2` is the best common price.
-* `sum_update_samePrice`: sums over firms when one of them changes its price.
-* `powerGame_deviation`: what a firm earns when it alone changes its price.
-* `payoff_gap`: what a change of price loses, as a square and a multiple of `priceGap`.
-* `samePrice_isNash_iff`: a common price is a Nash equilibrium iff `priceGap` is zero.
-* `existsUnique_samePrice_isNash`: there is exactly one such price.
 -/
 
 @[expose] public section
 
 namespace Leancollusion
 
-open Filter MathEconLib.GameTheory
+open MathEconLib.GameTheory
 
-variable {n : ℕ} {a k : ℝ}
+variable {n : ℕ} {a k γ : ℝ}
 
-/-- Firms set prices, and each gets a share of demand proportional to one over its price squared. -/
+/-- Firms set prices, and each gets a share of demand proportional to one over its price to the
+power `γ`. -/
+noncomputable def intensityGame (n : ℕ) (γ a k : ℝ) :
+    StrategicGame (Fin n) (fun _ => {p : ℝ // 0 < p}) ℝ where
+  payoff i p := ((p i).val - k) * ((p i).val ^ (-γ) / ∑ j, (p j).val ^ (-γ)) *
+    max 0 (a - (∑ j, (p j).val) / n)
+
+/-- The same with the default power, so with the square of the price. -/
 noncomputable def powerGame (n : ℕ) (a k : ℝ) :
     StrategicGame (Fin n) (fun _ => {p : ℝ // 0 < p}) ℝ where
   payoff i p := ((p i).val - k) * (((p i).val ^ 2)⁻¹ / ∑ j, ((p j).val ^ 2)⁻¹) *
@@ -55,6 +59,12 @@ noncomputable def powerGame (n : ℕ) (a k : ℝ) :
 
 /-- Every firm names the price `P`. -/
 def samePrice (n : ℕ) (P : {p : ℝ // 0 < p}) : Fin n → {p : ℝ // 0 < p} := fun _ => P
+
+/-- With the default power this is `powerGame`. -/
+theorem intensityGame_two : intensityGame n 2 a k = powerGame n a k := by
+  have h : ∀ p : {p : ℝ // 0 < p}, p.val ^ (-2 : ℝ) = (p.val ^ 2)⁻¹ := fun p => by
+    rw [Real.rpow_neg p.2.le, Real.rpow_two]
+  simp only [intensityGame, powerGame, h]
 
 /-- A sum over firms when one of them alone names `x`. -/
 theorem sum_update_samePrice (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n)
@@ -67,6 +77,15 @@ theorem sum_update_samePrice (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n)
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub hn, Nat.cast_one]
 
 /-- What a firm earns when it alone names `x`. -/
+theorem intensityGame_deviation (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n) :
+    (intensityGame n γ a k).payoff i (Function.update (samePrice n P) i x) =
+      (x.val - k) * (x.val ^ (-γ) / (x.val ^ (-γ) + ((n : ℝ) - 1) * P.val ^ (-γ))) *
+        max 0 (a - (x.val + ((n : ℝ) - 1) * P.val) / n) := by
+  change ((Function.update (samePrice n P) i x i).val - k) * _ * _ = _
+  rw [sum_update_samePrice hn P x i fun p => p.val ^ (-γ),
+    sum_update_samePrice hn P x i fun p => p.val, Function.update_self]
+
+/-- What a firm earns when it alone names `x`, with the default power. -/
 theorem powerGame_deviation (hn : 0 < n) (P x : {p : ℝ // 0 < p}) (i : Fin n) :
     (powerGame n a k).payoff i (Function.update (samePrice n P) i x) =
       (x.val - k) * (P.val ^ 2 / (P.val ^ 2 + ((n : ℝ) - 1) * x.val ^ 2)) *
@@ -108,93 +127,5 @@ theorem samePrice_payoff_le (hn : 0 < n) (P Q : {p : ℝ // 0 < p}) (hk : k < a)
     nlinarith
   · rw [max_eq_right h]
     nlinarith [sq_nonneg (2 * P.val - a - k)]
-
-/-- What a firm loses when it changes its price to `x`, up to a positive factor. -/
-theorem payoff_gap (n : ℕ) (a k P x : ℝ) :
-    (P - k) * (a - P) * (P ^ 2 + ((n : ℝ) - 1) * x ^ 2) -
-        (x - k) * P ^ 2 * (n * a - (x + ((n : ℝ) - 1) * P)) =
-      ((P - k) * (a - P) * ((n : ℝ) - 1) + P ^ 2) * (x - P) ^ 2 +
-        priceGap n 2 a k P * P * (P - x) := by
-  unfold priceGap
-  ring
-
-/-- **Theorem 39:** a common price between cost and `a` is a Nash equilibrium iff `priceGap` is zero
-there. -/
-theorem samePrice_isNash_iff (hn : 0 < n) (P : {p : ℝ // 0 < p}) (hkP : k < P.val)
-    (hPa : P.val < a) :
-    (powerGame n a k).IsNash (samePrice n P) ↔ priceGap n 2 a k P.val = 0 := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hn1 : (0 : ℝ) ≤ (n : ℝ) - 1 := sub_nonneg.2 (by exact_mod_cast hn)
-  have hP := P.2
-  have hC : 0 < (P.val - k) * (a - P.val) * ((n : ℝ) - 1) + P.val ^ 2 := by
-    have := mul_nonneg (mul_nonneg (sub_pos.2 hkP).le (sub_pos.2 hPa).le) hn1
-    positivity
-  -- While there is demand, a change of price does not pay iff `payoff_gap` is not negative.
-  have hdev : ∀ (i : Fin n) (x : {p : ℝ // 0 < p}), 0 ≤ a - (x.val + ((n : ℝ) - 1) * P.val) / n →
-      ((powerGame n a k).payoff i (Function.update (samePrice n P) i x) ≤
-        (powerGame n a k).payoff i (samePrice n P) ↔
-          0 ≤ ((P.val - k) * (a - P.val) * ((n : ℝ) - 1) + P.val ^ 2) * (x.val - P.val) ^ 2 +
-            priceGap n 2 a k P.val * P.val * (P.val - x.val)) := by
-    intro i x hx
-    have hD : 0 < P.val ^ 2 + ((n : ℝ) - 1) * x.val ^ 2 := by positivity
-    rw [powerGame_deviation hn, samePrice_payoff hn, max_eq_right hx,
-      max_eq_right (sub_pos.2 hPa).le, ← payoff_gap, sub_nonneg,
-      show (x.val - k) * (P.val ^ 2 / (P.val ^ 2 + ((n : ℝ) - 1) * x.val ^ 2)) *
-        (a - (x.val + ((n : ℝ) - 1) * P.val) / n) =
-          (x.val - k) * P.val ^ 2 * (n * a - (x.val + ((n : ℝ) - 1) * P.val)) /
-            (P.val ^ 2 + ((n : ℝ) - 1) * x.val ^ 2) / n by field_simp,
-      div_le_div_iff_of_pos_right hn0, div_le_iff₀ hD]
-  rw [StrategicGame.isNash_iff]
-  constructor
-  · intro h
-    by_contra hG
-    set G := priceGap n 2 a k P.val with hGdef
-    set C := (P.val - k) * (a - P.val) * ((n : ℝ) - 1) + P.val ^ 2
-    -- A small step in the direction of `G` would pay.
-    have hlim : ∀ f : ℝ → ℝ, Continuous f → 0 < f 0 → ∀ᶠ s in nhdsWithin 0 (Set.Ioi 0), 0 < f s :=
-      fun f hf h0 => (hf.continuousAt.eventually (lt_mem_nhds h0)).filter_mono nhdsWithin_le_nhds
-    obtain ⟨s, ⟨⟨h1, h2⟩, h3⟩, hs⟩ := (((hlim (fun s => P.val + s * G) (by fun_prop)
-      (by rwa [zero_mul, add_zero])).and
-      (hlim (fun s => a - (P.val + s * G + ((n : ℝ) - 1) * P.val) / n)
-        (by fun_prop) (by
-        rw [zero_mul, add_zero, show P.val + ((n : ℝ) - 1) * P.val = n * P.val by ring,
-          mul_div_cancel_left₀ _ hn0.ne']
-        exact sub_pos.2 hPa))).and
-      (hlim (fun s => P.val - s * C) (by fun_prop) (by rwa [zero_mul, sub_zero]))).and
-        self_mem_nhdsWithin |>.exists
-    have hle := (hdev ⟨0, hn⟩ ⟨P.val + s * G, h1⟩ h2.le).1 (h _ _)
-    have hsG : 0 < s * G ^ 2 := mul_pos hs (by positivity)
-    have := mul_pos hsG h3
-    linarith
-  · intro hG i x
-    rcases le_total 0 (a - (x.val + ((n : ℝ) - 1) * P.val) / n) with hx | hx
-    · rw [hdev i x hx, hG, zero_mul, zero_mul, add_zero]
-      positivity
-    · rw [powerGame_deviation hn, max_eq_left hx, mul_zero, samePrice_payoff hn,
-        max_eq_right (sub_pos.2 hPa).le]
-      exact div_nonneg (mul_nonneg (sub_pos.2 hkP).le (sub_pos.2 hPa).le) hn0.le
-
-/-- Exactly one common price between cost and `a` is a Nash equilibrium. -/
-theorem existsUnique_samePrice_isNash (hn : 0 < n) (hk : 0 < k) (hka : k < a) :
-    ∃! P : {p : ℝ // 0 < p}, k < P.val ∧ P.val < a ∧
-      (powerGame n a k).IsNash (samePrice n P) := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hlow : 0 < priceGap n 2 a k k := by
-    rw [priceGap, sub_self, zero_mul, sub_zero]
-    exact mul_pos (mul_pos hn0 hk) (sub_pos.2 hka)
-  have hhigh : priceGap n 2 a k a < 0 := by
-    have := mul_pos (sub_pos.2 hka) (hk.trans hka)
-    rw [priceGap, sub_self, mul_zero, mul_zero]
-    linarith
-  have hcont : Continuous (priceGap n 2 a k) := by
-    unfold priceGap
-    fun_prop
-  obtain ⟨P, ⟨hkP, hPa⟩, hP⟩ := intermediate_value_Ioo' hka.le hcont.continuousOn ⟨hhigh, hlow⟩
-  refine ⟨⟨P, hk.trans hkP⟩, ⟨hkP, hPa, (samePrice_isNash_iff hn _ hkP hPa).2 hP⟩, ?_⟩
-  rintro Q ⟨hkQ, hQa, hQ⟩
-  have hQ := (samePrice_isNash_iff hn Q hkQ hQa).1 hQ
-  refine Subtype.ext (le_antisymm (not_lt.1 fun h => ?_) (not_lt.1 fun h => ?_))
-  · exact ((priceGap_pos_iff hn hk hkQ hQa hQ hkP.le hPa.le).2 h).ne' hP
-  · exact ((priceGap_pos_iff hn hk hkP hPa hP hkQ.le hQa.le).2 h).ne' hQ
 
 end Leancollusion

@@ -13,6 +13,7 @@ public import Leancollusion.CartelMembership
 public import Leancollusion.CartelScreenCap
 public import Leancollusion.CournotNash
 public import Leancollusion.CredibleThreats
+public import Leancollusion.DepartureProfit
 public import Leancollusion.DiscountedValue
 public import Leancollusion.EmptyThreats
 public import Leancollusion.Enforcement
@@ -38,7 +39,7 @@ public import Leancollusion.PathReduction
 public import Leancollusion.Payoffs
 public import Leancollusion.PowerShares
 public import Leancollusion.PowerSharesCollusion
-public import Leancollusion.PowerSharesIntensity
+public import Leancollusion.PowerSharesNash
 public import Leancollusion.PowerSharesScale
 public import Leancollusion.PriceGap
 public import Leancollusion.PriceNoise
