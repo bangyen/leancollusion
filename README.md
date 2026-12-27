@@ -16,7 +16,7 @@ against**, and when the collusion they look for can be sustained:
 
 - **Theorem 1** (`Leancollusion.CournotNash`): the n-firm linear Cournot game has exactly one
   pure Nash equilibrium, in which every firm produces qᵢ = (a−k)/(b(n+1)). MathEconLib proves
-  that this is an equilibrium; the proof that there is no other, symmetric or not, is new here.
+  that this is an equilibrium. The proof that there is no other, symmetric or not, is added here.
 - **Theorem 2** (`Leancollusion.MonopolyGap`): joint-monopoly output is strictly below Nash
   output for n ≥ 2, with price gap Δp = (a−k)(n−1)/(2(n+1)) > 0. Hence the markup screen
   S = (p̄ − pᴺ)/(pᴹ − pᴺ) is well-defined, with S(Nash) = 0 and S(monopoly) = 1.
@@ -42,8 +42,8 @@ against**, and when the collusion they look for can be sustained:
   all firms always act alike. If any such subgame-perfect equilibrium shares the monopoly output,
   a one-period punishment does too. So Theorem 7's threshold is exact among symmetric strategies.
 - **Theorem 9** (`Leancollusion.TargetedCartels`): two to five firms do better by punishing only
-  the cheater. For one or two periods the cheater cuts back and the others expand, and then all
-  return to collusion. This sustains the monopoly output from δ = 9/56, 4/15, 3/8 and 4/9 up,
+  the cheater. For one or two periods the other firms expand sharply and the cheater produces less
+  than they do, and then all return to collusion. This sustains the monopoly output from δ = 9/56, 4/15, 3/8 and 4/9 up,
   for two, three, four and five firms. Symmetric strategies need more in each case.
 - **Theorem 10** (`Leancollusion.TargetedCartels`): five firms thereby reach the limit in
   Theorem 6. So with at least five firms, the monopoly output can be shared equally in a
@@ -174,8 +174,7 @@ git submodule update --init
 - `Leancollusion/EmptyThreats.lean` — Theorem 17.
 - `Leancollusion/FiniteHorizon.lean` — Theorem 18.
 - `Leancollusion/CredibleThreats.lean` — Theorem 19.
-- `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
-  the 9/17 threshold.
+- `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters.
 
 ## References
 
