@@ -11,8 +11,11 @@ detection computationally: they simulate firms (including Q-learning agents),
 compute Nash benchmarks, and calibrate detection screens against those
 benchmarks. Every number in those repos reproduces from seeded scripts.
 
-This repository formalizes the **mathematics those screens are calibrated
-against**, and when the collusion they look for can be sustained:
+This repository formalizes the **linear Cournot model**, one of the markets in
+oligopoly: its equilibrium, the markup screen's scale, and when collusion can be
+sustained. The regulator simulations use a different market, so the theorems do
+not apply to them directly: see the limitations below.
+
 
 - **Theorem 1** (`Leancollusion.CournotNash`): the n-firm linear Cournot game has exactly one
   pure Nash equilibrium, in which every firm produces qᵢ = (a−k)/(b(n+1)). MathEconLib proves
@@ -77,6 +80,9 @@ against**, and when the collusion they look for can be sustained:
 - **Theorem 19** (`Leancollusion.CredibleThreats`): credible threats do need more patience. To share
   the monopoly output in a subgame-perfect equilibrium, two firms need δ ≥ 1/8 and three firms
   need δ ≥ 0.251, above the limits of 1/9 and 1/4 that empty threats reach.
+- **Theorem 20** (`Leancollusion.LimitAttained`): at the limit in Theorem 6 itself, a
+  subgame-perfect equilibrium shares the monopoly output equally iff there are at least five
+  firms. Four firms need δ ≥ 0.3601, above the limit of 9/25.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -91,10 +97,12 @@ redefined here.
 
 Please read this before citing anything in this repository.
 
-1. **These theorems justify the screens' calibration endpoints, not the
-   detection itself.** Theorem 2 proves the markup screen's [0,1] scale is
-   mathematically well-defined with genuinely separated endpoints. It does
-   **not** prove anything about detection rates.
+1. **The regulator simulations are a different game.** Their firms set prices and share customers
+   by a logit rule, and the Nash price is found numerically. At the default settings it equals the
+   Cournot one (40 for two firms, a = 100 and k = 10), but not in general: with k = 20 it is 54,
+   against 46.67 for Cournot. The markup screen's formula is the same, so Theorem 2 shows what its
+   scale means in the Cournot model. No theorem here bounds what it reads in those simulations,
+   or says anything about detection rates.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -108,8 +116,9 @@ Please read this before citing anything in this repository.
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
 4. **The exact subgame-perfect threshold for two to four firms is not found.** Theorems 9 and 19
-   put it between 1/8 and 9/56 for two firms, and between 0.251 and 4/15 for three. For four firms
-   it is between 9/25 and 3/8.
+   put it between 1/8 and 9/56 for two firms, between 0.251 and 4/15 for three, and
+   Theorems 9 and 20 put it between 0.3601 and 3/8 for four. Numerical searches keep finding
+   slightly lower thresholds as punishments get longer.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
    Theorems 6 and 10 sell below cost, possibly at a negative price. Mixed strategies,
@@ -174,7 +183,8 @@ git submodule update --init
 - `Leancollusion/EmptyThreats.lean` — Theorem 17.
 - `Leancollusion/FiniteHorizon.lean` — Theorem 18.
 - `Leancollusion/CredibleThreats.lean` — Theorem 19.
-- `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters.
+- `Leancollusion/LimitAttained.lean` — Theorem 20.
+- `Leancollusion/Examples.lean` — the closed forms at sample parameters.
 
 ## References
 

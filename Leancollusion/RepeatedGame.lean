@@ -33,6 +33,7 @@ the limit superior is the reading that most favours a deviator.
 ## Theorems
 
 * `length_historyAfter`: how long a history is after `t` more periods.
+* `historyAfter_succ`: play from the next history on.
 * `isRepeatedNash`: subgame-perfect equilibria are Nash equilibria.
 * `averagePayoff_le`: a bound on a stream's value from one-period inequalities.
 * `averagePayoff_eq`: the value of a stream that is constant after the first period.
@@ -67,6 +68,13 @@ theorem length_historyAfter (σ : ∀ i, RepeatedStrategy A i) (h : History A) (
   induction t with
   | zero => rfl
   | succ t ih => rw [historyAfter, List.length_cons, ih, Nat.add_assoc]
+
+/-- Play from `h` on is play from the next history on, one period later. -/
+theorem historyAfter_succ (σ : ∀ i, RepeatedStrategy A i) (h : History A) (t : ℕ) :
+    historyAfter σ h (t + 1) = historyAfter σ ((fun i => σ i h) :: h) t := by
+  induction t with
+  | zero => rfl
+  | succ t ih => rw [historyAfter, ih, historyAfter]
 
 /-- The profile played `t` periods after `h`, when play follows `σ`. -/
 def play (σ : ∀ i, RepeatedStrategy A i) (h : History A) (t : ℕ) : ∀ i, A i :=

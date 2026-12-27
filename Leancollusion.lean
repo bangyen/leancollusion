@@ -14,6 +14,7 @@ public import Leancollusion.EveryPeriod
 public import Leancollusion.Examples
 public import Leancollusion.FiniteHorizon
 public import Leancollusion.GrimTrigger
+public import Leancollusion.LimitAttained
 public import Leancollusion.MeasurementError
 public import Leancollusion.MirrorPunishment
 public import Leancollusion.MonopolyGap

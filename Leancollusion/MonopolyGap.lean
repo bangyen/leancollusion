@@ -12,8 +12,12 @@ import Mathlib.Tactic
 # Theorem 2: the monopoly gap and the markup screen
 
 Joint-monopoly output is strictly below Nash output when there are at least two firms, so the
-markup screen in `regulator/screens.py` has a `[0, 1]` scale with separated endpoints. This says
-nothing about how well the screen detects collusion.
+markup screen has a `[0, 1]` scale with separated endpoints. This says nothing about how well the
+screen detects collusion.
+
+`regulator/screens.py` uses the same formula, but for a market where firms set prices and share
+customers by a logit rule. Its Nash price is found numerically and is not the Cournot one, so the
+theorems here are not about that market.
 
 ## Definitions
 
@@ -84,7 +88,7 @@ theorem monopoly_gap (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) :
   lt_of_mul_lt_mul_left (by linarith [price_gap_pos hb hk hn]) hb.le
 
 /-- The markup screen: where a mean price lies between Nash (0) and monopoly (1).
-(`regulator/screens.py` in the regulator repository.) -/
+(The formula is that of `regulator/screens.py` in the regulator repository.) -/
 noncomputable def markupScreen (pbar pN pM : ℝ) : ℝ := (pbar - pN) / (pM - pN)
 
 /-- The screen is 0 at the Nash price. -/

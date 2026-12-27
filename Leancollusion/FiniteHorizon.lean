@@ -89,13 +89,8 @@ theorem finite_isSubgamePerfect_iff [DecidableEq ι] {G : StrategicGame ι A ℝ
           have h1 : play (Function.update σ i fun h' => if h' = h then x else σ i h') h (t + 1) =
               play σ (Function.update (fun j => σ j h) i x :: h) t :=
             (List.cons.inj (hhist (t + 1))).1
-          have h2 : ∀ t, historyAfter σ h (t + 1) = historyAfter σ ((fun j => σ j h) :: h) t := by
-            intro t
-            induction t with
-            | zero => rfl
-            | succ t iht => rw [historyAfter, iht, historyAfter]
           have h3 : play σ h (t + 1) = play σ ((fun j => σ j h) :: h) t :=
-            (List.cons.inj (h2 (t + 1))).1
+            (List.cons.inj (historyAfter_succ σ h (t + 1))).1
           rw [h1, h3, hafter _ t (mem_range.mp ht), hafter _ t (mem_range.mp ht)]
         rw [sum_congr rfl hsame] at hle
         have hfirst : play (Function.update σ i fun h' => if h' = h then x else σ i h') h 0 =

@@ -21,13 +21,13 @@ Close to the limit, the threat must leave a cheater with almost nothing. Then it
 flood the market, and each of them would rather cut back, since collusion cannot repay the loss.
 
 These bounds are not exact. For two firms the threshold is between `1 / 8` and the `9 / 56` of
-Theorem 9, and for three firms between `251 / 1000` and `4 / 15`. For four firms this argument does
-not give more than the limit.
+Theorem 9, and for three firms between `251 / 1000` and `4 / 15`. `Leancollusion.LimitAttained` has
+four firms, which need a longer argument.
 
 ## Theorems
 
 * `exists_harsh_history`: a history where a firm's rivals leave it with little to gain.
-* `punishers_bound`: what the rivals would gain by cutting back is limited by total profit.
+* `punishers_bound`: what the rivals would gain by cutting back is limited by total value.
 * `threat_bound`: a cheater's worst value is small if `δ` is.
 * `two_firms_bound`: two firms need `1 / 8 ≤ δ`.
 * `three_firms_bound`: three firms need `251 / 1000 ≤ δ`.
@@ -41,14 +41,14 @@ open MathEconLib.Competition.Cournot
 
 variable {n : ℕ} {a b k δ : ℝ}
 
-/-- If firm `i`'s worst value is below `(a - k) ^ 2 / b * c`, then after some history its rivals
-produce so much that no quantity earns it that. Here `z` is the rivals' output in units of
-`(a - k) / b`. -/
+/-- If firm `i`'s worst value is below `(a - k) ^ 2 / b * c`, then after some history its value is
+too, and its rivals produce so much that no quantity earns it that. Here `z` is the
+rivals' output in units of `(a - k) / b`. -/
 theorem exists_harsh_history (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ) (i : Fin n) {c : ℝ}
     (hc : (⨅ h, value (game n a b k) δ σ h i) < ((a - k) ^ 2 / b * c : ℝ)) :
-    ∃ h, ∀ y : ℝ, 0 ≤ y →
+    ∃ h, value (game n a b k) δ σ h i < ((a - k) ^ 2 / b * c : ℝ) ∧ ∀ y : ℝ, 0 ≤ y →
       y * (1 - (totalOutput σ h - (σ i h).val) * b / (a - k) - y) < c := by
   have hm : 0 < a - k := sub_pos.mpr hk
   have hu : 0 < (a - k) ^ 2 / b := by positivity
@@ -65,7 +65,8 @@ theorem exists_harsh_history (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 :
     exact EReal.coe_lt_coe_iff.mpr
       (by linarith [mul_lt_mul_of_pos_left hc (sub_pos.mpr hδ1)])
   obtain ⟨h, hh⟩ := iInf_lt_iff.mp hlt
-  refine ⟨h, fun y hy => ?_⟩
+  refine ⟨h, hh.trans_le (EReal.coe_le_coe_iff.mpr ?_), fun y hy => ?_⟩
+  · linarith [mul_le_mul_of_nonneg_left hc.le hδ0]
   have hle := (oneShot_le_value _ hδ0 hσ (fun h => hv ▸ iInf_le _ h) h
     (scaled a b k hb hk.le y hy)).trans_lt hh
   have hle := EReal.coe_lt_coe_iff.mp hle
@@ -82,21 +83,22 @@ theorem exists_harsh_history (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 :
     (lt_of_mul_lt_mul_left (lt_of_add_lt_add_right hle) (sub_pos.mpr hδ1).le) hu.le
 
 /-- After any history, let `l` be firm `i`'s output and `z` its rivals' output, in units of
-`(a - k) / b`. What the rivals would earn if each switched to `y` in turn is limited by total
-profit, today and in the future. -/
+`(a - k) / b`. What the rivals would earn if each switched to `y` in turn is limited by any bound
+on total value. -/
 theorem punishers_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     {σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i}
     (hσ : IsSubgamePerfect (game n a b k) δ σ) (i : Fin n)
-    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) {l z y : ℝ} (hy : 0 ≤ y)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) {l z y B : ℝ} (hy : 0 ≤ y)
+    (hB : ∀ w : Fin n → ℝ, (∀ j, value (game n a b k) δ σ h j = w j) →
+      ∑ j, w j ≤ (a - k) ^ 2 / b * B)
     (hl : l = (σ i h).val * b / (a - k))
     (hz : z = (totalOutput σ h - (σ i h).val) * b / (a - k)) :
-    (1 - δ) * (y * ((n - 1) * (1 - l) - (n - 2) * z - (n - 1) * y)) ≤
-      (1 - δ) * ((l + z) * (1 - (l + z))) + δ * (1 / 4) := by
+    (1 - δ) * (y * ((n - 1) * (1 - l) - (n - 2) * z - (n - 1) * y)) ≤ B := by
   have hm : 0 < a - k := sub_pos.mpr hk
   have hm' := hm.ne'
   have hu : 0 < (a - k) ^ 2 / b := by positivity
   choose w hw using fun j => exists_real_value hb hδ0 hδ1 hσ h j
-  have hsum := sum_value_le hb hδ0 hδ1 (fun g => monopoly_optimal hb (totalOutput σ g)) h hw
+  have hsum := hB w hw
   have hw0 : ∀ j, 0 ≤ w j := fun j =>
     EReal.coe_le_coe_iff.mp (hw j ▸ value_nonneg hδ0 hδ1 hσ h j)
   set s := scaled a b k hb hk.le y hy with hs
@@ -135,18 +137,7 @@ theorem punishers_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ <
     rw [hQ, hq, hs']
     field_simp
     ring
-  have htotal : totalOutput σ h * (a - b * totalOutput σ h - k) =
-      (a - k) ^ 2 / b * ((l + z) * (1 - (l + z))) := by
-    rw [hQ]
-    field_simp
-    ring
-  have hmono : monopolyQuantity a b k * (a - b * monopolyQuantity a b k - k) =
-      (a - k) ^ 2 / b * (1 / 4) := by
-    unfold monopolyQuantity
-    field_simp
-    ring
   rw [hrivals] at hrest
-  rw [htotal, hmono] at hsum
   refine le_of_mul_le_mul_left ?_ hu
   linarith
 
@@ -184,7 +175,7 @@ theorem two_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ <
   have hlt := not_le.mp hlt
   have hlim := leastDiscount_le_of_isRepeatedNash hb hk two_pos hδ0 hδ1 hσ.isRepeatedNash hplay
   norm_num [leastDiscount] at hlim
-  obtain ⟨h, hh⟩ := exists_harsh_history (c := 1 / 64) hb hk hδ0 hδ1 hσ 0
+  obtain ⟨h, -, hh⟩ := exists_harsh_history (c := 1 / 64) hb hk hδ0 hδ1 hσ 0
     (threat_bound hb hk (by linarith) hδ1 hσ hplay 0 (by push_cast; linarith))
   obtain ⟨l, hl⟩ : ∃ l, l = (σ 0 h).val * b / (a - k) := ⟨_, rfl⟩
   obtain ⟨z, hz⟩ : ∃ z, z = (totalOutput σ h - (σ 0 h).val) * b / (a - k) := ⟨_, rfl⟩
@@ -195,7 +186,11 @@ theorem two_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ <
     by_contra hz'
     have := hh ((1 - z) / 2) (by linarith)
     nlinarith
-  have hbound := fun y hy => punishers_bound (y := y) hb hk hδ0 hδ1 hσ 0 h hy hl hz
+  have hx : l + z = totalOutput σ h * b / (a - k) := by
+    rw [hl, hz]
+    ring
+  have hbound := fun y hy => punishers_bound (y := y) hb hk hδ0 hδ1 hσ 0 h hy
+    (fun _ hw => total_value_le hb hk hδ0 hδ1 h hx hw) hl hz
   push_cast at hbound
   rcases le_total l 1 with hl1 | hl1
   · have := hbound ((1 - l) / 2) (by linarith)
@@ -216,7 +211,7 @@ theorem three_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ
   have hlt := not_le.mp hlt
   have hlim := leastDiscount_le_of_isRepeatedNash hb hk three_pos hδ0 hδ1 hσ.isRepeatedNash hplay
   norm_num [leastDiscount] at hlim
-  obtain ⟨h, hh⟩ := exists_harsh_history (c := 1 / 1600) hb hk hδ0 hδ1 hσ 0
+  obtain ⟨h, -, hh⟩ := exists_harsh_history (c := 1 / 1600) hb hk hδ0 hδ1 hσ 0
     (threat_bound hb hk (by linarith) hδ1 hσ hplay 0 (by push_cast; linarith))
   obtain ⟨l, hl⟩ : ∃ l, l = (σ 0 h).val * b / (a - k) := ⟨_, rfl⟩
   obtain ⟨z, hz⟩ : ∃ z, z = (totalOutput σ h - (σ 0 h).val) * b / (a - k) := ⟨_, rfl⟩
@@ -226,7 +221,11 @@ theorem three_firms_bound (hb : 0 < b) (hk : k < a) (hδ0 : 0 ≤ δ) (hδ1 : δ
     by_contra hz'
     have := hh ((1 - z) / 2) (by linarith)
     nlinarith
-  have hbound := fun y hy => punishers_bound (y := y) hb hk hδ0 hδ1 hσ 0 h hy hl hz
+  have hx : l + z = totalOutput σ h * b / (a - k) := by
+    rw [hl, hz]
+    ring
+  have hbound := fun y hy => punishers_bound (y := y) hb hk hδ0 hδ1 hσ 0 h hy
+    (fun _ hw => total_value_le hb hk hδ0 hδ1 h hx hw) hl hz
   push_cast at hbound
   rcases le_total (l + z / 2) 1 with hl1 | hl1
   · have := hbound ((1 - l - z / 2) / 2) (by linarith)

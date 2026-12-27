@@ -89,6 +89,8 @@ finite_isSubgamePerfect_iff
 finite_cournot
 two_firms_bound
 three_firms_bound
+four_firms_bound
+limit_attained_iff
 "
 
 tmpdir="$(mktemp -d)"
