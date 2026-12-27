@@ -126,13 +126,13 @@ stated otherwise there are at least two firms and all strategies are pure.
   2(m−1)/((m+o−1)(o+2)). If even one firm stays out, that is below 2/3, however large the cartel.
   The members earn more than at the Nash equilibrium iff m > (o+1)², so a cartel needs at least
   five members to gain when one firm stays out.
-- **Theorem 29** (`Leancollusion.PartialCartelStable`): grim trigger sustains that cartel, with equal
-  shares for its m ≥ 2 members, in a subgame-perfect equilibrium iff m > (o+1)² and
-  δ ≥ (m−1)(n+1)²/((m−1)(n+1)² + 4m(m−(o+1)²)). With no outsiders this is δ\*.
-- **Theorem 30** (`Leancollusion.CartelScreenCap`): the m members may agree on another quantity below
-  Nash, which the o outsiders know and respond to. Grim trigger sustains it iff the screen reads at
-  most 8δm(m−o−1)/((n−1)((1−δ)(n+1)² + 4δm(o+1))). For 0 < δ < 1 some such agreement exists, and
-  gives every firm more than the Nash profit, iff m > o+1. The reading is always below
+- **Theorem 29** (`Leancollusion.PartialCartelStable`): grim trigger sustains that cartel, with
+  equal shares for its m ≥ 2 members, in a subgame-perfect equilibrium iff m > (o+1)² and δ ≥
+  (m−1)(n+1)²/((m−1)(n+1)² + 4m(m−(o+1)²)). With no outsiders this is δ\*.
+- **Theorem 30** (`Leancollusion.CartelScreenCap`): the m members may agree on another quantity
+  below Nash, which the o outsiders know and respond to. Grim trigger sustains it iff the screen
+  reads at most 8δm(m−o−1)/((n−1)((1−δ)(n+1)² + 4δm(o+1))). For 0 < δ < 1 some such agreement
+  exists, and gives every firm more than the Nash profit, iff m > o+1. The reading is always below
   2(m−o−1)/((n−1)(o+1)), however patient the members are. Theorem 5 is the case o = 0.
 - **Theorem 31** (`Leancollusion.Enforcement`): suppose that an authority finds the cartel with
   probability ρ in each period, fines each firm F and ends the agreement. No single firm gains by
@@ -142,6 +142,14 @@ stated otherwise there are at least two firms and all strategies are pure.
 - **Theorem 32** (`Leancollusion.CartelMembership`): in Theorem 28, each outsider earns as much as
   the whole cartel. A member with an equal share would earn more by leaving, once the others have
   adjusted, iff there are more than two firms in the market.
+- **Theorem 33** (`Leancollusion.HiddenCollusion`): at a screen reading of s, the firms together
+  gain s(2−s) times what full collusion would add to their Nash profits. So a cartel that keeps the
+  reading at one half still gets three quarters. Under grim trigger, firms can choose any reading up
+  to the bound in Theorem 5. For any δ > 0 and any positive threshold, some agreement that gives
+  every firm more than the Nash profit stays below that threshold.
+- **Theorem 34** (`Leancollusion.Leniency`): in Theorem 31, suppose that a firm that departs also
+  reports the cartel and is spared the fine. Then collusion lasts iff
+  δ(1−ρ) ≥ δ\* + ρF/(πᴰ−πᴺ). This works like a fine 1/(δ(1−ρ)) times as high without leniency.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -156,14 +164,14 @@ redefined here.
 
 Please read this before citing anything in this repository.
 
-1. **The regulator simulations are a different game.** Their firms set prices and share customers
-   by a logit rule, and the Nash price is found numerically. At the default settings it equals the
+1. **The regulator simulations are a different game.** Their firms set prices and share customers by
+   a logit rule, and the Nash price is found numerically. At the default settings it equals the
    Cournot one (40 for two firms, a = 100 and k = 10), but not in general: with k = 20 it is 54,
    against 46.67 for Cournot. The markup screen's formula is the same, so Theorem 2 shows what its
-   scale means in the Cournot model. No theorem here bounds what it reads in those simulations,
-   or says anything about detection rates. In Theorem 31 the chance of detection is given and does
-   not come from a screen. Theorem 16 has firms that set prices, but there all customers go to the
-   cheapest, so it does not apply either.
+   scale means in the Cournot model. No theorem here bounds what it reads in those simulations, or
+   says anything about detection rates. In Theorem 31 the chance of detection is given and does not
+   come from a screen. In Theorem 33 the authority's threshold is given. Theorem 16 has firms that
+   set prices, but there all customers go to the cheapest, so it does not apply either.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -191,11 +199,11 @@ Please read this before citing anything in this repository.
    produce a lot, and values in the repeated game are extended reals. The punishments in Theorems
    6, 10, 11, 17 and 21, and those in Theorems 7 and 9 with four or five firms, sell below cost,
    possibly at a negative price.
-6. **Imperfect information is only sketched.** In Theorem 22 the strategies react late, but the
-   game has public histories. Theorems 24, 26 and 31 say when one firm's best plan is to keep to the
-   agreement. The game with alarms is not formalized, and firms are assumed not to learn from
-   their own profits. Theorem 23 is about a single period, and Theorem 25 about one draw for the
-   whole game and threats that need not be credible.
+6. **Imperfect information is only sketched.** In Theorem 22 the strategies react late, but the game
+   has public histories. Theorems 24, 26, 31 and 34 say when one firm's best plan is to keep to the
+   agreement. The game with alarms is not formalized, and firms are assumed not to learn from their
+   own profits. Theorem 23 is about a single period, and Theorem 25 about one draw for the whole
+   game and threats that need not be credible.
 7. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that every
    declaration uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -205,7 +213,7 @@ The code follows MathEconLib's
 [design](https://github.com/matheconlib/matheconlib/blob/main/DESIGN.md) and
 [contributing](https://github.com/matheconlib/matheconlib/blob/main/CONTRIBUTING.md) guides where
 they apply to a separate project. Every equilibrium notion is an instance of its `IsNash` or
-`EquilibriumProblem`. Theorems 24, 26 and 31 are about one firm's best plan and use neither.
+`EquilibriumProblem`. Theorems 24, 26, 31 and 34 are about one firm's best plan and use neither.
 Declarations live in the `Leancollusion` namespace, not in `MathEconLib`.
 
 Files that build on a paper say which parts of it they cover. The trigger-strategy,
@@ -295,6 +303,8 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/CartelScreenCap.lean` — Theorem 30.
 - `Leancollusion/Enforcement.lean` — Theorem 31.
 - `Leancollusion/CartelMembership.lean` — Theorem 32.
+- `Leancollusion/HiddenCollusion.lean` — Theorem 33.
+- `Leancollusion/Leniency.lean` — Theorem 34.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.
@@ -314,6 +324,9 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - Michael Kent Block, Frederick Carl Nold and Joseph Gregory Sidak (1981), "The Deterrent Effect of
   Antitrust Enforcement", *Journal of Political Economy* 89(3), 429–445.
   [DOI](https://doi.org/10.1086/260979)
+- Massimo Motta and Michele Polo (2003), "Leniency Programs and Cartel Prosecution", *International
+  Journal of Industrial Organization* 21(3), 347–379.
+  [DOI](https://doi.org/10.1016/S0167-7187(02)00057-7)
 - Stephen W. Salant, Sheldon Switzer and Robert J. Reynolds (1983), "Losses from Horizontal Merger:
   The Effects of an Exogenous Change in Industry Structure on Cournot-Nash Equilibrium", *Quarterly
   Journal of Economics* 98(2), 185–199. [DOI](https://doi.org/10.2307/1885620)

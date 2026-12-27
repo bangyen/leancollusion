@@ -18,7 +18,9 @@ public import Leancollusion.Enforcement
 public import Leancollusion.EveryPeriod
 public import Leancollusion.FiniteHorizon
 public import Leancollusion.GrimTrigger
+public import Leancollusion.HiddenCollusion
 public import Leancollusion.JointDeviations
+public import Leancollusion.Leniency
 public import Leancollusion.LimitAttained
 public import Leancollusion.Lottery
 public import Leancollusion.MeasurementError
