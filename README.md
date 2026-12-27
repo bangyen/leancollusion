@@ -94,8 +94,12 @@ not apply to them directly: see the limitations below.
 - **Theorem 24** (`Leancollusion.NoisyDetection`): if firms only see an alarm, with false alarms of
   probability α and detection of probability β, then under grim trigger no firm gains by cheating
   iff δ ≥ (n+1)²/((1−α)(n+1)² + 4n(β−α)). With enough noise no δ < 1 is patient enough.
-- **Theorem 25** (`Leancollusion.RandomPunishments`): letting punishments depend on a random draw
-  does not lower the limit in Theorem 17.
+- **Theorem 25** (`Leancollusion.RandomPunishments`): randomizing does not lower the limit in
+  Theorem 17, whether it is while colluding or after a departure. This holds for draws with
+  finitely many outcomes, and however the firms split the monopoly profit.
+- **Theorem 26** (`Leancollusion.PriceWars`): with noisy detection and price wars of T periods, no
+  firm gains by cheating iff (n+1)²(1 − δ(1 − α(1−δᵀ))) ≤ 4nδ(β−α)(1−δᵀ). A longer price war
+  lowers the value of colluding, since false alarms cost more.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -134,9 +138,10 @@ Please read this before citing anything in this repository.
    0.1569, 0.2558 and 0.3607. Each longer punishment helped slightly, and no closed form was found.
 5. **The model is simple.** Prices are not truncated at zero, so profits are unbounded below when
    rivals produce a lot, and values in the repeated game are extended reals. The punishments in
-   Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22
-   and 24 have imperfect monitoring, with a delay or with noise, but only under grim trigger.
-   Theorems 23 and 25 have random choices, but not firms that randomize while they collude.
+   Theorems 6 and 10 sell below cost, possibly at a negative price. Theorems 22, 24
+   and 26 have imperfect monitoring, with a delay or an alarm, and punish by returning to the
+   Nash equilibrium. Theorems 23 and 25 have random choices with finitely many outcomes, and
+   Theorem 25 does not need threats to be credible.
 6. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
    use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -204,6 +209,8 @@ git submodule update --init
 - `Leancollusion/Randomizing.lean` — Theorem 23.
 - `Leancollusion/NoisyDetection.lean` — Theorem 24.
 - `Leancollusion/RandomPunishments.lean` — Theorem 25.
+- `Leancollusion/TemporaryPunishment.lean` — values when an alarm starts a punishment that ends.
+- `Leancollusion/PriceWars.lean` — Theorem 26.
 - `Leancollusion/Examples.lean` — the closed forms at sample parameters.
 
 ## References

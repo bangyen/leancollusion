@@ -20,8 +20,8 @@ do no better than the Nash profit. So its plan is a sequence of actions, and its
 a weighted sum. With perfect detection, `α = 0` and `β = 1`, the threshold is the one of Theorem 4.
 False alarms and missed departures raise it, and with enough noise no `δ < 1` is patient enough.
 
-This looks at one cheater at a time, and only at punishments that last forever. Shorter ones waste
-less after a false alarm and may do better, as in Green and Porter.
+This looks at one cheater at a time, and only at punishments that last forever. For shorter
+ones see `Leancollusion.PriceWars`.
 
 ## Definitions
 

@@ -99,7 +99,12 @@ slow_detection_iff
 lottery_isNash_iff
 noisy_iff
 noisy_collusion_iff
+leastDiscount_le_of_isRandomNash
 random_collusion_iff
+tendsto_horizonValue
+temporary_iff
+price_war_iff
+temporaryValue_antitone
 two_firms_longer_punishment
 "
 

@@ -25,6 +25,7 @@ public import Leancollusion.OneShot
 public import Leancollusion.OptimalPunishment
 public import Leancollusion.PartialCollusion
 public import Leancollusion.Payoffs
+public import Leancollusion.PriceWars
 public import Leancollusion.RandomPunishments
 public import Leancollusion.Randomizing
 public import Leancollusion.RepeatedCollusion
@@ -39,6 +40,7 @@ public import Leancollusion.SustainableOutputs
 public import Leancollusion.SymmetricPunishment
 public import Leancollusion.TargetedCartels
 public import Leancollusion.TargetedPunishment
+public import Leancollusion.TemporaryPunishment
 public import Leancollusion.TotalOutput
 public import Leancollusion.TwoPeriodPunishment
 public import Leancollusion.UnequalCosts
