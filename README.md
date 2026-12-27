@@ -134,6 +134,14 @@ stated otherwise there are at least two firms and all strategies are pure.
   most 8δm(m−o−1)/((n−1)((1−δ)(n+1)² + 4δm(o+1))). For 0 < δ < 1 some such agreement exists, and
   gives every firm more than the Nash profit, iff m > o+1. The reading is always below
   2(m−o−1)/((n−1)(o+1)), however patient the members are. Theorem 5 is the case o = 0.
+- **Theorem 31** (`Leancollusion.Enforcement`): suppose that an authority finds the cartel with
+  probability ρ in each period, fines each firm F and ends the agreement. No single firm gains by
+  leaving the monopoly output iff δ(1−ρ)(1 − ρF/(πᴰ−πᴺ)) ≥ δ\*, where πᴰ is the profit from the best
+  cheating and πᴺ the Nash profit. Without fines, detection works like impatience. If the expected
+  fine ρF is at least what colluding adds to a firm's profit, no δ < 1 is patient enough.
+- **Theorem 32** (`Leancollusion.CartelMembership`): in Theorem 28, each outsider earns as much as
+  the whole cartel. A member with an equal share would earn more by leaving, once the others have
+  adjusted, iff there are more than two firms in the market.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -153,8 +161,9 @@ Please read this before citing anything in this repository.
    Cournot one (40 for two firms, a = 100 and k = 10), but not in general: with k = 20 it is 54,
    against 46.67 for Cournot. The markup screen's formula is the same, so Theorem 2 shows what its
    scale means in the Cournot model. No theorem here bounds what it reads in those simulations,
-   or says anything about detection rates. Theorem 16 has firms that set prices, but there all
-   customers go to the cheapest, so it does not apply either.
+   or says anything about detection rates. In Theorem 31 the chance of detection is given and does
+   not come from a screen. Theorem 16 has firms that set prices, but there all customers go to the
+   cheapest, so it does not apply either.
 2. **The empirical detection findings are out of scope.** Statements like
    "the markup screen detects 100% of cartels with 25% false positives on
    myopic learners" are about *learned price trajectories from Q-learning
@@ -183,7 +192,7 @@ Please read this before citing anything in this repository.
    6, 10, 11, 17 and 21, and those in Theorems 7 and 9 with four or five firms, sell below cost,
    possibly at a negative price.
 6. **Imperfect information is only sketched.** In Theorem 22 the strategies react late, but the
-   game has public histories. Theorems 24 and 26 say when one firm's best plan is to keep to the
+   game has public histories. Theorems 24, 26 and 31 say when one firm's best plan is to keep to the
    agreement. The game with alarms is not formalized, and firms are assumed not to learn from
    their own profits. Theorem 23 is about a single period, and Theorem 25 about one draw for the
    whole game and threats that need not be credible.
@@ -196,7 +205,7 @@ The code follows MathEconLib's
 [design](https://github.com/matheconlib/matheconlib/blob/main/DESIGN.md) and
 [contributing](https://github.com/matheconlib/matheconlib/blob/main/CONTRIBUTING.md) guides where
 they apply to a separate project. Every equilibrium notion is an instance of its `IsNash` or
-`EquilibriumProblem`. Theorems 24 and 26 are about one firm's best plan and use neither.
+`EquilibriumProblem`. Theorems 24, 26 and 31 are about one firm's best plan and use neither.
 Declarations live in the `Leancollusion` namespace, not in `MathEconLib`.
 
 Files that build on a paper say which parts of it they cover. The trigger-strategy,
@@ -284,6 +293,8 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/CartelAgreement.lean` — agreements that outsiders respond to.
 - `Leancollusion/PartialCartelStable.lean` — Theorem 29.
 - `Leancollusion/CartelScreenCap.lean` — Theorem 30.
+- `Leancollusion/Enforcement.lean` — Theorem 31.
+- `Leancollusion/CartelMembership.lean` — Theorem 32.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.
@@ -300,6 +311,9 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
   905–922. [DOI](https://doi.org/10.2307/1912660)
 - Edward J. Green and Robert H. Porter (1984), "Noncooperative Collusion under Imperfect Price
   Information", *Econometrica* 52(1), 87–100. [DOI](https://doi.org/10.2307/1911462)
+- Michael Kent Block, Frederick Carl Nold and Joseph Gregory Sidak (1981), "The Deterrent Effect of
+  Antitrust Enforcement", *Journal of Political Economy* 89(3), 429–445.
+  [DOI](https://doi.org/10.1086/260979)
 - Stephen W. Salant, Sheldon Switzer and Robert J. Reynolds (1983), "Losses from Horizontal Merger:
   The Effects of an Exogenous Change in Industry Structure on Cournot-Nash Equilibrium", *Quarterly
   Journal of Economics* 98(2), 185–199. [DOI](https://doi.org/10.2307/1885620)

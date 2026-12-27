@@ -1,0 +1,51 @@
+/-
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
+-/
+module
+
+public import Leancollusion
+import Mathlib.Tactic
+
+/-!
+# An authority that looks for cartels
+
+Theorem 31 for two firms with `δ = 9 / 10` that are found with probability `1 / 5` in each period.
+Each earns 900 per period at the Nash equilibrium and 1012.5 by colluding.
+-/
+
+@[expose] public section
+
+namespace LeancollusionExamples
+
+open Leancollusion MathEconLib.Competition.Cournot
+
+/-- Theorem 31: without fines, they still collude. -/
+example (i : Fin 2) (x : ℕ → {q : ℝ // 0 ≤ q}) :
+    averagePayoff (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 0 i x) ≤
+      averagePayoff (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 0 i
+        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
+  (enforced_collusion_no_fine (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) i).2 (by norm_num [criticalDiscount]) x
+
+/-- Theorem 31: a fine of 500 for each firm deters them. -/
+example (i : Fin 2) :
+    ¬ ∀ x, averagePayoff (9 / 10)
+        (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 500 i x) ≤
+      averagePayoff (9 / 10) (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 500 i
+        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) := by
+  rw [enforced_collusion_iff (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)]
+  norm_num [criticalDiscount, deviationProfit, nashProfit]
+
+/-- Theorem 31: a fine of 562.5 deters them however patient they are. -/
+example (i : Fin 2) (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
+    ¬ ∀ x, averagePayoff δ
+        (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 562.5 i x) ≤
+      averagePayoff δ (enforcedPayoff 2 100 1 10 (by norm_num) (by norm_num) (1 / 5) 562.5 i
+        fun _ => collusiveProfile 2 100 1 10 (by norm_num) (by norm_num) i) :=
+  fine_deters (by norm_num) (by norm_num) le_rfl hδ0 hδ1 (by norm_num) (by norm_num) i
+    (by norm_num [collusiveProfit, nashProfit])
+
+end LeancollusionExamples

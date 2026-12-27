@@ -5,6 +5,7 @@ Authors: Bangyen Pham
 -/
 module
 
+public import LeancollusionExamples.Fines
 public import LeancollusionExamples.OnePeriod
 public import LeancollusionExamples.PartialCartels
 public import LeancollusionExamples.Repeated

@@ -8,11 +8,13 @@ module
 public import Leancollusion.Basic
 public import Leancollusion.Bertrand
 public import Leancollusion.CartelAgreement
+public import Leancollusion.CartelMembership
 public import Leancollusion.CartelScreenCap
 public import Leancollusion.CournotNash
 public import Leancollusion.CredibleThreats
 public import Leancollusion.DiscountedValue
 public import Leancollusion.EmptyThreats
+public import Leancollusion.Enforcement
 public import Leancollusion.EveryPeriod
 public import Leancollusion.FiniteHorizon
 public import Leancollusion.GrimTrigger

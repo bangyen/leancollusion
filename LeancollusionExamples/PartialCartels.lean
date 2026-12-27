@@ -12,7 +12,7 @@ import Mathlib.Tactic
 # Cartels that some firms do not join
 
 Theorems 28 to 30 for a market of six firms, where all but the last form a cartel, and for one of
-four firms.
+four firms. Theorem 32 for three firms.
 
 ## Definitions
 
@@ -79,5 +79,16 @@ example : maxCartelScreen 5 1 (9 / 10) = 216 / 409 ∧
 
 /-- Theorem 4: the threshold when all six firms collude. -/
 example : criticalDiscount 6 = 49 / 73 := by norm_num [criticalDiscount]
+
+/-- Theorem 32: if three firms share the monopoly output equally, each would earn more by leaving
+the other two to collude without it. -/
+example (q r : Fin 3 → {q : ℝ // 0 ≤ q})
+    (hq : IsCartelEquilibrium 3 100 1 10 Finset.univ q) (hshare : (q 0).val = 15)
+    (hr : IsCartelEquilibrium 3 100 1 10 (Finset.univ.erase 0) r) :
+    (game 3 100 1 10).payoff 0 q < (game 3 100 1 10).payoff 0 r := by
+  refine (leaving_pays_iff (o := 0) (by norm_num) (by norm_num) (by decide) (by decide)
+    (Finset.mem_univ 0) hq ?_ hr).2 (by norm_num)
+  rw [hshare, Finset.card_univ, Fintype.card_fin]
+  norm_num [cartelQuantity, symmetricQuantity]
 
 end LeancollusionExamples

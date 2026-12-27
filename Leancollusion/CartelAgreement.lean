@@ -25,7 +25,8 @@ The number of members is `C.card`, and `o` is the number of outsiders, which may
 
 ## Theorems
 
-* `agreement_member`, `agreement_outsider`: what each kind of firm produces.
+* `agreement_member`: what each member produces.
+* `agreement_outsider`: what each outsider produces.
 * `outsiderReply_eq`: the response, relative to the Nash quantity.
 * `lt_outsiderReply`: the outsiders produce more than at the Nash equilibrium.
 * `agreement_total`: total output leaves a margin of `b * outsiderReply`.
