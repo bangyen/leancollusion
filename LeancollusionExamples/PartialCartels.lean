@@ -11,7 +11,7 @@ import Mathlib.Tactic
 /-!
 # Cartels that some firms do not join
 
-Theorems 28 and 29 for a market of six firms, where all but the last form a cartel, and for one of
+Theorems 28 to 30 for a market of six firms, where all but the last form a cartel, and for one of
 four firms.
 
 ## Definitions
@@ -53,11 +53,29 @@ example (q : Fin 4 → {q : ℝ // 0 ≤ q}) (hq : IsCartelEquilibrium 4 100 1 1
 firms together would only need `49 / 73`. -/
 example (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     IsSubgamePerfect (game 6 100 1 10) δ
-        (grimTrigger (cartelProfile firstFive 1 100 1 10 (by norm_num) (by norm_num))
+        (grimTrigger (agreementProfile firstFive 1 100 1 10
+            (cartelShare 5 1 100 1 10 (by norm_num) (by norm_num)))
           (symmetricProfile 6 100 1 10 (by norm_num) (by norm_num))) ↔ 49 / 54 ≤ δ := by
-  rw [partialCartel_isSubgamePerfect_iff (by norm_num) (by norm_num) (by decide) (by decide) hδ0
-    hδ1, show firstFive.card = 5 from rfl]
+  refine (cartel_isSubgamePerfect_iff (C := firstFive) (by norm_num) (by norm_num) (by decide)
+    (by decide) hδ0 hδ1).trans ?_
+  rw [show firstFive.card = 5 from rfl]
   norm_num [cartelDiscount]
+
+/-- Theorem 30: three firms out of four can sustain some agreement, however impatient they are,
+although the cartel in Theorem 28 would not pay. -/
+example (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ < 1) : ∃ x : {q : ℝ // 0 ≤ q},
+    x.val < symmetricQuantity 4 100 1 10 ∧ IsSubgamePerfect (game 4 100 1 10) δ
+      (grimTrigger (agreementProfile {0, 1, 2} 1 100 1 10 x)
+        (symmetricProfile 4 100 1 10 (by norm_num) (by norm_num))) :=
+  (exists_agreement_iff (by norm_num) (by norm_num) (by decide) (by decide) hδ0 hδ1).2 (by decide)
+
+/-- Theorem 30: with `δ = 9 / 10`, five firms out of six can bring the screen to `216 / 409`. It
+always reads less than `3 / 5`. -/
+example : maxCartelScreen 5 1 (9 / 10) = 216 / 409 ∧
+    ∀ δ : ℝ, 0 ≤ δ → δ < 1 → maxCartelScreen 5 1 δ < 3 / 5 := by
+  refine ⟨by norm_num [maxCartelScreen], fun δ hδ0 hδ1 => ?_⟩
+  refine (maxCartelScreen_lt (by norm_num) hδ0 hδ1).trans_eq ?_
+  norm_num
 
 /-- Theorem 4: the threshold when all six firms collude. -/
 example : criticalDiscount 6 = 49 / 73 := by norm_num [criticalDiscount]

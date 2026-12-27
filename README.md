@@ -75,8 +75,9 @@ stated otherwise there are at least two firms and all strategies are pure.
   correctly, underestimated costs look like collusion.
 - **Theorem 15** (`Leancollusion.UnequalCosts`): with a different marginal cost for each firm, the
   Cournot game still has exactly one pure Nash equilibrium, even if some firms are too inefficient
-  to produce. When every firm produces, its price depends only on the average cost, so a screen that uses the average cost reads 0 there. The
-  monopoly end of the scale is not covered: a joint monopoly would use only the cheapest firm.
+  to produce. When every firm produces, its price depends only on the average cost, so a screen that
+  uses the average cost reads 0 there. The monopoly end of the scale is not covered: a joint
+  monopoly would use only the cheapest firm.
 - **Theorem 16** (`Leancollusion.Bertrand`): when firms sell identical goods, compete in prices and
   the cheapest get all customers, a price that all firms name in every period is sustainable or
   not regardless of its level. Any such price above cost, up to the monopoly price, is part of a
@@ -121,13 +122,18 @@ stated otherwise there are at least two firms and all strategies are pure.
   punishers alike, that do as well up to any ε. The converse is proved for paths that start
   exactly at the worst value, and not only within ε of it.
 - **Theorem 28** (`Leancollusion.PartialCartel`): suppose that m firms choose their outputs together
-  and the o others each respond alone, in a single period. The screen then reads
+  and the o others each choose alone, at the same time, in a single period. The screen then reads
   2(m−1)/((m+o−1)(o+2)). If even one firm stays out, that is below 2/3, however large the cartel.
   The members earn more than at the Nash equilibrium iff m > (o+1)², so a cartel needs at least
   five members to gain when one firm stays out.
 - **Theorem 29** (`Leancollusion.PartialCartelStable`): grim trigger sustains that cartel, with equal
   shares for its m ≥ 2 members, in a subgame-perfect equilibrium iff m > (o+1)² and
-  δ ≥ (m−1)²(n+1)²/((m+1)²(n+1)² − 4m²(o+2)²). With no outsiders this is δ\*.
+  δ ≥ (m−1)(n+1)²/((m−1)(n+1)² + 4m(m−(o+1)²)). With no outsiders this is δ\*.
+- **Theorem 30** (`Leancollusion.CartelScreenCap`): the m members may agree on another quantity below
+  Nash, which the o outsiders know and respond to. Grim trigger sustains it iff the screen reads at
+  most 8δm(m−o−1)/((n−1)((1−δ)(n+1)² + 4δm(o+1))). For 0 < δ < 1 some such agreement exists, and
+  gives every firm more than the Nash profit, iff m > o+1. The reading is always below
+  2(m−o−1)/((n−1)(o+1)), however patient the members are. Theorem 5 is the case o = 0.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -155,13 +161,14 @@ Please read this before citing anything in this repository.
    dynamics* in the regulator simulations. No formalization of those
    dynamics exists here, and none is planned. Do not read this repository
    as a "Lean-proven collusion detector."
-3. **The repeated-game results have limits.** Theorems 4 and 5 only consider grim trigger with
-   Nash reversion, and Theorem 5 only agreements where every firm produces the same quantity.
+3. **The repeated-game results have limits.** Theorems 4, 5, 29 and 30 only consider grim trigger
+   with Nash reversion. Theorem 5 only covers agreements where every firm produces the same
+   quantity, and Theorem 30 those where every member does.
    Theorem 12 allows any pure strategies, but it is about equilibrium play. Firms that are still
    learning, like the Q-learning agents in the simulations, need not obey it. The caps on the
    screen do **not** say that a low reading means no collusion, or that a high one proves
    it: real demand and costs are not known exactly, and Theorem 14 shows how much that matters.
-   Theorem 28 shows that a cartel can read well below 1 just because some firms stay out.
+   Theorems 28 and 30 show that a cartel can read well below 1 just because some firms stay out.
 4. **The subgame-perfect threshold for two to four firms is only known to within one percent.** It
    is proved to be between 5/32 and 11/70 for two firms, between 0.254 and 0.256 for three, and
    between 0.3601 and 0.361 for four. Numerically it is about 0.156944, 0.25583 and 0.36065.
@@ -274,7 +281,9 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/PriceWars.lean` — Theorem 26.
 - `Leancollusion/JointDeviations.lean` — when several firms move together.
 - `Leancollusion/PartialCartel.lean` — Theorem 28.
+- `Leancollusion/CartelAgreement.lean` — agreements that outsiders respond to.
 - `Leancollusion/PartialCartelStable.lean` — Theorem 29.
+- `Leancollusion/CartelScreenCap.lean` — Theorem 30.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.
 - `tools/` — the axiom check and the numerical search.
 - `scripts/` — the style checks, a submodule.
