@@ -24,6 +24,16 @@ payoff_ordering
 incentiveConstraint_iff
 criticalDiscount_eq
 grimTrigger_sustainability
+averagePayoff_le
+averagePayoff_eq
+tendsto_averagePayoff
+value_grimTrigger
+grimTrigger_isSubgamePerfect
+constraint_of_isSubgamePerfect
+payoff_le
+tendsto_value
+collusion_isSubgamePerfect_iff
+collusion_value
 "
 
 tmpdir="$(mktemp -d)"

@@ -41,13 +41,8 @@ where `π^C` is a firm's collusive profit per period, `π^D` its best one-period
 * `criticalDiscount_eq`: the Cournot payoffs give the threshold.
 * `grimTrigger_sustainability`: the threshold for the Cournot game.
 
-## What is not proved
-
-This is a statement about stage-game payoffs. There are no histories, strategies or continuation
-values here, and so no theorem that grim trigger is a subgame-perfect equilibrium of the repeated
-Cournot game. That needs a repeated game with infinite action sets, since quantities are any
-nonnegative reals. Profits are then unbounded below, so the usual proof of the one-shot deviation
-principle, which bounds the tail of the payoffs, does not apply directly.
+This file is only about stage-game payoffs. `Leancollusion.SubgamePerfect` shows that the same
+threshold decides whether grim trigger is a subgame-perfect equilibrium of the repeated game.
 
 ## References
 
@@ -178,9 +173,8 @@ def GrimTriggerConstraint (n : ℕ) (a b k : ℝ) (hb : 0 < b) (hk : k ≤ a) (�
       (game n a b k).payoff i (collusiveProfile n a b k hb hk)
 
 /-- **Theorem 3:** for `δ ≤ 1`, the grim-trigger incentive constraint for sharing the
-joint-monopoly output holds iff `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. This does not itself show
-that grim trigger is a subgame-perfect equilibrium; see the top of this file.
-(Friedman 1971; Tirole 1988, Ch. 6.) -/
+joint-monopoly output holds iff `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. The repeated game is in
+`Leancollusion.SubgamePerfect`. (Friedman 1971; Tirole 1988, Ch. 6.) -/
 theorem grimTrigger_sustainability (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n) (hδ : δ ≤ 1) :
     GrimTriggerConstraint n a b k hb hk.le δ ↔ criticalDiscount n ≤ δ := by
   have hord := payoff_ordering hb hk hn

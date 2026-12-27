@@ -6,7 +6,7 @@ Authors: Bangyen Pham
 module
 
 import Leancollusion.CournotNash
-import Leancollusion.RepeatedCollusion
+import Leancollusion.SubgamePerfect
 import Mathlib.Tactic
 
 /-!
@@ -50,6 +50,22 @@ example : GrimTriggerConstraint 2 100 1 10 (by norm_num) (by norm_num) (3 / 5) :
 
 example : ¬ GrimTriggerConstraint 2 100 1 10 (by norm_num) (by norm_num) (1 / 2) := by
   rw [grimTrigger_sustainability (by norm_num) (by norm_num) le_rfl (by norm_num)]
+  norm_num [criticalDiscount]
+
+/-- So grim trigger is a subgame-perfect equilibrium of the repeated duopoly at `δ = 3 / 5`. -/
+example : IsSubgamePerfect (game 2 100 1 10) (3 / 5) (grimTrigger
+    (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num))
+    (symmetricProfile 2 100 1 10 (by norm_num) (by norm_num))) := by
+  rw [collusion_isSubgamePerfect_iff (by norm_num) (by norm_num) le_rfl (by norm_num)
+    (by norm_num)]
+  norm_num [criticalDiscount]
+
+/-- At `δ = 1 / 2` it is not. -/
+example : ¬ IsSubgamePerfect (game 2 100 1 10) (1 / 2) (grimTrigger
+    (collusiveProfile 2 100 1 10 (by norm_num) (by norm_num))
+    (symmetricProfile 2 100 1 10 (by norm_num) (by norm_num))) := by
+  rw [collusion_isSubgamePerfect_iff (by norm_num) (by norm_num) le_rfl (by norm_num)
+    (by norm_num)]
   norm_num [criticalDiscount]
 
 end Leancollusion

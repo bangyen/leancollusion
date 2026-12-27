@@ -1,6 +1,6 @@
 # Leancollusion
 
-A Lean 4 formalization of the static game theory behind collusion-detection screens.
+A Lean 4 formalization of the game theory behind collusion-detection screens.
 
 ## What this is
 
@@ -11,8 +11,8 @@ detection computationally: they simulate firms (including Q-learning agents),
 compute Nash benchmarks, and calibrate detection screens against those
 benchmarks. Every number in those repos reproduces from seeded scripts.
 
-This repository formalizes the **static mathematics those screens are
-calibrated against**:
+This repository formalizes the **mathematics those screens are calibrated
+against**, and when the collusion they look for can be sustained:
 
 - **Theorem 1** (`Leancollusion.CournotNash`): the n-firm linear Cournot game has exactly one
   pure Nash equilibrium, in which every firm produces qᵢ = (a−k)/(b(n+1)). MathEconLib proves
@@ -24,8 +24,14 @@ calibrated against**:
   sharing the joint-monopoly output under grim-trigger Nash reversion holds iff
   δ ≥ δ* = (n+1)²/(n²+6n+1). For two firms this is the textbook 9/17.
 
-Theorem 3 is about stage-game payoffs. It does **not** prove that grim trigger is a
-subgame-perfect equilibrium of the repeated game: see the limitations below.
+- **Theorem 4** (`Leancollusion.SubgamePerfect`): in the infinitely repeated game, sharing the
+  joint-monopoly output under grim trigger is a **subgame-perfect equilibrium iff δ ≥ δ\***, for
+  0 ≤ δ < 1 and n ≥ 2. Firms may choose any nonnegative quantity and deviate in any way, as often
+  as they like.
+
+Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
+trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
+deviation pays. It allows infinitely many actions and unbounded payoffs.
 
 The Cournot game and the definition of Nash equilibrium come from
 [MathEconLib](https://github.com/matheconlib/matheconlib), pinned to one commit. They are not
@@ -45,12 +51,12 @@ Please read this before citing anything in this repository.
    dynamics* in the regulator simulations. No formalization of those
    dynamics exists here, and none is planned. Do not read this repository
    as a "Lean-proven collusion detector."
-3. **Theorem 3 stops short of a repeated-game theorem.** It proves exactly when a one-period
-   deviation does not pay, but defines no histories, strategies or continuation values. [Econlib](https://github.com/danlyng/Econlib)
-   proves grim trigger subgame perfect from this kind of constraint, but only for stage games
-   with finitely many actions, and Cournot quantities are continuous. Finite horizons, imperfect
+3. **Theorem 4 is about one pair of strategies.** Below δ*, sharing the monopoly output under grim
+   trigger is not an equilibrium, but firms may still sustain a smaller cut in output, or use a
+   harsher punishment than Nash reversion. Mixed strategies, finite horizons, imperfect
    monitoring, asymmetric costs and Bertrand models are not covered either.
 4. **Prices are not truncated at zero**, so profits are unbounded below when rivals produce a lot.
+   A firm's value in the repeated game can therefore be −∞, and values are extended reals.
 5. **Proof discipline.** No `sorry`, no `admit`, no custom axioms. CI checks that the main theorems
    use only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -83,6 +89,10 @@ git submodule update --init
 - `Leancollusion/MonopolyGap.lean` — Theorem 2, the monopoly optimum and the screen.
 - `Leancollusion/RepeatedCollusion.lean` — Theorem 3 (the grim-trigger incentive
   constraint and its threshold).
+- `Leancollusion/RepeatedGame.lean` — repeated games: histories, strategies, discounted values
+  and subgame perfection.
+- `Leancollusion/GrimTrigger.lean` — grim trigger in any repeated game.
+- `Leancollusion/SubgamePerfect.lean` — Theorem 4.
 - `Leancollusion/Examples.lean` — the closed forms checked at the simulations' parameters, and
   the 9/17 threshold.
 

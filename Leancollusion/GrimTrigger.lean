@@ -1,0 +1,164 @@
+/-
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
+-/
+module
+
+public import Leancollusion.RepeatedGame
+import Mathlib.Tactic
+
+/-!
+# Grim trigger in a general repeated game
+
+Everyone plays the target profile `c` as long as nobody has ever departed from it, and the
+punishment profile `p` forever after. If `p` is a Nash equilibrium of the stage game, this is
+subgame perfect as soon as no single deviation from `c` pays.
+
+The proof does not use the one-shot deviation principle, whose usual proof needs bounded payoffs.
+It follows a deviator period by period: the continuation value is `c`'s payoff before a departure
+and `p`'s payoff after one, and no action can beat it.
+
+## Definitions
+
+* `IsCooperative`: the target profile was played in every past period.
+* `grimTrigger`: the grim-trigger strategies.
+
+## Theorems
+
+* `isCooperative_nil`: play starts out cooperative.
+* `update_grimTrigger`: the profile played when one player departs from grim trigger.
+* `value_grimTrigger`: the value of following grim trigger, after any history.
+* `grimTrigger_isSubgamePerfect`: grim trigger is subgame perfect under the incentive constraint.
+* `constraint_of_isSubgamePerfect`: the constraint is also necessary.
+-/
+
+@[expose] public section
+
+namespace Leancollusion
+
+open MathEconLib.GameTheory
+
+variable {ι : Type*} {A : ι → Type*} {δ : ℝ}
+
+/-- The profile `c` was played in every past period. -/
+def IsCooperative (c : ∀ i, A i) (h : History A) : Prop := ∀ a ∈ h, a = c
+
+/-- Play starts out cooperative. -/
+theorem isCooperative_nil (c : ∀ i, A i) : IsCooperative c [] :=
+  fun _ ha => absurd ha List.not_mem_nil
+
+open Classical in
+/-- Play `c` until anyone departs from it, then play `p` forever. -/
+noncomputable def grimTrigger (c p : ∀ i, A i) (i : ι) : RepeatedStrategy A i :=
+  fun h => if IsCooperative c h then c i else p i
+
+open Classical in
+/-- If only player `i` departs from grim trigger, the rest play their part of `c` or of `p`. -/
+theorem update_grimTrigger [DecidableEq ι] (c p : ∀ i, A i) (i : ι) (τ : RepeatedStrategy A i)
+    (h : History A) :
+    (fun j => Function.update (grimTrigger c p) i τ j h) =
+      Function.update (if IsCooperative c h then c else p) i (τ h) := by
+  funext j
+  by_cases hj : j = i
+  · subst hj
+    rw [Function.update_self, Function.update_self]
+  · rw [Function.update_of_ne hj, Function.update_of_ne hj, grimTrigger]
+    split_ifs <;> rfl
+
+open Classical in
+/-- Following grim trigger is worth `c`'s payoff if play has been cooperative, and `p`'s if not. -/
+theorem value_grimTrigger (G : StrategicGame ι A ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (c p : ∀ i, A i) (h : History A) (i : ι) :
+    value G δ (grimTrigger c p) h i =
+      (G.payoff i (if IsCooperative c h then c else p) : ℝ) := by
+  have hprofile : ∀ h' : History A,
+      (fun j => grimTrigger c p j h') = if IsCooperative c h' then c else p := by
+    intro h'
+    funext j
+    rw [grimTrigger]
+    split_ifs <;> rfl
+  have hstate : ∀ t, IsCooperative c (historyAfter (grimTrigger c p) h t) ↔ IsCooperative c h := by
+    intro t
+    induction t with
+    | zero => rfl
+    | succ t ih =>
+      rw [← ih, historyAfter, hprofile, IsCooperative, List.forall_mem_cons]
+      refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
+      exact ite_eq_left h
+  have hplay : ∀ t, play (grimTrigger c p) h t = if IsCooperative c h then c else p := by
+    intro t
+    refine (hprofile _).trans ?_
+    simp only [hstate]
+  have hvalue := averagePayoff_eq (u := fun t => G.payoff i (play (grimTrigger c p) h t))
+    hδ0 hδ1 (congrArg (G.payoff i) (hplay 0)) (fun t => congrArg (G.payoff i) (hplay (t + 1)))
+  rw [value, hvalue]
+  congr 1
+  ring
+
+/-- Grim trigger is subgame perfect if `p` is a stage-game Nash equilibrium and no player gains from
+one period of deviating from `c` followed by `p` forever. Actions may be infinite and payoffs
+unbounded. (Friedman 1971.) -/
+theorem grimTrigger_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {c p : ∀ i, A i} (hp : G.IsNash p)
+    (hc : ∀ i x, (1 - δ) * G.payoff i (Function.update c i x) + δ * G.payoff i p ≤ G.payoff i c) :
+    IsSubgamePerfect G δ (grimTrigger c p) := by
+  classical
+  intro h i τ
+  rw [value_grimTrigger G hδ0 hδ1]
+  set σ := Function.update (grimTrigger c p) i τ with hσ
+  refine averagePayoff_le (m := min (G.payoff i c) (G.payoff i p))
+    (w := fun t => G.payoff i (if IsCooperative c (historyAfter σ h t) then c else p))
+    hδ0 hδ1 (fun t => ?_) (fun t => ?_)
+  · have hplay : play σ h t = Function.update
+        (if IsCooperative c (historyAfter σ h t) then c else p) i (τ (historyAfter σ h t)) :=
+      update_grimTrigger c p i τ _
+    have hnext : IsCooperative c (historyAfter σ h (t + 1)) ↔
+        play σ h t = c ∧ IsCooperative c (historyAfter σ h t) := List.forall_mem_cons
+    simp only [hnext]
+    by_cases hcoop : IsCooperative c (historyAfter σ h t)
+    · by_cases heq : play σ h t = c
+      · rw [ite_eq_left ⟨heq, hcoop⟩, ite_eq_left hcoop, heq]
+        linarith
+      · rw [ite_eq_right fun h => heq h.1, hplay, ite_eq_left hcoop]
+        exact hc i _
+    · rw [ite_eq_right fun h => hcoop h.2, hplay, ite_eq_right hcoop]
+      have hdev := (StrategicGame.isNash_iff G p).1 hp i (τ (historyAfter σ h t))
+      linarith [mul_le_mul_of_nonneg_left hdev (sub_nonneg.mpr hδ1.le)]
+  · split_ifs
+    · exact min_le_left _ _
+    · exact min_le_right _ _
+
+/-- If grim trigger is subgame perfect, no actual departure from `c` pays when `p` follows. -/
+theorem constraint_of_isSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A ℝ)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {c p : ∀ i, A i}
+    (hσ : IsSubgamePerfect G δ (grimTrigger c p)) (i : ι) (x : A i)
+    (hx : Function.update c i x ≠ c) :
+    (1 - δ) * G.payoff i (Function.update c i x) + δ * G.payoff i p ≤ G.payoff i c := by
+  classical
+  -- Deviate to `x` in the first period, then join the punishment.
+  set τ : RepeatedStrategy A i := fun h => if h = [] then x else p i with hτ
+  set σ := Function.update (grimTrigger c p) i τ
+  have hfirst : play σ [] 0 = Function.update c i x := by
+    refine (update_grimTrigger c p i τ []).trans ?_
+    rw [ite_eq_left (isCooperative_nil c), hτ]
+    rfl
+  have hstate : ∀ t, ¬ IsCooperative c (historyAfter σ [] (t + 1)) := by
+    intro t
+    induction t with
+    | zero => exact fun h => hx (hfirst ▸ h _ List.mem_cons_self)
+    | succ t ih => exact fun h => ih fun a ha => h a (List.mem_cons_of_mem _ ha)
+  have hlater : ∀ t, play σ [] (t + 1) = p := by
+    intro t
+    refine (update_grimTrigger c p i τ _).trans ?_
+    rw [ite_eq_right (hstate t), hτ]
+    exact Function.update_eq_self i p
+  have hle := hσ [] i τ
+  have hdev : value G δ σ [] i =
+      ((1 - δ) * G.payoff i (Function.update c i x) + δ * G.payoff i p : ℝ) :=
+    averagePayoff_eq hδ0 hδ1 (congrArg (G.payoff i) hfirst)
+      (fun t => congrArg (G.payoff i) (hlater t))
+  rw [hdev, value_grimTrigger G hδ0 hδ1, ite_eq_left (isCooperative_nil c)] at hle
+  exact EReal.coe_le_coe_iff.mp hle
+
+end Leancollusion

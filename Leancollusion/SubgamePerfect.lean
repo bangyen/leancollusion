@@ -1,0 +1,99 @@
+/-
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
+-/
+module
+
+public import Leancollusion.GrimTrigger
+public import Leancollusion.RepeatedCollusion
+import Mathlib.Tactic
+
+/-!
+# Theorem 4: when collusion is a subgame-perfect equilibrium
+
+In the infinitely repeated linear Cournot game, sharing the monopoly output under grim trigger is
+subgame perfect exactly when firms are patient enough: `(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`.
+Firms may choose any nonnegative quantity, and may deviate in any way and as often as they like.
+
+This is about one pair of strategies. A less patient cartel may still sustain some output below the
+Nash level, or use a harsher punishment.
+
+## Theorems
+
+* `payoff_le`: a firm's profit is bounded above, whatever its rivals do.
+* `tendsto_value`: so every value in the repeated Cournot game is a limit.
+* `collusion_isSubgamePerfect_iff`: the threshold for subgame perfection.
+* `collusion_value`: on the path, each firm's value is the collusive profit.
+
+## References
+
+* James W. Friedman (1971), *A Non-cooperative Equilibrium for Supergames*, Review of Economic
+  Studies 38(1), 1-12.
+* Jean Tirole (1988), *The Theory of Industrial Organization*, Ch. 6.
+-/
+
+@[expose] public section
+
+namespace Leancollusion
+
+open Filter MathEconLib.Competition.Cournot
+
+variable {n : ℕ} {a b k δ : ℝ}
+
+/-- No firm ever earns more than a monopolist would. -/
+theorem payoff_le (hb : 0 < b) (q : Fin n → {q : ℝ // 0 ≤ q}) (i : Fin n) :
+    (game n a b k).payoff i q ≤
+      monopolyQuantity a b k * (a - b * monopolyQuantity a b k - k) := by
+  refine le_trans ?_ (monopoly_optimal hb (q i).val)
+  have hle : (q i).val ≤ ∑ j, (q j).val :=
+    Finset.single_le_sum (f := fun j => (q j).val) (fun j _ => (q j).property) (Finset.mem_univ i)
+  change (q i).val * (a - b * ∑ j, (q j).val - k) ≤ _
+  exact mul_le_mul_of_nonneg_left (by linarith [mul_le_mul_of_nonneg_left hle hb.le])
+    (q i).property
+
+/-- In the repeated Cournot game the discounted averages always converge, possibly to `-∞`. -/
+theorem tendsto_value (hb : 0 < b) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (σ : ∀ i : Fin n, RepeatedStrategy (fun _ => {q : ℝ // 0 ≤ q}) i)
+    (h : History fun _ : Fin n => {q : ℝ // 0 ≤ q}) (i : Fin n) :
+    Tendsto (fun T => (((1 - δ) * ∑ t ∈ Finset.range T,
+        δ ^ t * (game n a b k).payoff i (play σ h t) : ℝ) : EReal)) atTop
+      (nhds (value (game n a b k) δ σ h i)) :=
+  tendsto_averagePayoff hδ0 hδ1 fun t => payoff_le hb (play σ h t) i
+
+/-- **Theorem 4:** with at least two firms, sharing the joint-monopoly output under grim trigger is
+a subgame-perfect equilibrium of the repeated Cournot game iff
+`(n + 1) ^ 2 / (n ^ 2 + 6 * n + 1) ≤ δ`. (Friedman 1971; Tirole 1988, Ch. 6.) -/
+theorem collusion_isSubgamePerfect_iff (hb : 0 < b) (hk : k < a) (hn : 2 ≤ n)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
+    IsSubgamePerfect (game n a b k) δ
+        (grimTrigger (collusiveProfile n a b k hb hk.le) (symmetricProfile n a b k hb hk.le)) ↔
+      criticalDiscount n ≤ δ := by
+  constructor
+  · intro h
+    have hord := payoff_ordering hb hk hn
+    let i : Fin n := ⟨0, by omega⟩
+    let x : {q : ℝ // 0 ≤ q} :=
+      ⟨deviationQuantity n a b k, deviationQuantity_nonneg n hb hk.le⟩
+    have hbest := deviation_gap hb hk.le i x
+    rw [sub_self, zero_pow two_ne_zero, mul_zero, sub_eq_zero] at hbest
+    have hne : Function.update (collusiveProfile n a b k hb hk.le) i x ≠
+        collusiveProfile n a b k hb hk.le := by
+      intro heq
+      rw [heq, collusiveProfit_eq] at hbest
+      exact hord.2.ne' hbest
+    have hcon := constraint_of_isSubgamePerfect _ hδ0 hδ1 h i x hne
+    rw [← hbest, nashProfit_eq, collusiveProfit_eq] at hcon
+    rwa [← criticalDiscount_eq hb hk hn, ← incentiveConstraint_iff (hord.1.trans hord.2)]
+  · intro h
+    exact grimTrigger_isSubgamePerfect _ hδ0 hδ1 (symmetricProfile_isNash n a b k hb hk.le)
+      ((grimTrigger_sustainability hb hk hn hδ1.le).2 h)
+
+/-- From the start of the game, each firm's value under grim trigger is the collusive profit. -/
+theorem collusion_value (hb : 0 < b) (hk : k ≤ a) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (i : Fin n) :
+    value (game n a b k) δ
+        (grimTrigger (collusiveProfile n a b k hb hk) (symmetricProfile n a b k hb hk)) [] i =
+      (collusiveProfit n a b k : ℝ) := by
+  rw [value_grimTrigger _ hδ0 hδ1, ite_eq_left (isCooperative_nil _), collusiveProfit_eq]
+
+end Leancollusion

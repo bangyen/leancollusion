@@ -1,6 +1,6 @@
 name = "leancollusion"
-version = "0.3.0"
-description = "Lean 4 formalization of the game theory behind collusion-detection screens: Cournot Nash, screen calibration, the grim-trigger incentive constraint"
+version = "0.4.0"
+description = "Lean 4 formalization of the game theory behind collusion-detection screens: Cournot Nash, screen calibration, subgame-perfect grim-trigger collusion"
 keywords = ["economics", "game-theory", "formal-verification", "collusion"]
 defaultTargets = ["Leancollusion"]
 lintDriver = "batteries/runLinter"

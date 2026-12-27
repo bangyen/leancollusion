@@ -8,8 +8,11 @@ module
 public import Leancollusion.Basic
 public import Leancollusion.CournotNash
 public import Leancollusion.Examples
+public import Leancollusion.GrimTrigger
 public import Leancollusion.MonopolyGap
 public import Leancollusion.RepeatedCollusion
+public import Leancollusion.RepeatedGame
+public import Leancollusion.SubgamePerfect
 
 /-!
 # Leancollusion
