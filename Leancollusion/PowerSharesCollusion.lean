@@ -23,8 +23,8 @@ new price has no root where a departure would earn more.
 
 Other punishments may work for less patient firms, but none can hold a firm below zero, since it can
 always price at cost. So for any strategies the same inequality must hold with `k` in place of `N`.
-This is Theorem 42. It is only a necessary condition, and between the two the question is open. The
-learning firms in the simulations need not follow any such plan.
+This is Theorem 42. `Leancollusion.PowerSharesShutdown` shows that it is also enough, by a threat
+that needs prices above `a`. The learning firms in the simulations need not follow any such plan.
 
 ## Definitions
 

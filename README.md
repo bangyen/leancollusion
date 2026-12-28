@@ -13,7 +13,7 @@ benchmarks. Every number in those repos reproduces from seeded scripts.
 
 This repository formalizes the **linear Cournot model**, one of the markets in oligopoly: its
 equilibrium, the markup screen's scale, and when collusion can be sustained. Theorem 16 covers price
-competition. The regulator simulations use a different market. Theorems 39 to 44 are about a
+competition. The regulator simulations use a different market. Theorems 39 to 46 are about a
 simplified version of it, and the others do not apply to it: see the limitations below.
 
 **Notation.** There are n firms with the same constant marginal cost k. At total output Q the price
@@ -190,8 +190,7 @@ stated otherwise there are at least two firms and all strategies are pure.
   about 0.243, against 9/17 for the same plan in Theorem 3.
 - **Theorem 42** (`Leancollusion.PowerSharesCollusion`): whatever the strategies, P can be sustained
   in a subgame-perfect equilibrium only if the inequality of Theorem 41 holds with g(N) replaced by
-  0. In the same example this rules out δ below about 0.034. Between that and 0.243 the question is
-  open.
+  0. In the same example this rules out δ below about 0.034. Theorem 45 shows that the limit is exact.
 - **Theorem 43** (`Leancollusion.QualityAverage`): in the market of Theorem 39, let shares be
   proportional to wᵢ/price^γ, where wᵢ > 0 is firm i's quality. In any Nash equilibrium in which
   somebody buys, a firm of higher quality charges at least as much, and the average price is at
@@ -200,6 +199,14 @@ stated otherwise there are at least two firms and all strategies are pure.
 - **Theorem 44** (`Leancollusion.QualityExistence`): such an equilibrium exists, whatever the
   qualities. The proof uses MathEconLib's existence theorem for games with quasiconcave payoffs.
   That there is only one is shown just for equal qualities.
+- **Theorem 45** (`Leancollusion.PowerSharesShutdown`): the limit in Theorem 42 is exact for any
+  n ≥ 2. If every firm prices at na/(n−1) or more, nobody buys, and no firm can win buyers back
+  alone. This is a Nash equilibrium of one period with zero profits, and grim trigger with that
+  threat sustains every common price that any strategies can. It needs prices above a.
+- **Theorem 46** (`Leancollusion.PowerSharesPriceWar`): in the market of Theorem 41, one period at a
+  low price R after any departure, then a return to P, sustains P if two inequalities hold, one for
+  departures from P and one for departures from R. For two firms, a = 100 and k = 10, a price war at
+  24.5 sustains the price 55 at δ = 0.078, without prices above a.
 
 Theorem 4 rests on a general result in `Leancollusion.GrimTrigger`: in any repeated game, grim
 trigger is subgame perfect if the punishment is a stage-game Nash equilibrium and no one-period
@@ -215,13 +222,15 @@ redefined here.
 Please read this before citing anything in this repository.
 
 1. **The regulator simulations are a different game.** Their firms set prices, and by default share
-   customers in proportion to 1/price². Only Theorems 39 to 44 are about that market. They leave out
-   demand shocks, and Theorems 41 and 42 are only about plans to charge a common price. Theorem 41
-   covers one kind of punishment and Theorem 42 only rules collusion out. Both are about firms that
-   plan ahead forever rather than learn. They also leave out the simulations' limits on prices and
-   their other rules for demand and shares, such as logit. At the default costs the Nash price for
-   two firms equals the Cournot one (40 for a = 100 and k = 10), but not in general: with k = 20 it
-   is 54, against 46.67 for Cournot. No theorem here says what the learning firms in those
+   customers in proportion to 1/price². Only Theorems 39 to 46 are about that market. They leave out
+   demand shocks, and Theorems 41, 42, 45 and 46 are only about plans to charge a common price, by
+   firms that plan ahead forever rather than learn. The theorems also leave out the simulations'
+   limits on prices, which by default must stay between 1 and 100 and move by at most 20 a period.
+   The first limit rules out the threat in Theorem 45, and the second the price war at 24.5 in
+   Theorem 46. So the exact limit under the simulations' own rules is not known. Also left out are
+   the simulations' other rules for demand and shares, such as logit. At the default costs the Nash
+   price for two firms equals the Cournot one (40 for a = 100 and k = 10), but not in general: with
+   k = 20 it is 54, against 46.67 for Cournot. No theorem here says what the learning firms in those
    simulations do, or anything about detection rates there. Theorems 37 and 38 bound error rates
    only for firms that keep one price in the Cournot model. In Theorem 31 the chance of detection is
    given and does not come from a screen. In Theorem 33 the authority's threshold is given.
@@ -362,13 +371,15 @@ uv run --with numpy --with scipy python tools/threshold_search.py 2.3
 - `Leancollusion/BuyerLoss.lean` — Theorem 36.
 - `Leancollusion/PriceNoise.lean` — Theorem 37.
 - `Leancollusion/ScreenDesign.lean` — Theorem 38.
-- `Leancollusion/PowerShares.lean` — the market in Theorems 39 to 44.
+- `Leancollusion/PowerShares.lean` — the market in Theorems 39 to 46.
 - `Leancollusion/PriceGap.lean` — the equation for the Nash price there.
 - `Leancollusion/DepartureProfit.lean` — the best price against given rivals there.
 - `Leancollusion/QualityShares.lean` — equilibria there when firms differ in quality.
 - `Leancollusion/PowerSharesNash.lean` — Theorem 39.
 - `Leancollusion/PowerSharesScale.lean` — Theorem 40.
 - `Leancollusion/PowerSharesCollusion.lean` — Theorems 41 and 42.
+- `Leancollusion/PowerSharesShutdown.lean` — Theorem 45.
+- `Leancollusion/PowerSharesPriceWar.lean` — Theorem 46.
 - `Leancollusion/QualityAverage.lean` — Theorem 43.
 - `Leancollusion/QualityExistence.lean` — Theorem 44.
 - `LeancollusionExamples/` — each main theorem applied to a concrete market.

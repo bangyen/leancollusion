@@ -40,7 +40,9 @@ public import Leancollusion.Payoffs
 public import Leancollusion.PowerShares
 public import Leancollusion.PowerSharesCollusion
 public import Leancollusion.PowerSharesNash
+public import Leancollusion.PowerSharesPriceWar
 public import Leancollusion.PowerSharesScale
+public import Leancollusion.PowerSharesShutdown
 public import Leancollusion.PriceGap
 public import Leancollusion.PriceNoise
 public import Leancollusion.PriceWars

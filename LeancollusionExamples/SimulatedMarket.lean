@@ -11,7 +11,7 @@ public import Leancollusion
 /-!
 # The market of the regulator simulations
 
-Theorems 39 to 43 for two firms and `a = 100`. The default cost there is 10.
+Theorems 39 to 43, 45 and 46 for two firms and `a = 100`. The default cost there is 10.
 
 ## Theorems
 
@@ -76,6 +76,20 @@ example : ¬ IsSustainable (powerGame 2 100 10) (3 / 100) (samePrice 2 ⟨55, by
   have := departureCap_of_isSustainable two_pos (by norm_num) (by norm_num) (by norm_num) _
     (by norm_num) (by norm_num) h
   norm_num [departureCap, marketGain] at this
+
+/-- Theorem 45: at `7 / 200` some strategies sustain the price of 55, if firms may price above
+100. -/
+example : IsSustainable (powerGame 2 100 10) (7 / 200) (samePrice 2 ⟨55, by norm_num⟩) :=
+  (power_isSustainable_iff le_rfl (by norm_num) (by norm_num) (by norm_num) _
+    (by norm_num) (by norm_num)).2 (by norm_num [departureCap, marketGain])
+
+/-- Theorem 46: at `39 / 500` one period at a price of 24.5 after any departure sustains the price
+of 55. No price above 100 is needed. -/
+example : IsSustainable (powerGame 2 100 10) (39 / 500) (samePrice 2 ⟨55, by norm_num⟩) :=
+  power_priceWar_isSustainable two_pos (by norm_num) (by norm_num) (by norm_num) _
+    ⟨49 / 2, by norm_num⟩ (by norm_num) (by norm_num) (by norm_num) rfl rfl
+    (by norm_num [warValue, marketGain]) (by norm_num [warValue, marketGain])
+    (by norm_num [warValue, marketGain]) (by norm_num [warValue, marketGain])
 
 /-- Theorem 43: at the default settings, if one firm's quality is twice the other's, the average
 price of competing firms is still at least 40. -/
