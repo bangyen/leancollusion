@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.EveryPeriod
 import Leancollusion.TargetedCartels
 import Mathlib.Tactic
+public import Leancollusion.EveryPeriod
 
 /-!
 # Theorem 13: more firms make collusion harder

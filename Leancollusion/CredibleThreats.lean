@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PathReduction
 import Leancollusion.OptimalPunishment
 import Mathlib.Tactic
+public import Leancollusion.PathReduction
 
 /-!
 # Theorem 19: credible threats need more patience

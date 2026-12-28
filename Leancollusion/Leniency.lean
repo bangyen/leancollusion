@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.Enforcement
 import Mathlib.Tactic
+public import Leancollusion.Enforcement
 
 /-!
 # Theorem 34: leniency

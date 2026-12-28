@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.OptimalPunishment
 import Mathlib.Tactic
+public import Leancollusion.OptimalPunishment
 
 /-!
 # The mirror punishment

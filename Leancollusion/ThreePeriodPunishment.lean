@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PunishmentPath
 import Mathlib.Tactic
+public import Leancollusion.PunishmentPath
 
 /-!
 # Three-period punishments that single out the cheater

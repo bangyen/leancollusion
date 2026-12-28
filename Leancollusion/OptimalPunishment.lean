@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PartialCollusion
-public import Leancollusion.StickAndCarrot
 import Leancollusion.OneShot
 import Mathlib.Tactic
+public import Leancollusion.PartialCollusion
+public import Leancollusion.StickAndCarrot
 
 /-!
 # Theorem 6: the best any punishment can do

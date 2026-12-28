@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.CournotNash
 public import Leancollusion.OneShot
-import Mathlib.Tactic
 
 /-!
 # Theorem 18: collusion unravels with a known last period

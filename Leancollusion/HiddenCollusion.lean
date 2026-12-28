@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.JointDeviations
 public import Leancollusion.PartialCollusion
-import Mathlib.Tactic
 
 /-!
 # Theorem 33: collusion below a screen's threshold

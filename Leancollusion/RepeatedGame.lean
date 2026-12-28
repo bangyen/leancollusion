@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.DiscountedValue
 public import MathEconLib.GameTheory.Strategic.Basic
-import Mathlib.Tactic
 
 /-!
 # Infinitely repeated games with discounting

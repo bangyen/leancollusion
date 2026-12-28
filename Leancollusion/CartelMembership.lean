@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PartialCartel
 import Mathlib.Tactic
+public import Leancollusion.PartialCartel
 
 /-!
 # Theorem 32: members would rather be outsiders

@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.EveryPeriod
 public import Leancollusion.UnequalCosts
-import Mathlib.Tactic
 
 /-!
 # Theorem 14: the screen when demand and costs are measured with error

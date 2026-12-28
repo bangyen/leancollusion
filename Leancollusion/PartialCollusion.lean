@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.CartelScreenCap
 public import Leancollusion.Payoffs
 public import Leancollusion.SubgamePerfect
-import Mathlib.Tactic
 
 /-!
 # Theorem 5: how much collusion impatient firms can sustain

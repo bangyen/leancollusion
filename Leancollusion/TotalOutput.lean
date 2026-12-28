@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.ScreenCap
 import Leancollusion.OneShot
 import Mathlib.Tactic
+public import Leancollusion.ScreenCap
 
 /-!
 # Total output and total value

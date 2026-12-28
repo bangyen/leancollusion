@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.MirrorPunishment
 import Mathlib.Tactic
+public import Leancollusion.MirrorPunishment
 
 /-!
 # Theorem 7: the best one-period punishment for two to five firms

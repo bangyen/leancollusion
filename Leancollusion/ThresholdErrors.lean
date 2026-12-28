@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.MeasurementError
 import Mathlib.Tactic
+public import Leancollusion.MeasurementError
 
 /-!
 # Theorem 35: how much error a screen can bear

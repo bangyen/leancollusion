@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.MonopolyGap
 public import Mathlib.Probability.Moments.Variance
-import Mathlib.Tactic
 
 /-!
 # Theorem 37: how many prices a screen needs

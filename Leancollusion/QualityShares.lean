@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.DepartureProfit
 public import Leancollusion.PowerShares
-import Mathlib.Tactic
 
 /-!
 # Equilibria when firms differ in quality

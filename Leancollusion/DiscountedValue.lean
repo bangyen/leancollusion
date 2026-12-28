@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Tactic
+public import Mathlib.Topology.Instances.EReal.Lemmas
 
 /-!
 # Discounted values of streams of payoffs

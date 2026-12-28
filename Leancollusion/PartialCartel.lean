@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.JointDeviations
 public import Leancollusion.RepeatedCollusion
-import Mathlib.Tactic
 
 /-!
 # Theorem 28: a cartel that some firms do not join

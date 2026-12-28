@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.CredibleThreats
 import Leancollusion.OptimalPunishment
 import Mathlib.Tactic
+public import Leancollusion.CredibleThreats
 
 /-!
 # Theorem 19 for three and four firms

@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.GrimTrigger
 public import Leancollusion.RepeatedCollusion
-import Mathlib.Tactic
 
 /-!
 # Agreements that outsiders respond to

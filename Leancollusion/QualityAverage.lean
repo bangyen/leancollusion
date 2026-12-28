@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.PowerSharesScale
 public import Leancollusion.QualityShares
-import Mathlib.Tactic
 
 /-!
 # Theorem 43: quality differences raise the average price

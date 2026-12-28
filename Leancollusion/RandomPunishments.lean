@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.OptimalPunishment
 import Leancollusion.EmptyThreats
 import Leancollusion.TotalOutput
 import Mathlib.Tactic
+public import Leancollusion.OptimalPunishment
 
 /-!
 # Theorem 25: randomizing does not lower the limit

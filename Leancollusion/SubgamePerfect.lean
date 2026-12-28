@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.GrimTrigger
-public import Leancollusion.RepeatedCollusion
 import Leancollusion.OneShot
 import Mathlib.Tactic
+public import Leancollusion.GrimTrigger
+public import Leancollusion.RepeatedCollusion
 
 /-!
 # Theorem 4: when collusion is a subgame-perfect equilibrium

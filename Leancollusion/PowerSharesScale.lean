@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PowerSharesNash
 import Mathlib.Tactic
+public import Leancollusion.PowerSharesNash
 
 /-!
 # Theorem 40: when the markup screen makes sense in the simulations

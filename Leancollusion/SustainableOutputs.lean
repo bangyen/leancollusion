@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.GrimTrigger
 public import Leancollusion.OneShot
 public import Leancollusion.UnequalCosts
-import Mathlib.Tactic
 
 /-!
 # Theorem 21: which outputs firms with different costs can sustain

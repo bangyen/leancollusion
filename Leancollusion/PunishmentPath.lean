@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.Payoffs
 public import Leancollusion.RepeatedCollusion
 public import Leancollusion.TargetedPunishment
-import Mathlib.Tactic
 
 /-!
 # Punishment paths that treat the punishers alike

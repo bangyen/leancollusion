@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.OptimalPunishment
 import Leancollusion.TargetedCartels
 import Leancollusion.TwoPeriodsAhead
 import Mathlib.Tactic
+public import Leancollusion.OptimalPunishment
 
 /-!
 # Theorem 20: only cartels of five or more reach the limit

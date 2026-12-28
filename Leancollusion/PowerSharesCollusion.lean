@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.GrimTrigger
-public import Leancollusion.PowerShares
 import Leancollusion.OneShot
 import Mathlib.Tactic
+public import Leancollusion.GrimTrigger
+public import Leancollusion.PowerShares
 
 /-!
 # Theorems 41 and 42: when collusion lasts in the simulations' market

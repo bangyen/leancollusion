@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.PriceNoise
 public import Leancollusion.ThresholdErrors
-import Mathlib.Tactic
 
 /-!
 # Theorem 38: one threshold for wrong estimates and noisy prices

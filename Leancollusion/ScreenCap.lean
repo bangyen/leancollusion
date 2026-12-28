@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.OptimalPunishment
-public import Mathlib.Analysis.Real.Sqrt
 import Leancollusion.OneShot
 import Mathlib.Tactic
+public import Leancollusion.OptimalPunishment
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Theorem 11: a cap on the markup screen

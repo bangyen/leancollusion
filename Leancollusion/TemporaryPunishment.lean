@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.NoisyDetection
 import Mathlib.Tactic
+public import Leancollusion.NoisyDetection
 
 /-!
 # Noisy detection with punishments that end

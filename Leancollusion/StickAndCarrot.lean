@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.RepeatedGame
 import Mathlib.Tactic
+public import Leancollusion.RepeatedGame
 
 /-!
 # Stick-and-carrot strategies in a general repeated game

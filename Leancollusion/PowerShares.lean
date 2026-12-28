@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import MathEconLib.GameTheory.Strategic.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 
 /-!
 # The market of the regulator simulations

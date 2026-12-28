@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.Payoffs
 public import Leancollusion.ScreenCap
 public import Leancollusion.SustainableOutputs
-import Mathlib.Tactic
 
 /-!
 # When firms attain the cap on the screen

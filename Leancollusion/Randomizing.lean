@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.Lottery
 import Leancollusion.CournotNash
 import Mathlib.Tactic
+public import Leancollusion.Lottery
 
 /-!
 # Theorem 23: randomizing never happens in the one-period game

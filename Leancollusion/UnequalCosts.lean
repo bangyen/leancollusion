@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.MonopolyGap
 import Mathlib.Tactic
+public import Leancollusion.MonopolyGap
 
 /-!
 # Theorem 15: firms with different costs

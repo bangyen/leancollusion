@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.SymmetricPunishment
 import Leancollusion.ThreePeriodPunishment
 import Mathlib.Tactic
+public import Leancollusion.SymmetricPunishment
 
 /-!
 # Theorems 9 and 10: two to five firms do better by punishing the cheater

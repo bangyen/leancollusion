@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # The function whose root is the Nash price in the simulations' market

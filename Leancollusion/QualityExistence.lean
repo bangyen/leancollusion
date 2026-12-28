@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.QualityShares
-public import Mathlib.Analysis.Convex.Quasiconvex
 import MathEconLib.GameTheory.Strategic.Existence
 import Mathlib.Tactic
+public import Leancollusion.QualityShares
+public import Mathlib.Analysis.Convex.Quasiconvex
 
 /-!
 # Theorem 44: an equilibrium exists when firms differ in quality

@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.GrimTrigger
-public import Mathlib.Data.Fintype.Card
 import Leancollusion.OneShot
 import Mathlib.Tactic
+public import Leancollusion.GrimTrigger
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Theorem 16: collusion when firms compete in prices

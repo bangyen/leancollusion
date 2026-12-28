@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.SubgamePerfect
 import Mathlib.Tactic
+public import Leancollusion.SubgamePerfect
 
 /-!
 # Theorem 24: noisy detection

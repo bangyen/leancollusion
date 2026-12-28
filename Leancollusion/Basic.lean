@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import MathEconLib.Competition.Cournot.Linear
 import Mathlib.Tactic
+public import MathEconLib.Competition.Cournot.Linear
 
 /-!
 # Deviations in the linear Cournot game

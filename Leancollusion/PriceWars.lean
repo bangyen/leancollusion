@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.TemporaryPunishment
 import Mathlib.Tactic
+public import Leancollusion.TemporaryPunishment
 
 /-!
 # Theorem 26: price wars that end

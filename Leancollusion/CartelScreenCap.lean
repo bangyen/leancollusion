@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.CartelAgreement
 import Mathlib.Tactic
+public import Leancollusion.CartelAgreement
 
 /-!
 # Theorem 30: the screen when some firms stay out

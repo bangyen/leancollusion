@@ -43,11 +43,11 @@ public import Leancollusion.PowerSharesNash
 public import Leancollusion.PowerSharesScale
 public import Leancollusion.PriceGap
 public import Leancollusion.PriceNoise
+public import Leancollusion.PriceWars
+public import Leancollusion.PunishmentPath
 public import Leancollusion.QualityAverage
 public import Leancollusion.QualityExistence
 public import Leancollusion.QualityShares
-public import Leancollusion.PriceWars
-public import Leancollusion.PunishmentPath
 public import Leancollusion.RandomPunishments
 public import Leancollusion.Randomizing
 public import Leancollusion.RepeatedCollusion

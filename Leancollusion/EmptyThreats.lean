@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.OptimalPunishment
 public import Leancollusion.Payoffs
-import Mathlib.Tactic
 
 /-!
 # Theorem 17: collusion with threats that need not be credible

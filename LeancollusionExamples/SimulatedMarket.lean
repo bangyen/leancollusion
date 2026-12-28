@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion
 import Mathlib.Tactic
+public import Leancollusion
 
 /-!
 # The market of the regulator simulations

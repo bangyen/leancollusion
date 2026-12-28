@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.Basic
 import Mathlib.Tactic
+public import Leancollusion.Basic
 
 /-!
 # Lotteries over quantities

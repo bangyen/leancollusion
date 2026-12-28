@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.SmallCartels
 import Leancollusion.OneShot
 import Mathlib.Tactic
+public import Leancollusion.SmallCartels
 
 /-!
 # Theorem 8: longer symmetric punishments do no better

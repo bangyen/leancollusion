@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PowerShares
-public import Leancollusion.PriceGap
 import Leancollusion.QualityShares
 import Mathlib.Tactic
+public import Leancollusion.PowerShares
+public import Leancollusion.PriceGap
 
 /-!
 # Theorem 39: the Nash price in the simulations' market

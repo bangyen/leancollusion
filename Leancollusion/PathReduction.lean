@@ -5,10 +5,10 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.PunishmentPath
 import Leancollusion.OneShot
 import Leancollusion.TotalOutput
 import Mathlib.Tactic
+public import Leancollusion.PunishmentPath
 
 /-!
 # Theorem 27: punishments can treat the punishers alike

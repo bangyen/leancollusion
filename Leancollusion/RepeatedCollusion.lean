@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.MonopolyGap
 public import Leancollusion.Payoffs
-import Mathlib.Tactic
 
 /-!
 # Theorem 3: when the grim-trigger incentive constraint holds

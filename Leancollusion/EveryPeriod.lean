@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.TotalOutput
 import Mathlib.Tactic
+public import Leancollusion.TotalOutput
 
 /-!
 # Theorem 12: the cap holds in every period, for any pure strategies

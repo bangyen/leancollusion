@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 module
 
-public import Leancollusion.UnequalCosts
 import Mathlib.Tactic
+public import Leancollusion.UnequalCosts
 
 /-!
 # When several firms move together

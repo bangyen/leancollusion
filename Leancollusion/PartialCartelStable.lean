@@ -5,9 +5,9 @@ Authors: Bangyen Pham
 -/
 module
 
+import Mathlib.Tactic
 public import Leancollusion.CartelAgreement
 public import Leancollusion.PartialCartel
-import Mathlib.Tactic
 
 /-!
 # Theorem 29: when a cartel with outsiders lasts
