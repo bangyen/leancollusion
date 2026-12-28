@@ -12,7 +12,7 @@ permissions:
 jobs:
   # Warning-free build, linter and style guards.
   build:
-    uses: bangyen/lean-guards/.github/workflows/lean-ci.yml@v1
+    uses: bangyen/lean-guards/.github/workflows/lean-ci.yml@v3
 
   axioms:
     runs-on: ubuntu-latest
